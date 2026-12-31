@@ -7,7 +7,7 @@
 <meta name="claude:search" content="En øveside, hvor du lærer at læse klavernoder, med øvekalender, statistik for hver node og tre måder at øve på: enkeltnoder, tilfældige stykker på seks niveauer med metronom og en strøm af noder i klaversystemet. Du svarer på klaveret på skærmen eller på et digitalpiano med MIDI.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:wght@700&family=Source+Sans+3:wght@400;600&display=swap">
-<link rel="stylesheet" href="style-2a22eb.css"><style>@media(max-width:420px){#modes span{font-size:13px!important;padding:4px 2px!important;letter-spacing:-.02em}}</style>
+<link rel="stylesheet" href="style-629d95.css"><style>@media(max-width:420px){#modes span{font-size:13px!important;padding:4px 2px!important;letter-spacing:-.02em}}</style>
 </head>
 <body>
 <header>
@@ -61,16 +61,16 @@
 <div class="play">
 <div class="bar">
 <div class="tools">
-<button id="play" class="go" type="button">Start</button>
+<button data-note="C" id="play" class="go" type="button">Start</button>
 <button id="open" type="button" aria-expanded="false" aria-controls="piece">Stykke</button>
-<button id="fresh" type="button">Nyt stykke</button>
-<button id="listen" type="button" title="Spiller stykket for dig i det valgte tempo">▶ Hør stykket</button>
+<button data-note="D" id="fresh" type="button">Nyt stykke</button>
+<button data-note="E" id="listen" type="button" title="Spiller stykket for dig i det valgte tempo">▶ Hør stykket</button>
 <label for="bpm">Tempo <input type="range" id="bpm" min="40" max="160" value="60"><output id="bpmo" for="bpm">60 BPM</output></label>
 </div>
 <div class="tools" id="piece">
 <h3>Stykket</h3>
 <label>Niveau <select id="lv"><option value="1">1. Første skridt</option><option value="2">2. Spring</option><option value="3">3. Ottendedele</option><option value="4">4. Punktering og pauser</option><option value="5">5. Kryds og b'er</option><option value="6">6. Akkorder</option></select></label><span id="lvpic" class="music"></span>
-<label>Hænder <select id="hands"><option value="R">Højre hånd</option><option value="L">Venstre hånd</option><option value="B">Begge hænder</option></select></label>
+<label>Hænder <select id="hands"><option value="R">Højre hånd</option><option value="L">Venstre hånd</option><option value="T">Begge på skift</option><option value="B">Begge hænder</option></select></label>
 <label>Længde <select id="bars"><option value="4">4 takter</option><option value="8">8 takter</option><option value="12">12 takter</option><option value="16">16 takter</option><option value="20">20 takter</option><option value="24">24 takter</option></select></label>
 <button type="button" class="opt" id="more" aria-expanded="false" aria-controls="extra"><span>Mere</span><em></em></button>
 <div id="extra" hidden>
@@ -87,6 +87,7 @@
 <label title="Viser, hvilken finger du begynder med. 1 er tommelfingeren, 5 er lillefingeren"><input type="checkbox" id="fing" checked>Startfinger</label>
 <label title="Takten, du spiller, toner ud, så øjnene går videre til den næste"><input type="checkbox" id="ahead">Læs forud</label>
 <label title="Fra niveau 4 viser tilfældige stykker, hvordan noderne skal spilles: kraftigt eller svagt, kort eller sammenhængende"><input type="checkbox" id="expr" checked>Kraftigt, svagt, buer</label>
+<label title="Mellem stykkerne: Midter-C er Start, D er Nyt stykke, E er Hør stykket"><input type="checkbox" id="pkeys" checked>Knapper på klaveret</label>
 </div>
 </div>
 <p id="smsg" class="msg" aria-live="polite"></p>
@@ -172,7 +173,7 @@
 <script>
 /* Kept apart from the app, so it works even when the app does not. If the app did not start: load once more, then open the last version that worked, then say so. */
 (()=>{
-  const app='app-2a22eb.js', file='app-2a22eb-da.js', spare=/last-good/.test(location.pathname), S=sessionStorage, get=k=>{try{return S.getItem('nodetraener-'+k)}catch{return null}}, put=(k,v)=>{try{S.setItem('nodetraener-'+k,v)}catch{}};
+  const app='app-629d95.js', file='app-629d95-da.js', spare=/last-good/.test(location.pathname), S=sessionStorage, get=k=>{try{return S.getItem('nodetraener-'+k)}catch{return null}}, put=(k,v)=>{try{S.setItem('nodetraener-'+k,v)}catch{}};
   const bar=(html,css)=>{const d=document.createElement('div');d.id='rescue';d.setAttribute('role','status');d.style.cssText='position:relative;z-index:99;padding:12px 20px;background:#fff4d6;color:#151213;font:17px/1.45 "Source Sans 3",system-ui,sans-serif;'+(css||'');d.innerHTML=html;document.body.prepend(d);return d};
   if(spare&&!get('failed')){location.replace('./');return}
   addEventListener('load',()=>setTimeout(async()=>{
@@ -193,6 +194,6 @@
   },400));
 })();
 </script>
-<script src="app-2a22eb-da.js"></script>
+<script src="app-629d95-da.js"></script>
 </body>
 </html>
