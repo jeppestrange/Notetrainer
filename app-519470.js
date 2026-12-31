@@ -18,11 +18,11 @@ const key=m=>document.querySelector(`#keys [data-m="${m}"]`); // by MIDI number
 const light=(m,ok)=>{const k=key(m);if(k)k.classList.add(ok?'yes':'no')};
 
 function draw(){
-  const both=radio('clef')=='both', h=q.clef=='treble'?'R':'L', hands=both?['R','L']:[h], S=both?18:26, x1=both?2*S:2, main=document.querySelector('main');
+  const both=radio('clef')=='both', h=q.clef=='treble'?'R':'L', hands=both?['R','L']:[h], S=both?18:26, x1=both?2*S:2, main=document.querySelector('main'), wideRoom=main.clientWidth-(railed.matches?330:0);
   // The staff takes the height that is left, times the chosen size. On a narrow page it gets shorter lines to make room for bigger notes.
   const room=Math.min(330,Math.max(innerHeight<500?70:130,main.clientHeight-(innerHeight<500?16:28)-document.querySelector('#single .tools').offsetHeight-$('msg').offsetHeight))*sized(), tall=rowH(S,both);
-  const W=Math.round(Math.max(330,Math.min(620,main.clientWidth/room*tall)));
-  $('staff').style.height=Math.min(room,Math.max(60,(main.clientWidth-34)/W*tall))+'px';
+  const W=Math.round(Math.max(330,Math.min(620,wideRoom/room*tall)));
+  $('staff').style.height=Math.min(room,Math.max(60,(wideRoom-34)/W*tall))+'px';
   $('staff').setAttribute('viewBox',`0 0 ${W} ${tall}`);
   $('staff').innerHTML=staves(hands,S,x1,W-2,0)+rule(W-2,btm(hands[0],S,both)-4*S,W-2,btm(hands[hands.length-1],S,both),2)
     +`<g class="n">${noteSvg({h,d:staffOf(h).bottom+q.step,u:2,st:''},draw.x=W*.56,btm(h,S,both),S)}</g>`;
@@ -36,7 +36,9 @@ function lately(){
   return o;
 }
 // The notes missed most, worst first. Only white keys, since Single notes has no sharps or flats.
+let picked=null; // the notes chosen with Practise these
 function weakest(){
+  if(picked)return picked;
   const o=lately();
   return Object.keys(o).filter(k=>k.length==3&&o[k][0]>=3&&o[k][1]<o[k][0]).sort((a,b)=>o[a][1]/o[a][0]-o[b][1]/o[b][0]).slice(0,6);
 }
@@ -281,7 +283,13 @@ let now=()=>performance.now()/1000;
 /* Stages: 1 five fingers moving by step, 2 five fingers with skips, 3 eighth notes over an octave,
    4 dotted notes, rests and leaps, 5 key signatures with one sharp or flat, 6 chords and up to two sharps or flats. */
 const RANGE={R:[,[28,32],[28,32],[28,35],[28,39],[28,39],[28,39]],L:[,[21,25],[21,25],[18,25],[17,28],[17,28],[17,28]]};
-const KEYS={C:{name:'C major',tonic:0,sign:0,on:[]},G:{name:'G major',tonic:4,sign:1,on:[3]},F:{name:'F major',tonic:3,sign:-1,on:[6]},D:{name:'D major',tonic:1,sign:1,on:[3,0]},Bb:{name:'B♭ major',tonic:6,sign:-1,on:[6,2]}};
+const KEYS={C:{name:'C major',tonic:0,sign:0,on:[]},G:{name:'G major',tonic:4,sign:1,on:[3]},F:{name:'F major',tonic:3,sign:-1,on:[6]},D:{name:'D major',tonic:1,sign:1,on:[3,0]},Bb:{name:'B♭ major',tonic:6,sign:-1,on:[6,2]},
+  Am:{name:'A minor',tonic:5,sign:0,on:[]},Em:{name:'E minor',tonic:2,sign:1,on:[3]},Dm:{name:'D minor',tonic:1,sign:-1,on:[6]}};
+// The notes a stage uses. Stages 1 and 2 stay in one hand position, so there the five notes start on the key note of the chosen scale.
+function rangeOf(h,lv){
+  const k=KEYS[$('scale').value];if(!k||lv>2)return RANGE[h][lv];
+  const lo=h=='R'?28+k.tonic:(k.tonic<3?21:14)+k.tonic;return [lo,lo+4];
+}
 const SIGN_AT={3:8,0:5,6:4,2:7}; // step on the treble staff for each sign; the bass staff is two lower
 const midiN=n=>midiD(n.d)+(n.alt||0), nameN=n=>nameD(n.d)+(n.alt>0?'♯':n.alt<0?'♭':'');
 /* How strict the check is. win = seconds off that still counts as the note, neat = seconds off that counts as in time,
@@ -307,7 +315,7 @@ function rhythm(len,lv){
 function backing(len,lv){return lv==1?[len]:lv<4?(len==8?[4,4]:[6]):lv==6?pick(len==8?[[4,4],[8]]:[[6]]):pick(len==8?[[4,4],[4,2,2],[2,2,4]]:[[2,2,2],[4,2]])}
 // A wandering line that is always able to get home to the key note by the last note.
 function melody(n,h,lv,tonic){
-  const [lo,hi]=RANGE[h][lv], leap=[,1,2,2,4,4,4][lv], all=[...Array(hi-lo+1)].map((_,i)=>lo+i);
+  const [lo,hi]=rangeOf(h,lv), leap=[,1,2,2,4,4,4][lv], all=[...Array(hi-lo+1)].map((_,i)=>lo+i);
   const home=pick(all.filter(d=>d%7==tonic)), out=[];
   for(let i=0;i<n;i++){
     const reach=all.filter(d=>Math.abs(d-home)<=leap*(n-1-i));
@@ -344,12 +352,12 @@ function setRhythm(){
 const clash=()=>P.real.some(a=>a.h=='R'&&P.real.some(b=>b.h=='L'&&b.d==a.d&&a.t<b.t+b.u/2&&b.t<a.t+a.u/2));
 function compose(){const k=$('tune').value;if(k=='rhythm')return setRhythm();if(TUNES[k])return setTune(k);let i=0;do write();while(clash()&&++i<200)}
 function write(){
-  const lv=+$('lv').value, hands=$('hands').value=='B'?['R','L']:[$('hands').value], per=+$('meter').value, bars=+$('bars').value, len=per*2, notes=[], key=KEYS[lv<5?'C':lv==5?pick(['G','F']):pick(['C','G','F','D','Bb'])];
+  const lv=+$('lv').value, hands=$('hands').value=='B'?['R','L']:[$('hands').value], per=+$('meter').value, bars=+$('bars').value, len=per*2, notes=[], key=KEYS[$('scale').value]||KEYS[lv<5?'C':lv==5?pick(['G','F']):pick(['C','G','F','D','Bb'])];
   const lay=(h,f)=>{const v=[];for(let b=0;b<bars;b++){let u=0;for(const x of b==bars-1?[len]:f(len,lv)){v.push({h,bar:b,at:u,t:b*per+u/2,u:Math.abs(x),rest:x<0,st:''});u+=Math.abs(x)}}notes.push(...v);return v.filter(n=>!n.rest)};
   const lead=lay(hands[0],rhythm), line=melody(lead.length,hands[0],lv,key.tonic), stack=(n,...up)=>{for(const i of up)notes.push({...n,d:n.d+i,extra:1})};
   lead.forEach((n,i)=>n.d=line[i]);
   if(hands[1]){
-    const low=lay('L',backing), [lo,hi]=lv==6?[17,24]:RANGE.L[lv];
+    const low=lay('L',backing), [lo,hi]=lv==6?[17,24]:rangeOf('L',lv);
     let end=lo;for(let d=lo;d<=hi;d++)if(d%7==key.tonic&&(end%7!=key.tonic||Math.abs(d-21)<Math.abs(end-21)))end=d;
     let p=end;
     low.forEach((n,i)=>{
@@ -402,12 +410,35 @@ function engrave(){
     }
     s+=`<g data-i="${i}" data-b="${n.bar}" class="${n.st}${n.tag?' off':''}${n.bar<+$('from').value-1||n.bar>=+$('to').value?' out':''}">${noteSvg(n,x,b,S,beam)}</g>`;
   });
+  if($('fing').checked)for(const {h,first,fingers} of starts()){
+    const x=X(first[0])+.6*S, b=B(first[0]), ys=first.map(n=>b-(n.d-staffOf(h).bottom)*S/2), up=first.reduce((a,n)=>a+n.d-staffOf(h).bottom,0)/first.length<4;
+    const y=h=='R'?Math.min(b-4*S,Math.min(...ys)-(up?3.5:.5)*S)-.6*S:Math.max(b,Math.max(...ys)+(up?.5:3.5)*S)+1.7*S;
+    s+=`<text class="finger" data-b="${first[0].bar}" x="${x}" y="${y}" style="font-size:${1.6*S}px">${fingers.join(' ')}</text>`;
+  }
   box.innerHTML=`<svg height="${rows*R}" role="img" aria-label="${P.title?P.title+', ':''}${P.bars} bars of music in ${P.key.name}, ${P.per}/4">${s}<path class="cur" id="cursor" d=""/></svg>`;
 }
+/* The finger to start with in each hand: the hand is placed over the first notes it can reach without moving.
+   1 is the thumb. The right hand puts the thumb on the lowest of them, the left hand on the highest. */
+function starts(){
+  if(P.tap)return [];
+  return P.hands.map(h=>{
+    const notes=P.real.filter(n=>n.h==h&&n.bar>=+$('from').value-1), first=notes.filter(n=>n.t==notes[0].t).sort((a,b)=>a.d-b.d);
+    if(first.length>1){const f=first.length==2?[1,3]:[1,3,5];return {h,first,fingers:h=='R'?f:f.slice().reverse()}}
+    const n=first[0], lv=+$('lv').value;
+    let lo=n.d, hi=n.d;
+    if(!P.title&&lv<3)[lo,hi]=rangeOf(h,lv);
+    else for(const x of notes){const a=Math.min(lo,x.d), b=Math.max(hi,x.d);if(b-a>4)break;lo=a;hi=b}
+    const thumb=notes.find(x=>x.d==(h=='R'?lo:hi));
+    if((P.title||lv>2)&&hi-lo<4&&thumb&&thumb.alt)h=='R'?lo--:hi++; // no thumb on a black key when there is a finger to spare
+    return {h,first,fingers:[h=='R'?n.d-lo+1:hi-n.d+1]};
+  });
+}
+const fingerText=()=>starts().map(s=>`${s.h=='R'?'Right':'Left'} hand: finger${s.fingers.length>1?'s':''} ${s.fingers.join(', ')} on ${s.first.map(nameN).join(', ')}.`).join(' ')+' Finger 1 is the thumb.';
+const signText=()=>P.key.on.length?`, so every ${P.key.on.map(d=>N[d]).join(' and ')} is ${P.key.sign>0?'sharp':'flat'}`:'';
 // Misses wait until the next key press: if the player has left, they are dropped instead of counted.
 const settle=()=>{for(const n of run.gone.splice(0)){touch();log(n.h,n.d,n.alt,false)}};
 function mark(n,st){n.st=st;if(st=='miss'){if(run.used)run.gone.push(n)}else{touch();log(n.h,n.d,n.alt,!n.slip)}const g=document.querySelector(`#score [data-i="${P.notes.indexOf(n)}"]`);if(g)g.setAttribute('class',st+(n.tag?' off':''))}
-const ready=()=>P.tap?'Rhythm only. Tap any key in time with the notes. Press Start for one bar of count-in.':`${P.title||P.key.name}. Look through the piece, then press Start${$('pace').value=='wait'?'. It waits for you at every note.':' for one bar of count-in.'}`;
+const ready=()=>P.tap?'Rhythm only. Tap any key in time with the notes. Press Start for one bar of count-in.':`${P.title||P.key.name}${signText()}. ${$('fing').checked?fingerText()+' Press':'Look through the piece, then press'} Start${$('pace').value=='wait'?'. It waits for you at every note.':' for one bar of count-in.'}`;
 function newPiece(){halt();$('report').textContent='';compose();
   for(const i of ['from','to'])$(i).innerHTML=span(1,P.bars).map(b=>`<option>${b}</option>`).join('');
   $('from').value=1;$('to').value=P.bars;engrave();tell('smsg',ready())}
@@ -422,14 +453,14 @@ function sounding(b){
   run.lit=id;clear();document.querySelectorAll('#score .sounds').forEach(g=>g.classList.remove('sounds'));
   for(const n of on){if(!P.tap)light(midiN(n),true);const g=document.querySelector(`#score [data-i="${P.notes.indexOf(n)}"]`);if(g)g.classList.add('sounds')}
 }
-function halt(){if(run)cancelAnimationFrame(run.raf);if(run&&run.kind=='listen'){clear();document.querySelectorAll('#score .sounds').forEach(g=>g.classList.remove('sounds'))}run=null;for(const g of document.querySelectorAll('#score [data-b]'))g.style.opacity='';document.body.classList.remove('playing');buttons();if($('cursor'))$('cursor').setAttribute('d','')}
+function halt(){if(run)cancelAnimationFrame(run.raf);if(run&&run.kind=='listen'){clear();document.querySelectorAll('#score .sounds').forEach(g=>g.classList.remove('sounds'))}run=null;for(const g of document.querySelectorAll('#score [data-b]'))g.style.opacity='';document.body.classList.remove('playing');$('piece').inert=false;buttons();if($('cursor'))$('cursor').setAttribute('d','')}
 function begin(kind,keep){
   audio();if(kind=='play'&&$('pace').value=='wait'&&!P.tap)kind='wait';
   const A=(+$('from').value-1)*P.per, Z=+$('to').value*P.per;P.seg=P.real.filter(n=>n.t>=A&&n.t<Z);
   P.notes.forEach(n=>{n.st='';n.tag=null});engrave();document.querySelector('main').scrollTop=0;
   for(const n of P.notes)n.slip=0,n.tag=n.on=n.len=n.vel=null;if(!keep)$('report').textContent='';
   run={held:{},force:false,gone:[],quiet:0,used:0,kind,A,Z,pos:A,b0:kind=='play'?A-P.per-.15:A-.15,t0:now(),bpm:+$('bpm').value,click:kind=='play'?A-P.per:A,note:0,wrong:0,early:0,late:0,row:-1};
-  document.body.classList.add('playing');tell('smsg',{play:'Get ready',wait:'Take your time',listen:'Listen and follow the blue notes'}[kind]);buttons();
+  document.body.classList.add('playing');$('piece').inert=true;tell('smsg',{play:'Get ready',wait:'Take your time',listen:'Listen and follow the blue notes'}[kind]);buttons();
   seen=now();seenMode=mode;run.raf=requestAnimationFrame(sightFrame);
 }
 const beat=()=>run.b0+(now()-run.t0)*run.bpm/60;
@@ -723,9 +754,9 @@ const pct=(a,b)=>b?Math.round(a/b*100):null;
 const RIGHT='"Right first time" means you pressed the right key in time, without a wrong key first. A note you missed counts as not right.';
 const ABOUT={
   now:['Overview',()=>'Every note you practise, placed on the staff. The colour shows how often you get it right the first time. Press a note to see its numbers.',p=>`${RIGHT} Strong is 90% or more, Needs work is under 70%, and a note needs at least four tries to get a colour. Covers ${p}.`],
-  sides:['Strong and weak',()=>'The three notes you know best, and the three that need the most practice. Practise these takes you to Single notes with your weak notes.',p=>`Sorted by how often you get each note right first time, among notes you have tried at least four times. Covers ${p}.`],
+  sides:['Strong and weak',()=>'The three notes you know best, and the three that need the most practice. The buttons take you straight to practising them: white keys in Single notes, sharps and flats in Sight reading.',p=>`Sorted by how often you get each note right first time, among notes you have tried at least four times. Covers ${p}.`],
   notes:['Every note',()=>'All the notes you have played, with the weakest at the top. The bar and the percentage show how often you were right first time.',(p,s)=>`${RIGHT} "8 of 10" means right first time in 8 of 10 tries.${s=='sight'?'':' The seconds are your average time to find the note, measured in Note stream.'} The period you choose here also counts for Overview and Strong and weak.`],
-  facts:['Key figures',()=>'Your last seven days in short, compared with the seven days before.',()=>'The time counts only while you play, and breaks of more than a minute are left out. Days in a row counts days with any practice.'],
+  facts:['Key figures',()=>'This week beside last week, so you can see if you practise more and get better.',(p,s)=>`The time counts only while you play, and breaks of more than a minute are left out. A week runs from Monday to Sunday, so this week is still filling up.${s=='sight'?'':' Time to find a note comes from Note stream.'}`],
   when:['Calendar',()=>'How long you practised each day. The darker the day, the longer you played.',()=>'The time counts only while you play, and breaks of more than a minute are left out.'],
   trend:['Development',()=>'Whether you are getting better, week by week. Each bar is one week, and the newest is on the right.',()=>'Shows the last twelve weeks, starting on Mondays. A week with no bar has no practice in it.']
 };
@@ -733,6 +764,8 @@ const FROM={all:'Made from Note stream and Sight reading together.',stream:'Made
 let month=null;
 const EMPTY=$('empty').textContent;
 const noteName=k=>nameD(+k.slice(1,3))+(k[3]=='s'?'♯':k[3]=='f'?'♭':'')+Math.floor(k.slice(1,3)/7);
+// the simplest scale that uses a sharp or flat
+const scaleWith=k=>{const d=+k.slice(1,3)%7;return k[3]=='s'?(d==3?'G':'D'):d==6?'F':'Bb'};
 function report(){
   const src=radio('src'), every=all(), rs=src=='all'?every:only(every,src), byDay={};
   $('mixed').hidden=src=='all'||!every.some(x=>tally([x])[0]>Object.values(x.by||{}).reduce((a,n)=>a+tally([{notes:n}])[0],0));
@@ -743,15 +776,15 @@ function report(){
   {const [title,text,made]=ABOUT[view], span={7:'the last 7 days',30:'the last 30 days',all:'all your practice'}[$('period').value];
   $('atitle').textContent=title;$('atext').textContent=text();$('amade').textContent=`${FROM[src]} ${made(span,src)}`;}
   // key figures
-  const wk=rs.filter(r=>r.day>back(7)), pw=rs.filter(r=>r.day>back(14)&&r.day<=back(7)), a=tally(wk), b=tally(pw);
+  // calendar weeks from Monday, this one beside the last one
+  const dow=(new Date().getDay()+6)%7, wk=rs.filter(r=>r.day>=back(dow)), pw=rs.filter(r=>r.day>=back(dow+7)&&r.day<back(dow));
   let run=0;for(let i=byDay[back(0)]?0:1;byDay[back(i)];i++)run++;
-  const acc=pct(a[1],a[0]), old=pct(b[1],b[0]), sec=a[3]?a[2]/a[3]/1000:null, osec=b[3]?b[2]/b[3]/1000:null;
-  const sum=x=>x.reduce((s,r)=>s+mins(r),0);
-  const fact=(v,l,s)=>`<div><strong>${v}</strong><span>${l}</span><small>${s}</small></div>`;
-  $('facts').innerHTML=fact(lasted(sum(wk)),'practised in the last 7 days',`${lasted(sum(rs))} in total`)
-    +fact(`${run} ${run==1?'day':'days'}`,'in a row',`${plural(Object.keys(byDay).filter(d=>byDay[d]>0).length,'day')} practised in total`)
-    +fact(acc==null?'–':acc+'%','right first time, last 7 days',old==null?'No earlier week to compare with':`${old}% the week before`)
-    +(src=='sight'?'':fact(sec==null?'–':sec.toFixed(1)+' s','to find a note in Note stream',osec==null?'No earlier week to compare with':`${osec.toFixed(1)} s the week before`));
+  const sum=x=>x.reduce((s,r)=>s+mins(r),0), none='<span class="none">–</span>';
+  const date=k=>{const [y,m,d]=k.split('-');return new Date(y,m-1,d).toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
+  const figures=x=>{const a=tally(x);return [sum(x)?lasted(sum(x)):none,`${new Set(x.filter(r=>byDay[r.day]>0).map(r=>r.day)).size} of 7`,a[0]?pct(a[1],a[0])+'%':none,a[3]?(a[2]/a[3]/1000).toFixed(1)+' s':none]};
+  const A=figures(wk), B=figures(pw), what=['Practice time','Days practised','Right first time','Time to find a note'].slice(0,src=='sight'?3:4);
+  $('facts').innerHTML=`<table><thead><tr><td></td><th scope="col">This week<small>${date(back(dow))} to today</small></th><th scope="col">Last week<small>${date(back(dow+7))} to ${date(back(dow+1))}</small></th></tr></thead><tbody>${what.map((w,i)=>`<tr><th scope="row">${w}</th><td>${A[i]}</td><td>${B[i]}</td></tr>`).join('')}</tbody></table>
+    <p>In total you have practised for <b>${lasted(sum(rs))}</b> on <b>${plural(Object.keys(byDay).filter(d=>byDay[d]>0).length,'day')}</b>. ${run?`You are on a run of <b>${plural(run,'day')}</b> in a row.`:'Practise today to start a run of days in a row.'}</p>`;
   // calendar
   const m=month||(month=new Date(new Date().getFullYear(),new Date().getMonth(),1)), y=m.getFullYear(), mo=m.getMonth(), lead=(m.getDay()+6)%7, len=new Date(y,mo+1,0).getDate();
   $('mname').textContent=m.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
@@ -781,7 +814,10 @@ function report(){
   const chip=k=>`<button type="button" class="k-${level(n[k])}" data-k="${k}"><span>${noteName(k)} ${side(k[0])}, ${share(k)}%</span></button>`;
   $('good').innerHTML=good.length?`<div class="chips">${good.slice(0,3).map(chip).join('')}</div>`:'<p>No note is at 90% yet. It takes at least four tries at a note.</p>';
   $('weak').innerHTML=bad.length?`<div class="chips">${bad.slice(0,3).map(chip).join('')}</div>`:`<p>${good.length?'Nothing right now. Try the whole staff or a higher stage.':'Play each note at least four times to see this.'}</p>`;
-  $('drill').hidden=!weakest().length;
+  const top3=bad.slice(0,3), white=top3.filter(k=>k.length==3), black=top3.find(k=>k.length>3);
+  report.drill=white;$('drill').hidden=!white.length;$('drill').textContent=black&&white.length?`Practise ${white.map(noteName).join(' and ')}`:'Practise these';
+  report.black=black;$('inscale').hidden=!black;
+  if(black){const s=scaleWith(black);$('inscale').textContent=`Practise ${noteName(black)} in ${KEYS[s].name}`}
   // one sentence that sums it up
   const rp=pct(R[1],R[0]), lp=pct(L[1],L[0]), both=R[0]>=8&&L[0]>=8, gap=both?Math.abs(rp-lp):0;
   $('verdict').textContent=[bad.length?`${noteName(bad[0])} in the ${side(bad[0][0])} clef needs the most work: ${share(bad[0])}% right first time.`:good.length?'You are strong on every note you have played enough.':'Keep playing. After four tries at a note, you can see how well you know it.',
@@ -795,6 +831,8 @@ function report(){
       return `<g data-k="${k}" class="k-${lv}" role="button" tabindex="0" aria-pressed="${report.k==k}" aria-label="${noteName(k)}, ${side(h)} clef, ${v?pct(v[1],v[0])+' percent of '+v[0]:'not played'}"><title>${noteName(k)}: ${v?pct(v[1],v[0])+'%':'not played yet'}</title><rect x="${x-dx/2+1}" y="${b-5.6*S}" width="${dx-2}" height="${9.2*S}" rx="5"/><g style="color:var(--ink)">${led}</g>${glyph(lv=='new'?G.half:G.black,x-w/2,y,S)}<text x="${x}" y="${b+3*S}" fill="var(--ink)">${nameD(d)}</text></g>`};
     $('map').innerHTML=`<svg height="${23*S}" role="group" aria-label="Your notes on the staff">${staves(['R','L'],S,x1,W-2,0)}${span(28,39).map((d,i)=>spot('R',d,i)).join('')}${span(17,28).map((d,i)=>spot('L',d,i)).join('')}</svg>`;
   }
+  // a sharp or flat is shown at the place of its note on the staff
+  if(report.k&&report.k.length>3){const g=$('map').querySelector(`[data-k="${report.k.slice(0,3)}"]`);if(g){g.classList.replace(g.classList[0],'k-'+level(n[report.k]));g.setAttribute('aria-pressed','true');g.querySelector('text').textContent=noteName(report.k).slice(0,2)}}
   const v=report.k&&n[report.k];
   $('one').innerHTML=!report.k?'':v?`<b>${noteName(report.k)}, ${side(report.k[0])} clef:</b> ${v[1]} of ${v[0]} right first time (${share(report.k)}%)${v[3]?`, found in ${(v[2]/v[3]/1000).toFixed(1)} seconds on average`:''}. ${{good:'You know this one.',mid:'You are on the way.',bad:'Give this one some extra time.',new:'Too few tries to say anything yet.'}[level(v)]}`:`<b>${noteName(report.k)}, ${side(report.k[0])} clef:</b> not played in this period.`;
   // the full list, weakest first, with rarely played notes last
@@ -809,7 +847,7 @@ $('nav').addEventListener('change',()=>{report();document.querySelector('main').
 const choose=k=>{report.k=report.k==k?null:k;report();const g=$('map').querySelector(`[data-k="${k}"]`);if(g)g.focus({preventScroll:true})};
 $('map').addEventListener('click',e=>{const g=e.target.closest('[data-k]');if(g)choose(g.dataset.k)});
 // a note in the lists is shown on the staff in Overview
-$('sides').addEventListener('click',e=>{const g=e.target.closest('[data-k]');if(g){$('v-now').checked=true;report.k=null;choose(g.dataset.k)}});
+$('sides').addEventListener('click',e=>{const g=e.target.closest('[data-k]');if(g){$('v-now').checked=true;report.k=null;choose(g.dataset.k);$('one').scrollIntoView({block:'nearest'})}});
 $('map').addEventListener('keydown',e=>{const g=e.target.closest('[data-k]');if(g&&(e.key=='Enter'||e.key==' ')){e.preventDefault();choose(g.dataset.k)}});
 // Carrying practice from the downloaded file to the account page: a file out there, a file in here.
 $('out').hidden=!!self.claude; // inside Claude the account keeps it
@@ -835,7 +873,7 @@ $('in').addEventListener('change',async e=>{
 signIn();
 
 /* ---------- Settings and modes ---------- */
-const SET=['tune','ahead','pool','rounds','pace','strict','lv','hands','meter','bars','bpm','metro','line','spd','fclef','range','names','sound','look','piano','beatsound'];
+const SET=['scale','fing','tune','ahead','pool','rounds','pace','strict','lv','hands','meter','bars','bpm','metro','line','spd','fclef','range','names','sound','look','piano','beatsound'];
 const radio=n=>document.querySelector(`[name=${n}]:checked`).value;
 // The menu: one card for each mode, with a small picture drawn from the same notes
 const CARDS=[
@@ -858,7 +896,7 @@ function guiding(){
 }
 function guideTo(i){
   guide.i=i;guide.t0=now();$('guide').hidden=false;
-  if(i==0){$('pool').value='weak';$('rounds').value='0';$('c-both').checked=true}
+  if(i==0){picked=null;$('pool').value='weak';$('rounds').value='0';$('c-both').checked=true}
   guiding();show(STEPS[i][2]);
 }
 function guideEnd(to){
@@ -873,23 +911,31 @@ const save=()=>{if(guide)return;try{const s={clef:radio('clef'),mode,zoom};for(c
 const names=()=>$('keys').classList.toggle('hide',!$('names').checked);
 const paper=()=>{document.documentElement.dataset.look=$('look').value;document.body.classList.toggle('nopiano',!$('piano').checked)};
 // The piece settings are folded away where they would push the music off the screen.
-const roomy=()=>innerWidth>900&&innerHeight>=860;
-const fold=open=>{$('piece').hidden=!open;$('open').setAttribute('aria-expanded',open)};
+const roomy=()=>railed.matches||innerWidth>900&&innerHeight>=860;
+const railed=matchMedia('(min-width:1000px) and (min-height:560px)'), RAILS=[['sset','single'],['piece','sight'],['fset','stream']].map(([i,s])=>({el:$(i),sec:$(s),spot:$(i).parentNode.insertBefore(document.createComment(i),$(i))}));
+function dock(){
+  document.body.classList.toggle('railed',railed.matches);
+  for(const {el,sec,spot} of RAILS){el.classList.toggle('rail',railed.matches);if(el.id=='piece')el.classList.toggle('tools',!railed.matches);if(railed.matches)sec.prepend(el);else spot.after(el)}
+  fold(roomy());
+}
+railed.addEventListener('change',()=>{dock();resize(zoom)});
+
+const fold=open=>{$('piece').hidden=!open;$('open').setAttribute('aria-expanded',open)};dock();
 const LONG={R:'right hand',L:'left hand',B:'both hands'};
 // On a phone 88 keys are too thin to hit, so the keyboard zooms in on the notes in use. The rest is a swipe away.
 function fit(){
   const ks=$('keys');if(innerWidth>640){ks.style.width='';return}
   const span=(hs,f)=>{const a=hs.map(f);return [Math.min(...a.map(x=>x[0])),Math.max(...a.map(x=>x[1]))]};
   const c=radio('clef'), lv=+$('lv').value, h=$('hands').value;
-  const [lo,hi]=mode=='sight'&&TUNES[$('tune').value]?[h=='R'?28:21,h=='L'?26:33]:mode=='sight'?span(h=='B'?['R','L']:[h],x=>x=='L'&&lv==6?[17,28]:RANGE[x][lv])
+  const [lo,hi]=mode=='sight'&&TUNES[$('tune').value]?[h=='R'?28:21,h=='L'?26:33]:mode=='sight'?span(h=='B'?['R','L']:[h],x=>x=='L'&&lv==6?[17,28]:rangeOf(x,lv))
     :mode=='stream'?span(fhands(),x=>$('range').value=='near'?(x=='R'?[28,35]:[21,28]):(x=='R'?[28,39]:[17,28]))
     :c=='treble'?[28,39]:c=='bass'?[17,28]:[17,39];
   const n=Math.max(12,hi-lo+2);
   ks.style.width=52/n*100+'%';$('kb').scrollLeft=((lo+hi)/2+.5-n/2-5)/52*ks.offsetWidth;
 }
 const labels=()=>{$('bpmo').value=$('bpm').value+' BPM';$('spdo').value=$('spd').value+' notes/min';const k=$('tune').value, tune=TUNES[k], hand=LONG[$('hands').value];
-  for(const i of ['lv','meter','bars'])$(i).disabled=!!tune;$('hands').disabled=k=='rhythm';$('pace').disabled=k=='rhythm';$('fresh').disabled=!!tune;
-  $('open').textContent=tune?`${tune.name}, ${hand}`:k=='rhythm'?`Rhythm, stage ${$('lv').value}, ${$('bars').value} bars`:`Stage ${$('lv').value}, ${hand}, ${$('bars').value} bars`};
+  for(const i of ['lv','meter','bars'])$(i).disabled=!!tune;$('hands').disabled=k=='rhythm';$('scale').disabled=!!tune||k=='rhythm';$('pace').disabled=k=='rhythm';$('fresh').disabled=!!tune;
+  $('open').textContent=tune?`${tune.name}, ${hand}`:k=='rhythm'?`Rhythm, stage ${$('lv').value}, ${$('bars').value} bars`:`Stage ${$('lv').value}, ${hand}, ${$('bars').value} bars${KEYS[$('scale').value]?', '+KEYS[$('scale').value].name:''}`};
 function show(m){
   halt();if(F)cancelAnimationFrame(F.raf);F=null;document.body.classList.remove('flowing');clearTimeout(timer);clear();mode=m;
   for(const s of ['menu','single','sight','stream','stats'])$(s).hidden=s!=m;
@@ -909,13 +955,14 @@ $('modes').addEventListener('change',()=>{show(radio('mode'));save()});
 for(const i of ['look','piano'])$(i).addEventListener('change',()=>{save();paper()});
 $('beatsound').addEventListener('change',()=>{save();tryBeat()});$('trybeat').addEventListener('click',()=>tryBeat());
 $('clefs').addEventListener('change',()=>{save();fit();newRound()});
-for(const i of ['pool','rounds'])$(i).addEventListener('change',()=>{save();newRound()});
-$('drill').addEventListener('click',()=>{$('pool').value='weak';$('c-both').checked=true;show('single');save()});
+for(const i of ['pool','rounds'])$(i).addEventListener('change',()=>{if(i=='pool')picked=null;save();newRound()});
+$('inscale').addEventListener('click',()=>{const k=report.black;$('tune').value='random';$('scale').value=scaleWith(k);if($('hands').value!='B')$('hands').value=k[0];if(+$('lv').value<3)$('lv').value=3;labels();show('sight');newPiece();save()});
+$('drill').addEventListener('click',()=>{picked=report.drill.slice();$('pool').value='weak';$('c-both').checked=true;show('single');save()});
 $('names').addEventListener('change',()=>{save();names()});
 for(const i of ['metro','sound'])$(i).addEventListener('change',save);
-for(const i of ['tune','lv','hands','meter','bars'])$(i).addEventListener('change',()=>{save();labels();fit();newPiece()});
+for(const i of ['tune','lv','scale','hands','meter','bars'])$(i).addEventListener('change',()=>{save();labels();fit();newPiece()});
 const idle=()=>{save();if(!P)return;halt();P.notes.forEach(n=>{n.st='';n.tag=null});engrave();$('report').textContent='';tell('smsg',ready())};
-for(const i of ['strict','pace','ahead'])$(i).addEventListener('change',idle);
+for(const i of ['strict','pace','ahead','fing'])$(i).addEventListener('change',idle);
 for(const i of ['from','to'])$(i).addEventListener('change',()=>{if(+$('from').value>+$('to').value)$(i=='from'?'to':'from').value=$(i).value;idle()});
 for(const i of ['fclef','range'])$(i).addEventListener('change',()=>{save();fit();if(F)tell('fmsg','Your choice counts from the next round.');else flowStop()});
 $('bpm').addEventListener('input',()=>{labels();save();if(run){run.b0=beat();run.t0=now();run.bpm=+$('bpm').value}});
@@ -926,7 +973,7 @@ $('smaller').addEventListener('click',()=>step(-1));$('bigger').addEventListener
 $('fgo').addEventListener('click',()=>F?flowStop():flowStart());
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&run){halt();tell('smsg','Stopped. Press Start to play again.')}});
 let wide=0, high=0;
-const ro=new ResizeObserver(()=>{const m=document.querySelector('main'), w=m.clientWidth, h=m.clientHeight, same=w==wide;if(same&&h==high)return;wide=w;high=h;if(same){if(mode=='single'||mode=='stream')resize(zoom);return}fit();if(mode=='single'&&q)redraw();if(mode=='sight')engrave();if(mode=='stream')resize(zoom);if(mode=='stats')report()});
+const ro=new ResizeObserver(()=>{const m=document.querySelector('main'), w=m.clientWidth, h=m.clientHeight, same=w==wide;m.style.setProperty('--mh',h-20+'px');if(same&&h==high)return;wide=w;high=h;if(same){if(mode=='single'||mode=='stream')resize(zoom);return}fit();if(mode=='single'&&q)redraw();if(mode=='sight')engrave();if(mode=='stream')resize(zoom);if(mode=='stats')report()});
 ro.observe(document.querySelector('main'));
 try{const s=JSON.parse(localStorage.getItem('nodetraener'));if(s){
   if($('c-'+s.clef))$('c-'+s.clef).checked=true;
