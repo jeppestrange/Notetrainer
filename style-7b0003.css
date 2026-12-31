@@ -50,7 +50,7 @@ main{flex:1 1 0;min-height:300px;overflow-y:auto;scrollbar-gutter:stable;display
 section{margin:auto;width:100%;max-width:1100px;display:flex;flex-direction:column;align-items:center}
 [hidden]{display:none!important}
 .music{width:100%;position:relative}.music svg{display:block;width:100%;color:var(--ink)}
-.music .hit{color:var(--ok)}.music .miss{color:var(--red)}.music .hit.off{color:var(--data)}
+.music .sounds{color:var(--data)}.music .hit{color:var(--ok)}.music .miss{color:var(--red)}.music .hit.off{color:var(--data)}
 #staff{color:var(--ink)}.music text{font:600 15px "Source Sans 3",system-ui,sans-serif;fill:currentColor;text-anchor:middle}
 select:disabled,.tools button:disabled{opacity:.4;cursor:default}#score g[data-b]{transition:opacity .5s}.noline #cursor{display:none}.cur{stroke:var(--red);stroke-width:2;opacity:.7}
 .bar{position:sticky;top:-8px;z-index:1;width:100%;background:var(--bg);padding-top:4px}
@@ -59,8 +59,9 @@ select:disabled,.tools button:disabled{opacity:.4;cursor:default}#score g[data-b
 #shown{flex:1;min-width:0;display:flex;flex-direction:column;gap:20px;padding-top:8px}
 #nav{position:sticky;top:0;z-index:2;background:var(--bg);flex:0 0 180px;display:flex;flex-direction:column;gap:18px}#nav fieldset{flex-direction:column;align-items:stretch;gap:0}
 #nav span{font-size:17px;min-height:42px;padding:0 14px;border-radius:0;border-left:3px solid var(--line);font-weight:400;white-space:nowrap}#nav input:checked+span{background:none;color:inherit;border-color:var(--ink);font-weight:600}#nav label:hover span{border-color:var(--ink)}
-#from-mode span{font-size:15px;min-height:34px}#from-mode::before{content:"Practice from";font-size:14px;padding:0 0 4px}
-@media(max-width:800px){#stats{flex-direction:column!important;align-items:stretch;gap:12px}#nav{top:-8px;flex:none;gap:0;border-bottom:1px solid var(--line)}#nav fieldset{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#nav label{flex:none}#from-mode::before{display:none}#nav span{border-left:0;border-bottom:3px solid transparent;padding:0 10px;font-size:16px}#from-mode span{font-size:15px}#nav label:hover span{border-color:transparent}#nav input:checked+span{border-color:var(--ink)}}
+#from-mode span{font-size:15px;min-height:34px}#nav fieldset::before{font-size:14px;padding:0 0 4px}#from-mode::before{content:"Practice from"}#views::before{content:"Show"}
+@media(max-width:800px){#stats{flex-direction:column!important;align-items:stretch;gap:12px}#nav{top:-8px;flex:none;gap:0;border-bottom:1px solid var(--line)}#nav fieldset{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#nav label{flex:none}#nav fieldset::before{display:none}#nav span{border-left:0;border-bottom:3px solid transparent;padding:0 10px;font-size:16px}#from-mode span{font-size:15px}#nav label:hover span{border-color:transparent}#nav input:checked+span{border-color:var(--ink)}}
+#about{max-width:62ch}#about p{margin-top:6px}#amade{font-size:15px;color:color-mix(in srgb,var(--ink) 72%,var(--bg))}#charts figure p{font-size:14px;margin:2px 0 8px}
 #mixed{font-size:16px}
 #now{display:flex;flex-direction:column;gap:14px}#now[hidden]{display:none}#verdict{font-size:18px}#map{max-width:640px;width:100%;align-self:center;margin-top:-8px}
 #stats h3{margin:0;font-size:17px}

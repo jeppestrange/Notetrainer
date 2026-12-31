@@ -368,7 +368,7 @@ const GAP=1.2;
 function engrave(){
   const box=$('score'), W=box.clientWidth;if(!W||!P)return;
   const S=(W<560||innerHeight<500?8:10)*sized(), both=P.hands.length>1, x1=both?2*S:1, x2=W-1, ks=P.key.on.length?P.key.on.length*S+.4*S:0, start=x1+6.4*S+ks, across=[4,2,1].find(a=>(x2-start-GAP*S)/a>=17*S)||1, bw=(x2-start-GAP*S)/across, R=rowH(S,both), rows=Math.ceil(P.bars/across);
-  if(run)run.dim=null; // drawn afresh, so faded bars fade again
+  if(run)run.dim=run.lit=null; // drawn afresh, so faded bars fade again
   const digit={4:G.four,3:G.three};
   let s='';P.across=across;P.S=S;P.R=R;P.place=[];
   for(let r=0;r<rows;r++){
@@ -413,16 +413,23 @@ function newPiece(){halt();$('report').textContent='';compose();
   $('from').value=1;$('to').value=P.bars;engrave();tell('smsg',ready())}
 function buttons(){
   $('play').textContent=run&&run.kind!='listen'?'Stop':'Start';
-  $('listen').textContent=run&&run.kind=='listen'?'Stop':'Listen';
+  $('listen').textContent=run&&run.kind=='listen'?'■ Stop':'▶ Hear the piece';
 }
-function halt(){if(run)cancelAnimationFrame(run.raf);run=null;for(const g of document.querySelectorAll('#score [data-b]'))g.style.opacity='';document.body.classList.remove('playing');buttons();if($('cursor'))$('cursor').setAttribute('d','')}
+// While the piece is played for you, the notes that sound are lit in the music and on the keys.
+function sounding(b){
+  const on=P.seg.filter(n=>n.t<=b&&b<n.t+n.u/2-.08), id=on.map(n=>P.notes.indexOf(n)).join();
+  if(id==run.lit)return;
+  run.lit=id;clear();document.querySelectorAll('#score .sounds').forEach(g=>g.classList.remove('sounds'));
+  for(const n of on){if(!P.tap)light(midiN(n),true);const g=document.querySelector(`#score [data-i="${P.notes.indexOf(n)}"]`);if(g)g.classList.add('sounds')}
+}
+function halt(){if(run)cancelAnimationFrame(run.raf);if(run&&run.kind=='listen'){clear();document.querySelectorAll('#score .sounds').forEach(g=>g.classList.remove('sounds'))}run=null;for(const g of document.querySelectorAll('#score [data-b]'))g.style.opacity='';document.body.classList.remove('playing');buttons();if($('cursor'))$('cursor').setAttribute('d','')}
 function begin(kind,keep){
   audio();if(kind=='play'&&$('pace').value=='wait'&&!P.tap)kind='wait';
   const A=(+$('from').value-1)*P.per, Z=+$('to').value*P.per;P.seg=P.real.filter(n=>n.t>=A&&n.t<Z);
   P.notes.forEach(n=>{n.st='';n.tag=null});engrave();document.querySelector('main').scrollTop=0;
   for(const n of P.notes)n.slip=0,n.tag=n.on=n.len=n.vel=null;if(!keep)$('report').textContent='';
   run={held:{},force:false,gone:[],quiet:0,used:0,kind,A,Z,pos:A,b0:kind=='play'?A-P.per-.15:A-.15,t0:now(),bpm:+$('bpm').value,click:kind=='play'?A-P.per:A,note:0,wrong:0,early:0,late:0,row:-1};
-  document.body.classList.add('playing');tell('smsg',{play:'Get ready',wait:'Take your time',listen:'Listening'}[kind]);buttons();
+  document.body.classList.add('playing');tell('smsg',{play:'Get ready',wait:'Take your time',listen:'Listen and follow the blue notes'}[kind]);buttons();
   seen=now();seenMode=mode;run.raf=requestAnimationFrame(sightFrame);
 }
 const beat=()=>run.b0+(now()-run.t0)*run.bpm/60;
@@ -475,6 +482,7 @@ function sightFrame(){
   const b=beat(), spb=60/run.bpm, A=run.A, end=run.Z, ahead=b+.12/spb;
   while(run.click<end&&run.click<=ahead){if($('metro').checked)tick(((run.click%P.per)+P.per)%P.per==0,(run.click-b)*spb);run.click++}
   if(run.kind=='listen')while(run.note<P.seg.length&&P.seg[run.note].t<=ahead){const n=P.seg[run.note++];tone(midiN(n),(n.t-b)*spb,Math.max(.35,n.u/2*spb*1.1))}
+  if(run.kind=='listen')sounding(heardBeat());
   if(b<A&&run.kind=='play')tell('smsg',`Count-in: ${Math.max(1,Math.floor(b-A+P.per)+1)}`);
   else if(run.kind=='play'&&!run.on){run.on=1;tell('smsg','Play')}
   pointer(Math.min(Math.max(heardBeat(),A),end)); // it waits at the first note during the count-in and moves with the click as it is heard
@@ -711,6 +719,17 @@ const lasted=m=>m<1&&m>0?'<1 min':m<60?`${Math.round(m)} min`:`${Math.floor(m/60
 const back=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);return dayKey(d)};
 const tally=rs=>{const t=[0,0,0,0];for(const r of rs)for(const k in r.notes)r.notes[k].forEach((v,i)=>t[i]+=v);return t};
 const pct=(a,b)=>b?Math.round(a/b*100):null;
+/* What each page of Progress says about itself: title, what it shows, what the numbers are made of. */
+const RIGHT='"Right first time" means you pressed the right key in time, without a wrong key first. A note you missed counts as not right.';
+const ABOUT={
+  now:['Overview',()=>'Every note you practise, placed on the staff. The colour shows how often you get it right the first time. Press a note to see its numbers.',p=>`${RIGHT} Strong is 90% or more, Needs work is under 70%, and a note needs at least four tries to get a colour. Covers ${p}.`],
+  sides:['Strong and weak',()=>'The three notes you know best, and the three that need the most practice. Practise these takes you to Single notes with your weak notes.',p=>`Sorted by how often you get each note right first time, among notes you have tried at least four times. Covers ${p}.`],
+  notes:['Every note',()=>'All the notes you have played, with the weakest at the top. The bar and the percentage show how often you were right first time.',(p,s)=>`${RIGHT} "8 of 10" means right first time in 8 of 10 tries.${s=='sight'?'':' The seconds are your average time to find the note, measured in Note stream.'} The period you choose here also counts for Overview and Strong and weak.`],
+  facts:['Key figures',()=>'Your last seven days in short, compared with the seven days before.',()=>'The time counts only while you play, and breaks of more than a minute are left out. Days in a row counts days with any practice.'],
+  when:['Calendar',()=>'How long you practised each day. The darker the day, the longer you played.',()=>'The time counts only while you play, and breaks of more than a minute are left out.'],
+  trend:['Development',()=>'Whether you are getting better, week by week. Each bar is one week, and the newest is on the right.',()=>'Shows the last twelve weeks, starting on Mondays. A week with no bar has no practice in it.']
+};
+const FROM={all:'Made from Note stream and Sight reading together.',stream:'Made from Note stream only.',sight:'Made from Sight reading only. Rhythm only adds to the time, but not to the notes.'};
 let month=null;
 const EMPTY=$('empty').textContent;
 const noteName=k=>nameD(+k.slice(1,3))+(k[3]=='s'?'♯':k[3]=='f'?'♭':'')+Math.floor(k.slice(1,3)/7);
@@ -721,6 +740,8 @@ function report(){
   const some=rs.some(r=>mins(r)>0||Object.keys(r.notes).length);
   $('empty').hidden=some;$('empty').textContent=src=='all'?EMPTY:`Nothing from ${src=='stream'?'Note stream':'Sight reading'} here yet. Play a round and it fills in by itself.`;const view=radio('view');for(const v of ['now','sides','facts','notes','trend'])$(v).hidden=!some||v!=view;
   $('when').hidden=view!='when';$('keepbox').hidden=view!='when';
+  {const [title,text,made]=ABOUT[view], span={7:'the last 7 days',30:'the last 30 days',all:'all your practice'}[$('period').value];
+  $('atitle').textContent=title;$('atext').textContent=text();$('amade').textContent=`${FROM[src]} ${made(span,src)}`;}
   // key figures
   const wk=rs.filter(r=>r.day>back(7)), pw=rs.filter(r=>r.day>back(14)&&r.day<=back(7)), a=tally(wk), b=tally(pw);
   let run=0;for(let i=byDay[back(0)]?0:1;byDay[back(i)];i++)run++;
@@ -745,11 +766,11 @@ function report(){
   // twelve weeks, oldest first, weeks start on Monday
   const mon=new Date();mon.setHours(12,0,0,0);mon.setDate(mon.getDate()-(mon.getDay()+6)%7);
   const weeks=[...Array(12)].map((_,i)=>{const s=new Date(mon);s.setDate(s.getDate()-7*(11-i));const e=new Date(s);e.setDate(e.getDate()+7);const w=rs.filter(r=>r.day>=dayKey(s)&&r.day<dayKey(e));return {s,m:sum(w),t:tally(w)}});
-  const chart=(title,val,txt,max)=>{const vs=weeks.map(val), top=max||Math.max(...vs.map(v=>v||0),.001);
-    return `<figure><figcaption>${title}</figcaption><div class="cols">${vs.map((v,i)=>{const w=weeks[i].s.toLocaleDateString('en-GB',{day:'numeric',month:'short'});return `<div title="Week from ${w}: ${v==null?'no data':txt(v)}"><small>${v==null?'':txt(v)}</small><u style="height:${v==null?0:Math.max(2,v/top*100)}px"></u><small>${i%3==2?w:''}</small></div>`}).join('')}</div></figure>`};
-  $('charts').innerHTML=chart('Minutes practised',w=>w.m?w.m:null,v=>v<1?'<1':String(Math.round(v)))
-    +chart('Right first time',w=>pct(w.t[1],w.t[0]),v=>v+'%',100)
-    +(src=='sight'?'':chart('Seconds to find a note',w=>w.t[3]?w.t[2]/w.t[3]/1000:null,v=>v.toFixed(1)));
+  const chart=(title,why,val,txt,max)=>{const vs=weeks.map(val), top=max||Math.max(...vs.map(v=>v||0),.001);
+    return `<figure><figcaption>${title}</figcaption><p>${why}</p><div class="cols">${vs.map((v,i)=>{const w=weeks[i].s.toLocaleDateString('en-GB',{day:'numeric',month:'short'});return `<div title="Week from ${w}: ${v==null?'no data':txt(v)}"><small>${v==null?'':txt(v)}</small><u style="height:${v==null?0:Math.max(2,v/top*100)}px"></u><small>${i%3==2?w:''}</small></div>`}).join('')}</div></figure>`};
+  $('charts').innerHTML=chart('Minutes practised','Total playing time in the week.',w=>w.m?w.m:null,v=>v<1?'<1':String(Math.round(v)))
+    +chart('Right first time','Share of notes you got without a mistake. Higher is better.',w=>pct(w.t[1],w.t[0]),v=>v+'%',100)
+    +(src=='sight'?'':chart('Seconds to find a note','Average time from a note is next until you press it, in Note stream. Lower is better.',w=>w.t[3]?w.t[2]/w.t[3]/1000:null,v=>v.toFixed(1)));
   // how each note goes in the chosen period
   const p=$('period').value, from=p=='all'?'':back(+p), n={};
   for(const r of rs)if(r.day>from)for(const k in r.notes)n[k]=(n[k]||[0,0,0,0]).map((v,i)=>v+r.notes[k][i]);
@@ -820,7 +841,7 @@ const radio=n=>document.querySelector(`[name=${n}]:checked`).value;
 const CARDS=[
   {m:'single',name:'Single notes',text:'One note at a time, at your own pace. Nothing is counted here.',notes:[['R',32,2,150]]},
   {m:'stream',name:'Note stream',text:'Notes slide in from the right. Press each one before it reaches the red line. Counts in Progress.',notes:[['L',24,2,120],['R',33,2,175],['L',19,2,230]],line:78},
-  {m:'sight',name:'Sight reading',text:'A new random piece each time, only the rhythm, or an easy tune you know. With a metronome, for one hand or both.',notes:[['R',28,2,95],['R',30,2,135],['R',32,4,175],['L',21,8,95],['R',31,2,230]],bar:215},
+  {m:'sight',name:'Sight reading',text:'A new random piece each time, only the rhythm, or an easy tune you know. With a metronome, for one hand or both. You can hear each piece first.',notes:[['R',28,2,95],['R',30,2,135],['R',32,4,175],['L',21,8,95],['R',31,2,230]],bar:215},
   {m:'stats',name:'Progress',text:'Your practice calendar, how well you know each note, and whether you are getting better.',pic:`<g fill="var(--data)">${[22,34,30,48,44,62,76].map((v,i)=>`<path d="M${34+i*30} ${118-v}h20v${v}h-20z"/>`).join('')}</g>${rule(24,118,246,118,1.3)}`}
 ];
 $('cards').innerHTML=CARDS.map(c=>`<button type="button" data-go="${c.m}"><svg viewBox="0 0 270 ${rowH(7,true)}" aria-hidden="true">${c.pic||staves(['R','L'],7,14,268,0)}${(c.notes||[]).map(([h,d,u,x])=>noteSvg({h,d,u,st:''},x,btm(h,7,true),7)).join('')}${c.bar?rule(c.bar,btm('R',7,true)-28,c.bar,btm('L',7,true),1.2):''}${c.line?`<path class="cur" d="M${c.line} 14V${rowH(7,true)-14}"/>`:''}</svg><strong>${c.name}</strong><span>${c.text}</span></button>`).join('');
