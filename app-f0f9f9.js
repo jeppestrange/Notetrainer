@@ -20,7 +20,7 @@ const light=(m,ok)=>{const k=key(m);if(k)k.classList.add(ok?'yes':'no')};
 function draw(){
   const both=radio('clef')=='both', h=q.clef=='treble'?'R':'L', hands=both?['R','L']:[h], S=both?18:26, x1=both?2*S:2, main=document.querySelector('main');
   // The staff takes the height that is left, times the chosen size. On a narrow page it gets shorter lines to make room for bigger notes.
-  const room=Math.min(330,Math.max(130,main.clientHeight-28-document.querySelector('#single .tools').offsetHeight-$('msg').offsetHeight))*sized(), tall=rowH(S,both);
+  const room=Math.min(330,Math.max(innerHeight<500?70:130,main.clientHeight-(innerHeight<500?16:28)-document.querySelector('#single .tools').offsetHeight-$('msg').offsetHeight))*sized(), tall=rowH(S,both);
   const W=Math.round(Math.max(330,Math.min(620,main.clientWidth/room*tall)));
   $('staff').style.height=Math.min(room,Math.max(60,(main.clientWidth-34)/W*tall))+'px';
   $('staff').setAttribute('viewBox',`0 0 ${W} ${tall}`);
@@ -65,7 +65,7 @@ function sized(){
   const main=document.querySelector('main'), both=mode=='single'?radio('clef')=='both':mode=='sight'?P&&P.hands.length>1:fhands().length>1;
   const S=mode=='single'?0:mode=='sight'?(main.clientWidth<594||innerHeight<500?8:10):main.clientWidth<594?9:11;
   const top=mode=='single'?document.querySelector('#single .tools').offsetHeight+$('msg').offsetHeight:document.querySelector(`#${mode} .bar`)?.offsetHeight||0;
-  const room=main.clientHeight-top-28, max=Math.max(1,mode=='single'?room/Math.min(330,Math.max(130,room)):room/rowH(S,both));
+  const room=main.clientHeight-top-(innerHeight<500?16:28), max=Math.max(mode=='stream'?.5:1,mode=='single'?room/Math.min(330,Math.max(130,room)):room/rowH(S,both));
   $('smaller').disabled=zoom==SIZES[0];$('bigger').disabled=zoom==SIZES[SIZES.length-1]||zoom>=max;
   $('bigger').title=zoom>=max&&zoom<2.1?'This is as big as the page has room for. Hide the piano to go bigger.':'Bigger notes';
   return Math.min(zoom,max);
@@ -415,7 +415,7 @@ function buttons(){
   $('play').textContent=run&&run.kind!='listen'?'Stop':'Start';
   $('listen').textContent=run&&run.kind=='listen'?'Stop':'Listen';
 }
-function halt(){if(run)cancelAnimationFrame(run.raf);run=null;document.body.classList.remove('playing');buttons();if($('cursor'))$('cursor').setAttribute('d','')}
+function halt(){if(run)cancelAnimationFrame(run.raf);run=null;for(const g of document.querySelectorAll('#score [data-b]'))g.style.opacity='';document.body.classList.remove('playing');buttons();if($('cursor'))$('cursor').setAttribute('d','')}
 function begin(kind,keep){
   audio();if(kind=='play'&&$('pace').value=='wait'&&!P.tap)kind='wait';
   const A=(+$('from').value-1)*P.per, Z=+$('to').value*P.per;P.seg=P.real.filter(n=>n.t>=A&&n.t<Z);
@@ -471,6 +471,7 @@ function pressWait(m){
 function sightFrame(){
   if(!run)return;
   if(run.kind=='wait')return waitFrame();
+  run.lag=lag()+(delay()-lag())*.03;
   const b=beat(), spb=60/run.bpm, A=run.A, end=run.Z, ahead=b+.12/spb;
   while(run.click<end&&run.click<=ahead){if($('metro').checked)tick(((run.click%P.per)+P.per)%P.per==0,(run.click-b)*spb);run.click++}
   if(run.kind=='listen')while(run.note<P.seg.length&&P.seg[run.note].t<=ahead){const n=P.seg[run.note++];tone(midiN(n),(n.t-b)*spb,Math.max(.35,n.u/2*spb*1.1))}
@@ -496,13 +497,19 @@ function sightFrame(){
         k.force?`<span><b>Pressed firmly</b> ${hit-q.Q} of ${hit}</span>`:'',
         used.length?`<small>${used.map(x=>`${x} = ${TAGS[x]}`).join(', ')}</small>`:''].join('');
     }
-    if($('again').checked)begin(k.kind,true);
+    if($('again').checked){
+      const alone=k.kind=='play'&&!k.used?(k.alone||0)+now()-k.t0:0; // rounds in a row that nobody played
+      if(alone>10){tell('smsg','Stopped, because no keys were played for a while. Press Start to try again.');return}
+      begin(k.kind,true);run.alone=alone;
+    }
     return;
   }
   run.raf=requestAnimationFrame(sightFrame);
 }
 // Loudspeakers and wireless headphones play the click a little after the screen shows it. The player follows the click, so that delay is taken off.
-const lag=()=>$('metro').checked&&ac?Math.min(.35,Math.max(0,ac.outputLatency||0)):0;
+// The browser's figure can flicker, so it is followed slowly and the line stays steady.
+const delay=()=>$('metro').checked&&ac?Math.min(.35,Math.max(0,ac.outputLatency||0)):0;
+const lag=()=>run.lag==null?run.lag=delay():run.lag;
 const heardBeat=()=>beat()-lag()*run.bpm/60;
 // Notes still open that are close enough to now
 const within=()=>{const b=heardBeat(), spb=60/run.bpm;return P.seg.filter(x=>!x.st&&Math.abs(x.t-b)*spb<=rules().win)};
@@ -553,12 +560,12 @@ function paint(n){
   if(n.el.parentNode!=$('moving'))$('moving').append(n.el);
   n.el.setAttribute('transform',`translate(${n.x} 0)`);
 }
-function flowStop(msg='Press each note on the piano before it reaches the red line.',c=''){if(F)cancelAnimationFrame(F.raf);F=null;document.body.classList.remove('flowing');$('fgo').textContent='Start';flowStage();tell('fmsg',msg,c)}
+function flowStop(msg='Press each note on the piano before it reaches the red line.',c=''){if(F)cancelAnimationFrame(F.raf);F=null;document.body.classList.remove('flowing');$('fgo').textContent='Start';tell('fmsg',msg,c);flowStage()}
 function flowStart(){
   audio();F={hands:fhands(),near:$('range').value=='near',used:0,idle:0,items:[],made:0,hit:0,wrong:0,missed:[],last:now(),since:now()};flowStage();
   for(let x=flowStage.line+2*flowStage.gap;x<=flowStage.W;x+=flowStage.gap)spawn(x); // no long wait for the first note
 
-  seen=now();seenMode=mode;$('fgo').textContent='Stop';document.body.classList.add('flowing');tell('fmsg',`${ROUND} notes to catch`);F.raf=requestAnimationFrame(flowFrame);
+  seen=now();seenMode=mode;$('fgo').textContent='Stop';document.body.classList.add('flowing');tell('fmsg',`${ROUND} notes to catch`);resize(zoom);F.raf=requestAnimationFrame(flowFrame);
 }
 function spawn(x=flowStage.W){
   const h=pick(fhands()), near=F.near, [lo,hi]=h=='R'?(near?[28,35]:[28,39]):(near?[21,28]:[17,28]);
@@ -836,7 +843,7 @@ function guideEnd(to){
   $('pool').value=guide.pool;$('rounds').value=guide.rounds;$('c-'+guide.clef).checked=true;
   clearInterval(guide.timer);guide=null;$('guide').hidden=true;show(to);save();
 }
-$('daily').addEventListener('click',()=>{guide={pool:$('pool').value,rounds:$('rounds').value,clef:radio('clef'),timer:setInterval(guiding,1000)};guideTo(0)});
+$('daily').addEventListener('click',()=>{if(!guide)guide={pool:$('pool').value,rounds:$('rounds').value,clef:radio('clef'),timer:setInterval(guiding,1000)};guideTo(0)});
 $('gnext').addEventListener('click',()=>guide.i==STEPS.length-1?guideEnd('stats'):guideTo(guide.i+1));
 $('gend').addEventListener('click',()=>guideEnd('menu'));
 $('home').addEventListener('click',()=>{show('menu');save()});
@@ -852,7 +859,7 @@ function fit(){
   const ks=$('keys');if(innerWidth>640){ks.style.width='';return}
   const span=(hs,f)=>{const a=hs.map(f);return [Math.min(...a.map(x=>x[0])),Math.max(...a.map(x=>x[1]))]};
   const c=radio('clef'), lv=+$('lv').value, h=$('hands').value;
-  const [lo,hi]=mode=='sight'?span(h=='B'?['R','L']:[h],x=>x=='L'&&lv==6?[17,28]:RANGE[x][lv])
+  const [lo,hi]=mode=='sight'&&TUNES[$('tune').value]?[h=='R'?28:21,h=='L'?26:33]:mode=='sight'?span(h=='B'?['R','L']:[h],x=>x=='L'&&lv==6?[17,28]:RANGE[x][lv])
     :mode=='stream'?span(fhands(),x=>$('range').value=='near'?(x=='R'?[28,35]:[21,28]):(x=='R'?[28,39]:[17,28]))
     :c=='treble'?[28,39]:c=='bass'?[17,28]:[17,39];
   const n=Math.max(12,hi-lo+2);
@@ -896,8 +903,8 @@ for(const [i,k] of [['play','play'],['listen','listen']])$(i).addEventListener('
 $('smaller').addEventListener('click',()=>step(-1));$('bigger').addEventListener('click',()=>step(1));
 $('fgo').addEventListener('click',()=>F?flowStop():flowStart());
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&run){halt();tell('smsg','Stopped. Press Start to play again.')}});
-let wide=0;
-const ro=new ResizeObserver(()=>{const w=document.querySelector('main').clientWidth;if(w==wide)return;wide=w;fit();if(mode=='single'&&q)redraw();if(mode=='sight')engrave();if(mode=='stream')flowStage();if(mode=='stats')report()});
+let wide=0, high=0;
+const ro=new ResizeObserver(()=>{const m=document.querySelector('main'), w=m.clientWidth, h=m.clientHeight, same=w==wide;if(same&&h==high)return;wide=w;high=h;if(same){if(mode=='single'||mode=='stream')resize(zoom);return}fit();if(mode=='single'&&q)redraw();if(mode=='sight')engrave();if(mode=='stream')resize(zoom);if(mode=='stats')report()});
 ro.observe(document.querySelector('main'));
 try{const s=JSON.parse(localStorage.getItem('nodetraener'));if(s){
   if($('c-'+s.clef))$('c-'+s.clef).checked=true;
