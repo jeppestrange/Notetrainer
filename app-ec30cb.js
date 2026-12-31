@@ -64,7 +64,7 @@ const SIZES=[.7,.85,1,1.2,1.45,1.75,2.1];
 let zoom=1;
 // The notes never get so big that the whole staff cannot be seen at once.
 function sized(){
-  const main=document.querySelector('main'), both=mode=='single'?radio('clef')=='both':mode=='sight'?P&&P.hands.length>1:fhands().length>1;
+  const main=document.querySelector('main'), both=mode=='single'?radio('clef')=='both':mode=='sight'?P&&lines().length>1:fhands().length>1;
   const S=mode=='single'?0:mode=='sight'?(main.clientWidth<594||innerHeight<500?8:10):main.clientWidth<594?9:11;
   const top=mode=='single'?document.querySelector('#single .tools').offsetHeight+$('msg').offsetHeight:document.querySelector(`#${mode} .bar`)?.offsetHeight||0;
   const room=main.clientHeight-top-(innerHeight<500?16:28), max=Math.max(mode=='stream'?.5:1,mode=='single'?room/Math.min(330,Math.max(130,room)):room/rowH(S,both));
@@ -388,22 +388,24 @@ function write(){
 }
 // Every bar is equally wide, and the last one in a row has GAP extra, so the beat line keeps one speed from note to note and ends on the bar line.
 const GAP=1.2;
+const lines=()=>P.tap?P.hands:['R','L']; // the staves on show
 function engrave(){
   const box=$('score'), W=box.clientWidth;if(!W||!P)return;
-  const S=(W<560||innerHeight<500?8:10)*sized(), both=P.hands.length>1, x1=both?2*S:1, x2=W-1, ks=P.key.on.length?P.key.on.length*S+.4*S:0, start=x1+6.4*S+ks, across=[4,2,1].find(a=>(x2-start-GAP*S)/a>=17*S)||1, bw=(x2-start-GAP*S)/across, R=rowH(S,both), rows=Math.ceil(P.bars/across);
+  const S=(W<560||innerHeight<500?8:10)*sized(), shown=lines(), both=shown.length>1, x1=both?2*S:1, x2=W-1, ks=P.key.on.length?P.key.on.length*S+.4*S:0, start=x1+6.4*S+ks, across=[4,2,1].find(a=>(x2-start-GAP*S)/a>=17*S)||1, bw=(x2-start-GAP*S)/across, R=rowH(S,both), rows=Math.ceil(P.bars/across);
   if(run)run.dim=run.lit=null; // drawn afresh, so faded bars fade again
   const digit={4:G.four,3:G.three};
   let s='';P.across=across;P.S=S;P.R=R;P.place=[];
   for(let r=0;r<rows;r++){
     const oy=r*R;
-    s+=P.tap?rule(x1,oy+6*S,x2,oy+6*S,1.5):staves(P.hands,S,x1,x2,oy);
-    const top=oy+btm(P.hands[0],S,both)-4*S, bot=oy+btm(P.hands[P.hands.length-1],S,both);
-    for(const h of P.hands)P.key.on.forEach((k,i)=>s+=glyph(P.key.sign>0?G.sharp:G.flat,x1+(4+i)*S,oy+btm(h,S,both)-(SIGN_AT[k]-(h=='L'?2:0))*S/2,S));
-    if(!r)for(const h of P.hands){const b=oy+btm(h,S,both);s+=glyph(digit[P.per],x1+4*S+ks,b-3*S,S)+glyph(G.four,x1+4*S+ks,b-S,S)}
+    s+=P.tap?rule(x1,oy+6*S,x2,oy+6*S,1.5):staves(shown,S,x1,x2,oy);
+    const top=oy+btm(shown[0],S,both)-4*S, bot=oy+btm(shown[shown.length-1],S,both);
+    for(const h of shown)P.key.on.forEach((k,i)=>s+=glyph(P.key.sign>0?G.sharp:G.flat,x1+(4+i)*S,oy+btm(h,S,both)-(SIGN_AT[k]-(h=='L'?2:0))*S/2,S));
+    if(!r)for(const h of shown){const b=oy+btm(h,S,both);s+=glyph(digit[P.per],x1+4*S+ks,b-3*S,S)+glyph(G.four,x1+4*S+ks,b-S,S)}
     for(let i=0;i<across;i++){
       const bar=r*across+i, e=i==across-1?x2:start+(i+1)*bw, last=bar==P.bars-1;
       P.place[bar]={x:start+i*bw+.8*S,w:bw,row:r};
       if(last)s+=rule(e-.8*S,top,e-.8*S,bot,1.4)+rule(e-1.5,top,e-1.5,bot,4);else s+=rule(e,top,e,bot,1.4);
+      for(const h of shown)if(!P.hands.includes(h)){const a=start+i*bw, y=oy+btm(h,S,both)-3*S;s+=`<rect class="rest" x="${(a+e)/2-.6*S}" y="${y}" width="${1.2*S}" height="${.55*S}" fill="currentColor"/>`} // a whole bar of rest
     }
   }
   const X=n=>P.place[n.bar].x+n.at/P.len*P.place[n.bar].w, B=n=>P.place[n.bar].row*R+btm(n.h,S,both);
@@ -518,7 +520,7 @@ function pressWait(m){
   if(fit){svg.querySelectorAll('.ghost').forEach(e=>e.remove());mark(fit,'hit');tell('smsg','Take your time');return}
   const n=g.reduce((a,x)=>Math.abs(midiN(x)-m)<Math.abs(midiN(a)-m)?x:a), pl=P.place[n.bar], name=N[SEMI.indexOf(m%12)];
   run.wrong++;n.slip=1;touch();
-  ghost(svg,n.h,m,pl.x+n.at/P.len*pl.w+1.9*P.S,pl.row*P.R+btm(n.h,P.S,P.hands.length>1),P.S);
+  ghost(svg,n.h,m,pl.x+n.at/P.len*pl.w+1.9*P.S,pl.row*P.R+btm(n.h,P.S,lines().length>1),P.S);
   tell('smsg',name&&name==nameN(n)?`${name} is right, but play it ${m>midiN(n)?'lower':'higher'}`:`Not ${name||'that black key'}. Try again.`,'no');
 }
 function sightFrame(){

@@ -6,7 +6,7 @@
 <meta name="claude:search" content="A practice page for learning to read piano notes, with a practice calendar, statistics for each note and three modes: naming single notes, sight reading a randomly generated piece at one of six stages with an adjustable metronome, and a note stream where notes slide in on the grand staff. You answer on an on-screen piano or a digital piano over MIDI. White or dark page with sheet music above an 88-key piano. Sight-reading trainer, note flashcards.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:wght@700&family=Source+Sans+3:wght@400;600&display=swap">
-<link rel="stylesheet" href="style-bbb248.css">
+<link rel="stylesheet" href="style-ec30cb.css">
 </head>
 <body>
 <header>
@@ -16,7 +16,6 @@
 <label><input type="radio" name="mode" id="m-stream" value="stream"><span>Note stream</span></label>
 <label><input type="radio" name="mode" id="m-sight" value="sight"><span>Sight reading</span></label>
 <label><input type="radio" name="mode" id="m-stats" value="stats"><span>Progress</span></label>
-<label><input type="radio" name="mode" id="m-theory" value="theory"><span>Theory</span></label>
 </fieldset>
 <div id="size" role="group" aria-label="Size of the notes"><button id="smaller" type="button" aria-label="Smaller notes" title="Smaller notes">−</button><button id="bigger" type="button" aria-label="Bigger notes" title="Bigger notes">+</button></div>
 <button id="plug" type="button" aria-label="Piano not connected" title="Digital piano" aria-expanded="false" aria-controls="mbox"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="3" y="5" width="22" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.3 13V21M17.7 13V21" stroke="currentColor" stroke-width="2"/><path d="M8.3 5h4v8h-4zM15.7 5h4v8h-4z" fill="currentColor"/></svg><i></i><s aria-hidden="true"><u></u></s></button>
@@ -98,7 +97,7 @@
 </div>
 </section>
 <section id="stats" hidden>
-<div id="nav" class="nav"><fieldset id="from-mode"><legend>Show practice from</legend>
+<div id="nav"><fieldset id="from-mode"><legend>Show practice from</legend>
 <label><input type="radio" name="src" id="src-all" value="all" checked><span>Everything</span></label>
 <label><input type="radio" name="src" id="src-stream" value="stream"><span>Note stream</span></label>
 <label><input type="radio" name="src" id="src-sight" value="sight"><span>Sight reading</span></label>
@@ -111,7 +110,7 @@
 <label><input type="radio" name="view" id="v-when" value="when"><span>Calendar</span></label>
 <label><input type="radio" name="view" id="v-trend" value="trend"><span>Development</span></label>
 </fieldset></div>
-<div id="shown" class="shown">
+<div id="shown">
 <p id="empty">Nothing here yet. Play a round of Note stream, or a piece in Sight reading with the beat, and today fills in by itself. Single notes and Wait for me are for calm practice, so they never count here.</p>
 <p id="mixed" hidden>Some earlier practice was saved without telling Note stream and Sight reading apart. It shows only under Everything.</p>
 <div id="about"><h2 id="atitle"></h2><p id="atext"></p><p id="amade"></p></div>
@@ -131,10 +130,6 @@
 <div class="tools"><button id="out" type="button" hidden>Save practice file</button><label class="file">Add practice file<input type="file" id="in" accept=".json,application/json"></label></div></div>
 </div>
 </section>
-<section id="theory" hidden>
-<div id="tnav" class="nav"></div>
-<article id="tbody"></article>
-</section>
 </main>
 <div id="fly" role="listbox" hidden></div>
 <footer>
@@ -150,6 +145,6 @@
 <div id="kb"><div id="keys"></div></div>
 <p>The red dot is middle C. Black keys come in at stage 5 of Sight reading, or with a scale that uses them. The letters C, D, E, F, G, A and B on your keyboard work too.<br><small>Piano sound: Salamander Grand Piano by Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, shortened.</small></p>
 </footer>
-<script src="app-bbb248.js"></script>
+<script src="app-ec30cb.js"></script>
 </body>
 </html>
