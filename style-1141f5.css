@@ -9,6 +9,8 @@ h1{font:700 clamp(28px,5vw,40px)/1.05 "Old Standard TT",Georgia,serif;margin:0}
 h1 button{all:unset;cursor:pointer;border-radius:4px}h1 button:hover{color:var(--red)}h1 button:focus-visible{outline:3px solid var(--red);outline-offset:4px}
 h2{font:700 24px/1.1 "Old Standard TT",Georgia,serif;margin:22px 0 0}
 #cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:16px;width:100%}
+#daily{font:inherit;text-align:left;color:var(--bg);background:var(--ink);border:0;border-radius:8px;padding:16px 20px;cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline;width:100%;margin-bottom:16px}#daily strong{font-size:22px}
+#guide{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:center;padding:6px max(4vw,16px);margin-top:8px;background:color-mix(in srgb,var(--ink) 8%,var(--bg))}#guide[hidden]{display:none}#guide p{margin:0;font-weight:600}#guide button{font:600 16px "Source Sans 3",system-ui,sans-serif;min-height:44px;padding:0 16px;border:2px solid var(--ink);border-radius:6px;background:none;color:inherit;cursor:pointer}
 #cards button{font:inherit;color:inherit;background:none;border:2px solid var(--ink);border-radius:8px;padding:0 18px 16px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:4px}
 #cards button:hover{border-color:var(--red)}
 #cards strong{font-size:20px}#cards svg{width:100%;height:auto;max-height:130px}
@@ -50,7 +52,7 @@ section{margin:auto;width:100%;max-width:1100px;display:flex;flex-direction:colu
 .music{width:100%;position:relative}.music svg{display:block;width:100%;color:var(--ink)}
 .music .hit{color:var(--ok)}.music .miss{color:var(--red)}.music .hit.off{color:var(--data)}
 #staff{color:var(--ink)}.music text{font:600 15px "Source Sans 3",system-ui,sans-serif;fill:currentColor;text-anchor:middle}
-.noline #cursor{display:none}.cur{stroke:var(--red);stroke-width:2;opacity:.7}
+select:disabled,.tools button:disabled{opacity:.4;cursor:default}#score g[data-b]{transition:opacity .5s}.noline #cursor{display:none}.cur{stroke:var(--red);stroke-width:2;opacity:.7}
 .bar{position:sticky;top:-8px;z-index:1;width:100%;background:var(--bg);padding-top:4px}
 @media(max-width:600px){footer p:last-child{display:none}.bar .tools{gap:6px 12px}.bar .tools button{padding:0 12px}}
 #report{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 22px;margin:0;font-size:16px}#report small{width:100%;text-align:center;font-size:15px;color:var(--data)}
@@ -107,4 +109,4 @@ footer{padding:4px 0 12px;border-top:1px solid var(--line)}
 footer p{max-width:760px;margin:8px auto 0;padding:0 16px;font-size:15px;text-align:center}
 /* Phones: fit() sets the width of the keyboard. */
 @media(max-width:640px){#keys{margin:0}#keys .w{font-size:12px}#modes{flex-wrap:nowrap;gap:0}#modes span{padding:0 8px;font-size:15px;white-space:nowrap}header{padding-top:12px;gap:6px}#size{margin-left:auto}header{column-gap:12px!important}#modes{order:3;width:100%;margin:0}h1{font-size:26px}#bpm{width:110px!important}}
-@media(max-height:500px){main{min-height:0;padding-top:2px}header{padding-top:6px}h1{font-size:24px}footer{padding:0}body:not(.atmenu) #setup{display:none}#kb{margin:0}#keys{height:72px}body.playing header{display:none}.bar .tools{margin-top:0}}
+@media(max-height:500px){main{min-height:0;padding-top:2px}header{padding-top:6px}h1{font-size:24px}footer{padding:0}body:not(.atmenu) #setup{display:none}#kb{margin:0}#keys{height:72px}body:is(.playing,.flowing) :is(header,#guide),.flowing #fset,.flowing #setup{display:none}.bar .tools{margin-top:0}}
