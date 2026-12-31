@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Piano note trainer</title>
+<meta name="claude:search" content="A practice page for learning to read piano notes, with a practice calendar, statistics for each note and three modes: naming single notes, sight reading a randomly generated piece at one of six stages with an adjustable metronome, and a note stream where notes slide in on the grand staff. You answer on an on-screen piano or a digital piano over MIDI. White or dark page with sheet music above an 88-key piano. Sight-reading trainer, note flashcards.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:wght@700&family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="style-5ca86f.css">
+</head>
+<body>
+<header>
+<h1><button id="home" type="button" title="Menu">Note trainer</button></h1>
+<fieldset id="modes"><legend>Page</legend>
+<label><input type="radio" name="mode" id="m-single" value="single" checked><span>Single notes</span></label>
+<label><input type="radio" name="mode" id="m-sight" value="sight"><span>Sight reading</span></label>
+<label><input type="radio" name="mode" id="m-stream" value="stream"><span>Note stream</span></label>
+<label><input type="radio" name="mode" id="m-stats" value="stats"><span>Progress</span></label>
+</fieldset>
+</header>
+<main>
+<section id="menu" hidden>
+<div id="cards"></div>
+<h2>Settings</h2>
+<div id="setslot"></div>
+</section>
+<section id="single">
+<div class="tools"><fieldset id="clefs"><legend>Choose clef</legend>
+<label><input type="radio" name="clef" id="c-both" value="both" checked><span>Both</span></label>
+<label><input type="radio" name="clef" id="c-treble" value="treble"><span>Treble</span></label>
+<label><input type="radio" name="clef" id="c-bass" value="bass"><span>Bass</span></label>
+</fieldset>
+<button id="show" type="button">Show answer</button></div>
+<p id="msg" class="msg" aria-live="polite">Which note is this? Press the key.</p>
+<svg id="staff" viewBox="0 0 620 300" role="img" aria-label="Staff"></svg>
+</section>
+<section id="sight" hidden>
+<div class="bar">
+<div class="tools">
+<button id="play" class="go" type="button">Start</button>
+<button id="open" type="button" aria-expanded="false" aria-controls="piece">Piece</button>
+<button id="fresh" type="button">New piece</button>
+<button id="listen" type="button">Listen</button>
+<label><input type="checkbox" id="metro" checked>Metronome</label>
+<label for="bpm">Tempo <input type="range" id="bpm" min="40" max="160" value="60"><output id="bpmo" for="bpm">60 BPM</output></label>
+</div>
+<div class="tools" id="piece">
+<label>Stage <select id="lv"><option value="1">1. First steps</option><option value="2">2. Skips</option><option value="3">3. Eighth notes</option><option value="4">4. Dots and rests</option><option value="5">5. Sharps and flats</option><option value="6">6. Chords</option></select></label>
+<label>Hands <select id="hands"><option value="R">Right hand only</option><option value="L">Left hand only</option><option value="B">Both hands</option></select></label>
+<label>Time <select id="meter"><option value="4">4/4</option><option value="3">3/4</option></select></label>
+<label>Length <select id="bars"><option value="4">4 bars</option><option value="8">8 bars</option><option value="12">12 bars</option><option value="16">16 bars</option><option value="20">20 bars</option><option value="24">24 bars</option></select></label>
+</div>
+<p id="smsg" class="msg" aria-live="polite"></p>
+</div>
+<div class="music" id="score"></div>
+</section>
+<section id="stream" hidden>
+<div class="bar">
+<div class="tools">
+<button id="fgo" class="go" type="button">Start</button>
+<label for="spd">Speed <input type="range" id="spd" min="10" max="80" step="2" value="20"><output id="spdo" for="spd">20 notes/min</output></label>
+</div>
+<p id="fmsg" class="msg" aria-live="polite"></p>
+</div>
+<div class="music" id="flow"></div>
+<div class="tools">
+<label>Clefs <select id="fclef"><option value="B">Both</option><option value="R">Treble</option><option value="L">Bass</option></select></label>
+<label>Notes <select id="range"><option value="near">Around middle C</option><option value="all">Whole staff</option></select></label>
+</div>
+</section>
+<section id="stats" hidden>
+<p id="empty">Nothing here yet. Play a few notes in Single notes, Sight reading or Note stream. The time is counted by itself, today fills in on the calendar, and each note you play gets its own line. Listen does not count.</p>
+<div id="facts"></div>
+<div id="when"><div class="mhead"><button id="mprev" type="button" aria-label="Previous month">‹</button><h2 id="mname"></h2><button id="mnext" type="button" aria-label="Next month">›</button><span id="mtotal"></span></div>
+<div id="cal"></div></div>
+<div id="trend"><h2>Are you getting better?</h2><div id="charts"></div></div>
+<div id="notes"><div class="mhead"><h2>Every note</h2><select id="period" aria-label="Period"><option value="30">Last 30 days</option><option value="all">All time</option></select></div>
+<p id="weak"></p><div id="nlist"></div></div>
+<div id="keepbox"><p id="saved" aria-live="polite"></p>
+<div class="tools"><button id="out" type="button" hidden>Save practice file</button><label class="file">Add practice file<input type="file" id="in" accept=".json,application/json"></label></div></div>
+</section>
+</main>
+<footer>
+<div id="setup"><div class="tools">
+<button id="midi" type="button">Connect piano</button>
+<label><input type="checkbox" id="names" checked>Note names on keys</label>
+<label class="more"><input type="checkbox" id="sound" checked>Key sound</label>
+<label><input type="checkbox" id="piano" checked>Show piano</label>
+<label class="more">Metronome sound <select id="beatsound"><option value="click">Click</option><option value="wood">Woodblock</option><option value="beep">Beep</option><option value="bell">Bell</option><option value="drum">Drum kit</option><option value="shaker">Shaker</option></select></label>
+<button id="trybeat" class="more" type="button">Try sound</button>
+<label class="more">Background <select id="look"><option value="white">White</option><option value="dark">Dark</option></select></label>
+</div>
+<div id="mbox"><i></i><p id="mstat" aria-live="polite">Piano not connected</p><div id="force" aria-hidden="true"><u></u></div><b id="heard"></b></div></div>
+<div id="kb"><div id="keys"></div></div>
+<p>The red dot is middle C. Black keys come in at stage 5 of Sight reading. The letters C, D, E, F, G, A and B on your keyboard work too.</p>
+</footer>
+<script src="app-5ca86f.js"></script>
+</body>
+</html>
