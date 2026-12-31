@@ -6,7 +6,7 @@
 <meta name="claude:search" content="A practice page for learning to read piano notes, with a practice calendar, statistics for each note and three modes: naming single notes, sight reading a randomly generated piece at one of six stages with an adjustable metronome, and a note stream where notes slide in on the grand staff. You answer on an on-screen piano or a digital piano over MIDI. White or dark page with sheet music above an 88-key piano. Sight-reading trainer, note flashcards.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:wght@700&family=Source+Sans+3:wght@400;600&display=swap">
-<link rel="stylesheet" href="style-b8a12e.css">
+<link rel="stylesheet" href="style-56eb83.css">
 </head>
 <body>
 <header>
@@ -17,6 +17,7 @@
 <label><input type="radio" name="mode" id="m-sight" value="sight"><span>Sight reading</span></label>
 <label><input type="radio" name="mode" id="m-stats" value="stats"><span>Progress</span></label>
 </fieldset>
+<div id="size" role="group" aria-label="Size of the notes"><button id="smaller" type="button" aria-label="Smaller notes" title="Smaller notes">−</button><button id="bigger" type="button" aria-label="Bigger notes" title="Bigger notes">+</button></div>
 <button id="plug" type="button" aria-label="Piano not connected" title="Digital piano" aria-expanded="false" aria-controls="mbox"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="3" y="5" width="22" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.3 13V21M17.7 13V21" stroke="currentColor" stroke-width="2"/><path d="M8.3 5h4v8h-4zM15.7 5h4v8h-4z" fill="currentColor"/></svg><i></i><s aria-hidden="true"><u></u></s></button>
 <div id="mbox" hidden>
 <p id="mstat" aria-live="polite">Piano not connected</p>
@@ -37,6 +38,8 @@
 <label><input type="radio" name="clef" id="c-treble" value="treble"><span>Treble</span></label>
 <label><input type="radio" name="clef" id="c-bass" value="bass"><span>Bass</span></label>
 </fieldset>
+<label>Notes <select id="pool"><option value="all">All notes</option><option value="3">First 3</option><option value="5">First 5</option><option value="8">First 8</option><option value="weak">My weak notes</option></select></label>
+<label>Round <select id="rounds"><option value="0">Endless</option><option value="10">10 notes</option><option value="20">20 notes</option></select></label>
 <button id="show" type="button">Show answer</button></div>
 <p id="msg" class="msg" aria-live="polite">Which note is this? Press the key.</p>
 <svg id="staff" viewBox="0 0 620 300" role="img" aria-label="Staff"></svg>
@@ -49,6 +52,7 @@
 <button id="fresh" type="button">New piece</button>
 <button id="listen" type="button">Listen</button>
 <label><input type="checkbox" id="metro" checked>Metronome</label>
+<label title="The red line that shows where you are in the music"><input type="checkbox" id="line" checked>Beat line</label>
 <label for="bpm">Tempo <input type="range" id="bpm" min="40" max="160" value="60"><output id="bpmo" for="bpm">60 BPM</output></label>
 </div>
 <div class="tools" id="piece">
@@ -57,10 +61,13 @@
 <label>Time <select id="meter"><option value="4">4/4</option><option value="3">3/4</option></select></label>
 <label>Length <select id="bars"><option value="4">4 bars</option><option value="8">8 bars</option><option value="12">12 bars</option><option value="16">16 bars</option><option value="20">20 bars</option><option value="24">24 bars</option></select></label>
 <label>Checking <select id="strict"><option value="loose">Loose</option><option value="medium" selected>Medium</option><option value="strict">Strict</option></select></label>
+<label>Pace <select id="pace"><option value="beat">With the beat</option><option value="wait">Wait for me</option></select></label>
+<label>Bars <select id="from" aria-label="First bar"></select> to <select id="to" aria-label="Last bar"></select></label>
+<label><input type="checkbox" id="again">Repeat</label>
 </div>
 <p id="smsg" class="msg" aria-live="polite"></p>
-<p id="report" aria-live="polite"></p>
 </div>
+<p id="report" aria-live="polite"></p>
 <div class="music" id="score"></div>
 </section>
 <section id="stream" hidden>
@@ -76,13 +83,33 @@
 <div class="music" id="flow"></div>
 </section>
 <section id="stats" hidden>
-<p id="empty">Nothing here yet. Play a few notes in Single notes, Sight reading or Note stream. The time is counted by itself, today fills in on the calendar, and each note you play gets its own line. Listen does not count.</p>
+<p id="empty">Nothing here yet. Play a round of Note stream, or a piece in Sight reading with the beat, and today fills in by itself. Single notes and Wait for me are for calm practice, so they never count here.</p>
+<div id="nav"><fieldset id="from-mode"><legend>Show practice from</legend>
+<label><input type="radio" name="src" id="src-all" value="all" checked><span>Everything</span></label>
+<label><input type="radio" name="src" id="src-stream" value="stream"><span>Note stream</span></label>
+<label><input type="radio" name="src" id="src-sight" value="sight"><span>Sight reading</span></label>
+</fieldset>
+<fieldset id="views"><legend>Part of Progress</legend>
+<label><input type="radio" name="view" id="v-now" value="now" checked><span>Overview</span></label>
+<label><input type="radio" name="view" id="v-notes" value="notes"><span>Every note</span></label>
+<label><input type="radio" name="view" id="v-when" value="when"><span>Calendar</span></label>
+<label><input type="radio" name="view" id="v-trend" value="trend"><span>Development</span></label>
+</fieldset></div>
+<p id="mixed" hidden>Some earlier practice was saved without telling Note stream and Sight reading apart. It shows only under Everything.</p>
+<div id="now">
+<div class="mhead"><h2>What you know, note by note</h2><select id="period" aria-label="Period"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="all">All time</option></select></div>
+<p id="verdict"></p>
+<div id="map"></div>
+<p id="key"><span class="k-good"><i></i>Strong, 90% or more</span><span class="k-mid"><i></i>On the way</span><span class="k-bad"><i></i>Needs work, under 70%</span><span class="k-new"><i></i>Too few tries yet</span></p>
+<div id="one" aria-live="polite"></div>
+<div id="sides"><div><h3>You are good at</h3><div id="good"></div></div><div><h3>Work on these</h3><div id="weak"></div><button id="drill" type="button">Practise these</button></div></div>
+<div id="hands2"></div>
 <div id="facts"></div>
-<div id="when"><div class="mhead"><button id="mprev" type="button" aria-label="Previous month">‹</button><h2 id="mname"></h2><button id="mnext" type="button" aria-label="Next month">›</button><span id="mtotal"></span></div>
+</div>
+<div id="notes" hidden><h2>Every note</h2><p>The weakest notes are at the top.</p><div id="nlist"></div></div>
+<div id="when" hidden><div class="mhead"><button id="mprev" type="button" aria-label="Previous month">‹</button><h2 id="mname"></h2><button id="mnext" type="button" aria-label="Next month">›</button><span id="mtotal"></span></div>
 <div id="cal"></div></div>
-<div id="trend"><h2>Are you getting better?</h2><div id="charts"></div></div>
-<div id="notes"><div class="mhead"><h2>Every note</h2><select id="period" aria-label="Period"><option value="30">Last 30 days</option><option value="all">All time</option></select></div>
-<p id="weak"></p><div id="nlist"></div></div>
+<div id="trend" hidden><h2>Are you getting better?</h2><div id="charts"></div></div>
 <div id="keepbox"><p id="saved" aria-live="polite"></p>
 <div class="tools"><button id="out" type="button" hidden>Save practice file</button><label class="file">Add practice file<input type="file" id="in" accept=".json,application/json"></label></div></div>
 </section>
@@ -100,6 +127,6 @@
 <div id="kb"><div id="keys"></div></div>
 <p>The red dot is middle C. Black keys come in at stage 5 of Sight reading. The letters C, D, E, F, G, A and B on your keyboard work too.</p>
 </footer>
-<script src="app-b8a12e.js"></script>
+<script src="app-56eb83.js"></script>
 </body>
 </html>
