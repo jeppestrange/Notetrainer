@@ -6,7 +6,7 @@
 <meta name="claude:search" content="A practice page for learning to read piano notes, with a practice calendar, statistics for each note and three modes: naming single notes, sight reading a randomly generated piece at one of six stages with an adjustable metronome, and a note stream where notes slide in on the grand staff. You answer on an on-screen piano or a digital piano over MIDI. White or dark page with sheet music above an 88-key piano. Sight-reading trainer, note flashcards.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:wght@700&family=Source+Sans+3:wght@400;600&display=swap">
-<link rel="stylesheet" href="style-5ca86f.css">
+<link rel="stylesheet" href="style-918264.css">
 </head>
 <body>
 <header>
@@ -59,14 +59,12 @@
 <div class="tools">
 <button id="fgo" class="go" type="button">Start</button>
 <label for="spd">Speed <input type="range" id="spd" min="10" max="80" step="2" value="20"><output id="spdo" for="spd">20 notes/min</output></label>
+<span id="fset"><label>Clefs <select id="fclef"><option value="B">Both</option><option value="R">Treble</option><option value="L">Bass</option></select></label>
+<label>Notes <select id="range"><option value="near">Around middle C</option><option value="all">Whole staff</option></select></label></span>
 </div>
 <p id="fmsg" class="msg" aria-live="polite"></p>
 </div>
 <div class="music" id="flow"></div>
-<div class="tools">
-<label>Clefs <select id="fclef"><option value="B">Both</option><option value="R">Treble</option><option value="L">Bass</option></select></label>
-<label>Notes <select id="range"><option value="near">Around middle C</option><option value="all">Whole staff</option></select></label>
-</div>
 </section>
 <section id="stats" hidden>
 <p id="empty">Nothing here yet. Play a few notes in Single notes, Sight reading or Note stream. The time is counted by itself, today fills in on the calendar, and each note you play gets its own line. Listen does not count.</p>
@@ -94,6 +92,6 @@
 <div id="kb"><div id="keys"></div></div>
 <p>The red dot is middle C. Black keys come in at stage 5 of Sight reading. The letters C, D, E, F, G, A and B on your keyboard work too.</p>
 </footer>
-<script src="app-5ca86f.js"></script>
+<script src="app-918264.js"></script>
 </body>
 </html>
