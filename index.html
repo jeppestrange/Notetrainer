@@ -2,11 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>try{if(localStorage.getItem("nodetraener-lang")=="da"&&!/last-good/.test(location.pathname)){document.documentElement.style.visibility="hidden";location.replace("da.html")}}catch{}</script>
 <title>Piano note trainer</title>
 <meta name="claude:search" content="A practice page for learning to read piano notes, with a practice calendar, statistics for each note and three modes: naming single notes, sight reading a randomly generated piece at one of six stages with an adjustable metronome, and a note stream where notes slide in on the grand staff. You answer on an on-screen piano or a digital piano over MIDI. White or dark page with sheet music above an 88-key piano. Sight-reading trainer, note flashcards.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:wght@700&family=Source+Sans+3:wght@400;600&display=swap">
-<link rel="stylesheet" href="style-697f15.css">
+<link rel="stylesheet" href="style-663c58.css">
 </head>
 <body>
 <header>
@@ -43,8 +44,12 @@
 <label><input type="radio" name="clef" id="c-treble" value="treble"><span>Treble</span></label>
 <label><input type="radio" name="clef" id="c-bass" value="bass"><span>Bass</span></label>
 </fieldset>
-<span id="sset" class="set"><label>Practise <select id="ask"><option value="name">Note names</option><option value="dist">Distance between notes</option></select></label>
-<label>Notes <select id="pool"><option value="grow">Step by step</option><option value="all">All notes</option><option value="3">First 3</option><option value="5">First 5</option><option value="8">First 8</option><option value="marks">Landmarks: C, G and F</option><option value="near">Landmarks and neighbours</option><option value="weak">My weak notes</option></select></label>
+<fieldset id="asks" class="pair"><legend>Practise</legend>
+<label><input type="radio" name="ask" id="a-name" value="name" checked><span>Names</span></label>
+<label><input type="radio" name="ask" id="a-dist" value="dist"><span>Distance</span></label>
+</fieldset>
+<select id="ask" hidden aria-hidden="true"><option value="name"></option><option value="dist"></option></select>
+<span id="sset" class="set"><label>Notes <select id="pool"><option value="grow">Step by step</option><option value="all">All notes</option><option value="3">First 3</option><option value="5">First 5</option><option value="8">First 8</option><option value="marks">Landmarks: C, G and F</option><option value="near">Landmarks and neighbours</option><option value="weak">My weak notes</option></select></label>
 <label>Round <select id="rounds"><option value="0">Endless</option><option value="10">10 notes</option><option value="20">20 notes</option></select></label></span>
 <button id="show" type="button">Show answer</button></div>
 <p id="msg" class="msg" aria-live="polite">Which note is this? Press the key.</p>
@@ -153,6 +158,7 @@
 <label><input type="checkbox" id="piano" checked>Show piano</label>
 <label class="more">Metronome sound <select id="beatsound"><option value="click">Click</option><option value="wood">Woodblock</option><option value="beep">Beep</option><option value="bell">Bell</option><option value="drum">Drum kit</option><option value="shaker">Shaker</option></select></label>
 <button id="trybeat" class="more" type="button">Try sound</button>
+<label class="more" id="langbox">Language / Sprog <select id="lang"><option value="en" selected>English</option><option value="da">Dansk</option></select></label>
 <label class="more">Background <select id="look"><option value="white">White</option><option value="dark">Dark</option></select></label>
 </div>
 </div>
@@ -162,7 +168,7 @@
 <script>
 /* Kept apart from the app, so it works even when the app does not. If the app did not start: load once more, then open the last version that worked, then say so. */
 (()=>{
-  const app='app-697f15.js', spare=/last-good/.test(location.pathname), S=sessionStorage, get=k=>{try{return S.getItem('nodetraener-'+k)}catch{return null}}, put=(k,v)=>{try{S.setItem('nodetraener-'+k,v)}catch{}};
+  const app='app-663c58.js', file='app-663c58.js', spare=/last-good/.test(location.pathname), S=sessionStorage, get=k=>{try{return S.getItem('nodetraener-'+k)}catch{return null}}, put=(k,v)=>{try{S.setItem('nodetraener-'+k,v)}catch{}};
   const bar=(html,css)=>{const d=document.createElement('div');d.id='rescue';d.setAttribute('role','status');d.style.cssText='position:relative;z-index:99;padding:12px 20px;background:#fff4d6;color:#151213;font:17px/1.45 "Source Sans 3",system-ui,sans-serif;'+(css||'');d.innerHTML=html;document.body.prepend(d);return d};
   if(spare&&!get('failed')){location.replace('./');return}
   addEventListener('load',()=>setTimeout(async()=>{
@@ -171,7 +177,7 @@
       else for(const k of ['failed','again'])try{S.removeItem('nodetraener-'+k)}catch{}
       return}
     if(!spare){
-      if(get('again')!=app){put('again',app);try{await Promise.all([location.href,app].map(u=>fetch(u,{cache:'reload'})))}catch{}location.reload();return}
+      if(get('again')!=app){put('again',app);try{await Promise.all([location.href,file].map(u=>fetch(u,{cache:'reload'})))}catch{}location.reload();return}
       put('failed',app);
       try{if((await fetch('last-good.html',{cache:'no-store'})).ok){location.replace('last-good.html');return}}catch{}
     }
@@ -183,6 +189,6 @@
   },400));
 })();
 </script>
-<script src="app-697f15.js"></script>
+<script src="app-663c58.js"></script>
 </body>
 </html>
