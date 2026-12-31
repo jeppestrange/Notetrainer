@@ -6,7 +6,7 @@
 <meta name="claude:search" content="A practice page for learning to read piano notes, with a practice calendar, statistics for each note and three modes: naming single notes, sight reading a randomly generated piece at one of six stages with an adjustable metronome, and a note stream where notes slide in on the grand staff. You answer on an on-screen piano or a digital piano over MIDI. White or dark page with sheet music above an 88-key piano. Sight-reading trainer, note flashcards.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:wght@700&family=Source+Sans+3:wght@400;600&display=swap">
-<link rel="stylesheet" href="style-7b0003.css">
+<link rel="stylesheet" href="style-c10b99.css">
 </head>
 <body>
 <header>
@@ -35,18 +35,21 @@
 <div id="setslot"></div>
 </section>
 <section id="single">
+<div class="play">
 <div class="tools"><fieldset id="clefs"><legend>Choose clef</legend>
 <label><input type="radio" name="clef" id="c-both" value="both" checked><span>Both</span></label>
 <label><input type="radio" name="clef" id="c-treble" value="treble"><span>Treble</span></label>
 <label><input type="radio" name="clef" id="c-bass" value="bass"><span>Bass</span></label>
 </fieldset>
-<label>Notes <select id="pool"><option value="all">All notes</option><option value="3">First 3</option><option value="5">First 5</option><option value="8">First 8</option><option value="marks">Landmarks: C, G and F</option><option value="near">Landmarks and neighbours</option><option value="weak">My weak notes</option></select></label>
-<label>Round <select id="rounds"><option value="0">Endless</option><option value="10">10 notes</option><option value="20">20 notes</option></select></label>
+<span id="sset" class="set"><label>Notes <select id="pool"><option value="all">All notes</option><option value="3">First 3</option><option value="5">First 5</option><option value="8">First 8</option><option value="marks">Landmarks: C, G and F</option><option value="near">Landmarks and neighbours</option><option value="weak">My weak notes</option></select></label>
+<label>Round <select id="rounds"><option value="0">Endless</option><option value="10">10 notes</option><option value="20">20 notes</option></select></label></span>
 <button id="show" type="button">Show answer</button></div>
 <p id="msg" class="msg" aria-live="polite">Which note is this? Press the key.</p>
 <svg id="staff" viewBox="0 0 620 300" role="img" aria-label="Staff"></svg>
+</div>
 </section>
 <section id="sight" hidden>
+<div class="play">
 <div class="bar">
 <div class="tools">
 <button id="play" class="go" type="button">Start</button>
@@ -58,33 +61,40 @@
 <label for="bpm">Tempo <input type="range" id="bpm" min="40" max="160" value="60"><output id="bpmo" for="bpm">60 BPM</output></label>
 </div>
 <div class="tools" id="piece">
+<h3>The piece</h3>
 <label>Music <select id="tune"><option value="random">Random piece</option><option value="rhythm">Rhythm only</option><optgroup label="Easy tunes"><option value="buns">Hot Cross Buns</option><option value="mary">Mary Had a Little Lamb</option><option value="ode">Ode to Joy</option><option value="star">Twinkle, Twinkle</option><option value="bells">Jingle Bells</option></optgroup></select></label>
 <label>Stage <select id="lv"><option value="1">1. First steps</option><option value="2">2. Skips</option><option value="3">3. Eighth notes</option><option value="4">4. Dots and rests</option><option value="5">5. Sharps and flats</option><option value="6">6. Chords</option></select></label>
+<label>Scale <select id="scale"><option value="auto">Follows the stage</option><option value="C">C major</option><option value="G">G major</option><option value="F">F major</option><option value="D">D major</option><option value="Bb">B♭ major</option><option value="Am">A minor</option><option value="Em">E minor</option><option value="Dm">D minor</option></select></label>
 <label>Hands <select id="hands"><option value="R">Right hand only</option><option value="L">Left hand only</option><option value="B">Both hands</option></select></label>
 <label>Time <select id="meter"><option value="4">4/4</option><option value="3">3/4</option></select></label>
 <label>Length <select id="bars"><option value="4">4 bars</option><option value="8">8 bars</option><option value="12">12 bars</option><option value="16">16 bars</option><option value="20">20 bars</option><option value="24">24 bars</option></select></label>
+<h3>How you play it</h3>
 <label>Checking <select id="strict"><option value="loose">Loose</option><option value="medium" selected>Medium</option><option value="strict">Strict</option></select></label>
 <label>Pace <select id="pace"><option value="beat">With the beat</option><option value="wait">Wait for me</option></select></label>
 <label>Bars <select id="from" aria-label="First bar"></select> to <select id="to" aria-label="Last bar"></select></label>
 <label><input type="checkbox" id="again">Repeat</label>
+<label title="Shows which finger to start with. 1 is the thumb, 5 is the little finger"><input type="checkbox" id="fing" checked>Starting finger</label>
 <label title="The bar you are playing fades out, so your eyes move on to the next one"><input type="checkbox" id="ahead">Read ahead</label>
 </div>
 <p id="smsg" class="msg" aria-live="polite"></p>
 </div>
 <p id="report" aria-live="polite"></p>
 <div class="music" id="score"></div>
+</div>
 </section>
 <section id="stream" hidden>
+<div class="play">
 <div class="bar">
 <div class="tools">
 <button id="fgo" class="go" type="button">Start</button>
 <label for="spd">Speed <input type="range" id="spd" min="10" max="80" step="2" value="20"><output id="spdo" for="spd">20 notes/min</output></label>
-<span id="fset"><label>Clefs <select id="fclef"><option value="B">Both</option><option value="R">Treble</option><option value="L">Bass</option></select></label>
+<span id="fset" class="set"><label>Clefs <select id="fclef"><option value="B">Both</option><option value="R">Treble</option><option value="L">Bass</option></select></label>
 <label>Notes <select id="range"><option value="near">Around middle C</option><option value="all">Whole staff</option></select></label></span>
 </div>
 <p id="fmsg" class="msg" aria-live="polite"></p>
 </div>
 <div class="music" id="flow"></div>
+</div>
 </section>
 <section id="stats" hidden>
 <div id="nav"><fieldset id="from-mode"><legend>Show practice from</legend>
@@ -110,7 +120,7 @@
 <p id="key"><span class="k-good"><i></i>Strong</span><span class="k-mid"><i></i>On the way</span><span class="k-bad"><i></i>Needs work</span><span class="k-new"><i></i>Too few tries</span></p>
 <div id="one" aria-live="polite"></div>
 </div>
-<div id="sides" hidden><div><h3>Good at</h3><div id="good"></div></div><div><h3>Work on</h3><div id="weak"></div><button id="drill" type="button">Practise these</button></div></div>
+<div id="sides" hidden><div><h3>Good at</h3><div id="good"></div></div><div><h3>Work on</h3><div id="weak"></div><button id="drill" type="button">Practise these</button><button id="inscale" type="button" hidden></button></div></div>
 <div id="facts" hidden></div>
 <div id="notes" hidden><div class="mhead"><label for="period">Period</label><select id="period" aria-label="Period"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="all">All time</option></select></div><div id="nlist"></div></div>
 <div id="when" hidden><div class="mhead"><button id="mprev" type="button" aria-label="Previous month">‹</button><h2 id="mname"></h2><button id="mnext" type="button" aria-label="Next month">›</button><span id="mtotal"></span></div>
@@ -132,8 +142,8 @@
 </div>
 </div>
 <div id="kb"><div id="keys"></div></div>
-<p>The red dot is middle C. Black keys come in at stage 5 of Sight reading. The letters C, D, E, F, G, A and B on your keyboard work too.</p>
+<p>The red dot is middle C. Black keys come in at stage 5 of Sight reading, or with a scale that uses them. The letters C, D, E, F, G, A and B on your keyboard work too.</p>
 </footer>
-<script src="app-7b0003.js"></script>
+<script src="app-c10b99.js"></script>
 </body>
 </html>
