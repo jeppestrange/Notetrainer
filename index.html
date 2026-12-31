@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A practice page for learning to read piano notes, with a practice calendar, statistics for each note and three modes: naming single notes, sight reading a randomly generated piece at one of six stages with an adjustable metronome, and a note stream where notes slide in on the grand staff. You answer on an on-screen piano or a digital piano over MIDI. White or dark page with sheet music above an 88-key piano. Sight-reading trainer, note flashcards.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:wght@700&family=Source+Sans+3:wght@400;600&display=swap">
-<link rel="stylesheet" href="style-2a22eb.css">
+<link rel="stylesheet" href="style-629d95.css">
 </head>
 <body>
 <header>
@@ -61,16 +61,16 @@
 <div class="play">
 <div class="bar">
 <div class="tools">
-<button id="play" class="go" type="button">Start</button>
+<button data-note="C" id="play" class="go" type="button">Start</button>
 <button id="open" type="button" aria-expanded="false" aria-controls="piece">Piece</button>
-<button id="fresh" type="button">New piece</button>
-<button id="listen" type="button" title="Plays the piece for you at the chosen tempo">▶ Hear the piece</button>
+<button data-note="D" id="fresh" type="button">New piece</button>
+<button data-note="E" id="listen" type="button" title="Plays the piece for you at the chosen tempo">▶ Hear the piece</button>
 <label for="bpm">Tempo <input type="range" id="bpm" min="40" max="160" value="60"><output id="bpmo" for="bpm">60 BPM</output></label>
 </div>
 <div class="tools" id="piece">
 <h3>The piece</h3>
 <label>Stage <select id="lv"><option value="1">1. First steps</option><option value="2">2. Skips</option><option value="3">3. Eighth notes</option><option value="4">4. Dots and rests</option><option value="5">5. Sharps and flats</option><option value="6">6. Chords</option></select></label><span id="lvpic" class="music"></span>
-<label>Hands <select id="hands"><option value="R">Right hand</option><option value="L">Left hand</option><option value="B">Both hands</option></select></label>
+<label>Hands <select id="hands"><option value="R">Right hand</option><option value="L">Left hand</option><option value="T">Both, taking turns</option><option value="B">Both hands</option></select></label>
 <label>Length <select id="bars"><option value="4">4 bars</option><option value="8">8 bars</option><option value="12">12 bars</option><option value="16">16 bars</option><option value="20">20 bars</option><option value="24">24 bars</option></select></label>
 <button type="button" class="opt" id="more" aria-expanded="false" aria-controls="extra"><span>More</span><em></em></button>
 <div id="extra" hidden>
@@ -87,6 +87,7 @@
 <label title="Shows which finger to start with. 1 is the thumb, 5 is the little finger"><input type="checkbox" id="fing" checked>Starting finger</label>
 <label title="The bar you are playing fades out, so your eyes move on to the next one"><input type="checkbox" id="ahead">Read ahead</label>
 <label title="From stage 4, random pieces show how to play the notes: loud or soft, short or smooth"><input type="checkbox" id="expr" checked>Loud, soft, slurs</label>
+<label title="Between pieces: middle C is Start, D is New piece, E is Hear the piece"><input type="checkbox" id="pkeys" checked>Buttons on the piano</label>
 </div>
 </div>
 <p id="smsg" class="msg" aria-live="polite"></p>
@@ -172,7 +173,7 @@
 <script>
 /* Kept apart from the app, so it works even when the app does not. If the app did not start: load once more, then open the last version that worked, then say so. */
 (()=>{
-  const app='app-2a22eb.js', file='app-2a22eb.js', spare=/last-good/.test(location.pathname), S=sessionStorage, get=k=>{try{return S.getItem('nodetraener-'+k)}catch{return null}}, put=(k,v)=>{try{S.setItem('nodetraener-'+k,v)}catch{}};
+  const app='app-629d95.js', file='app-629d95.js', spare=/last-good/.test(location.pathname), S=sessionStorage, get=k=>{try{return S.getItem('nodetraener-'+k)}catch{return null}}, put=(k,v)=>{try{S.setItem('nodetraener-'+k,v)}catch{}};
   const bar=(html,css)=>{const d=document.createElement('div');d.id='rescue';d.setAttribute('role','status');d.style.cssText='position:relative;z-index:99;padding:12px 20px;background:#fff4d6;color:#151213;font:17px/1.45 "Source Sans 3",system-ui,sans-serif;'+(css||'');d.innerHTML=html;document.body.prepend(d);return d};
   if(spare&&!get('failed')){location.replace('./');return}
   addEventListener('load',()=>setTimeout(async()=>{
@@ -193,6 +194,6 @@
   },400));
 })();
 </script>
-<script src="app-2a22eb.js"></script>
+<script src="app-629d95.js"></script>
 </body>
 </html>
