@@ -84,6 +84,7 @@ function resize(z){
     if(F){for(const n of F.items){n.x=flowStage.line+(n.x-was.line)*flowStage.gap/was.gap;paint(n)}}
   }
 }
+$('gear').addEventListener('click',()=>{const on=document.body.classList.toggle('setopen');$('gear').setAttribute('aria-expanded',on);resize(zoom)});
 const step=n=>{const at=sized();resize(n>0?SIZES.find(z=>z>zoom)||zoom:SIZES.filter(z=>z<at-.01).pop()||SIZES[0]);save()};
 
 const bests=()=>store.read('nodetraener-best')||{};
@@ -546,7 +547,7 @@ function engrave(){
   for(const d of P.dyn||[]){const at=P.place[d.bar];s+=`<g data-b="${d.bar}" class="dyn">${glyph(G[d.v],at.x,at.row*R+btm('R',S,both)+4.2*S,S)}</g>`}
   if($('fing').checked)for(const {h,first,fingers} of starts()){
     const x=X(first[0])+.6*S, b=B(first[0]), ys=first.map(n=>b-(n.d-staffOf(h).bottom)*S/2), up=first.reduce((a,n)=>a+n.d-staffOf(h).bottom,0)/first.length<4;
-    const y=h=='R'?Math.min(b-4*S,Math.min(...ys)-(up?3.5:.5)*S)-(lifted.has(first[0])?1.9:.6)*S:Math.max(b,Math.max(...ys)+(up?.5:3.5)*S)+1.7*S;
+    const y=h=='R'?Math.min(b-4*S,Math.min(...ys)-(up?3.5:.5)*S)-(lifted.has(first[0])?1.9:first[0].dot&&!up?1.7:.6)*S:Math.max(b,Math.max(...ys)+(up?.5:3.5)*S)+(first[0].dot&&up?2.8:1.7)*S;
     s+=`<text class="finger" data-b="${first[0].bar}" x="${x}" y="${y}" style="font-size:${1.6*S}px">${fingers.join(' ')}</text>`;
   }
   box.innerHTML=`<svg height="${rows*R}" role="img" aria-label="${P.title?P.title+', ':''}${P.bars} takters musik i ${P.key.name}, ${P.per}/4">${s}<path class="cur" id="cursor" d=""/></svg>`;
@@ -575,7 +576,7 @@ function mark(n,st){n.st=st;if(st=='miss'){if(run.used)run.gone.push(n)}else{tou
 const ready=()=>P.tap?'Kun rytmen: tryk på en hvilken som helst tangent':P.title||P.key.name;
 // Everything there is to know before playing. It is folded away behind Read more.
 const about=()=>`<span>${P.tap?'Kun rytmen. Tryk på en hvilken som helst tangent i takt med noderne. Tryk på Start, så tælles der én takt for.':`${P.title||P.key.name}${signText()}. ${$('fing').checked?(innerWidth<700?'De blå tal er fingre, 1 er tommelfingeren.':fingerText())+' Tryk på':'Kig stykket igennem, og tryk så på'} Start${$('pace').value=='wait'?'. Det venter på dig ved hver node.':' for at få én takts indtælling.'}`}</span>`+pattern();
-function newPiece(){halt();$('report').textContent='';compose();
+function newPiece(){halt();$('report').textContent='';for(let k=0;k<25;k++){compose();const lead=P.notes.filter(n=>n.h==P.hands[0]);if(!P.made||lead.reduce((a,n)=>a+(n.rest?n.u:0),0)<=P.len*P.bars*.25)break}
   for(const i of ['from','to'])$(i).innerHTML=span(1,P.bars).map(b=>`<option>${b}</option>`).join('');
   $('from').value=1;$('to').value=P.bars;engrave();tell('smsg',ready());$('report').innerHTML=about();rows()}
 /* After a whole piece: ready for more, once again, or slower. Two good pieces out of the last three at a stage open the next one. */
@@ -707,7 +708,7 @@ function sightFrame(){
       const hit=P.seg.filter(n=>n.st=='hit').length;
       const q=review(), all=hit==P.seg.length&&!k.wrong, good=all&&q.off<=P.seg.length*rules().slack;
       engrave(); // now with names on the missed notes and letters on the ones that were off
-      tell('smsg',`${good?'Perfekt! ':''}${hit} af ${plural(P.seg.length,'note')} rigtige${k.wrong?`, ${plural(k.wrong,'wrong '+'key')}`:''}.`,good?'yes':'');
+      tell('smsg',`${good?'Perfekt! ':''}${hit} af ${plural(P.seg.length,'note')} var rigtige${k.wrong?`, ${plural(k.wrong,'wrong '+'key')}`:''}.`,good?'yes':'');
       const used=Object.keys(TAGS).filter(x=>P.notes.some(n=>n.tag==x));
       $('report').innerHTML=!hit?'':[
         `<span><b>I takt</b> ${hit-q['◂']-q['▸']} af ${hit}${q['◂']||q['▸']?` (${[q['◂']&&q['◂']+' for tidligt',q['▸']&&q['▸']+' for sent'].filter(Boolean).join(', ')})`:''}</span>`,
@@ -790,19 +791,21 @@ function setReach(which,d){
   $('reach').value=a+','+b;$('range').value=Object.keys(PRESET).find(k=>PRESET[k].join()==a+','+b)||'own';
 }
 function handles(){
-  const old=$('limits');if(old)old.remove();if(F)return;
-  const {W,S,both,line}=flowStage, [a,b]=reach(), hs=fhands();
+  if(!$('own').open)return;
+  const hs=fhands(), both=hs.length>1, S=9, W=250, x1=both?2*S:1, [a,b]=reach();
   const home=(d,w)=>!both?hs[0]:d>28||d==28&&w=='hi'?'R':'L', y=(d,w)=>{const h=home(d,w);return btm(h,S,both)-(d-staffOf(h).bottom)*S/2};
   handles.y=y;
-  const nx=W-46, mid=(y(a,'lo')+y(b,'hi'))/2, one=(d,w)=>{const Y=y(d,w), h=home(d,w), name=noteName(h+d), hi=w=='hi', k=hi?-1:1, end=Y+k*46, cx=nx+.8*S, tip=`${name}: træk den op eller ned`;
+  const nx=W*.55, mid=(y(a,'lo')+y(b,'hi'))/2, one=(d,w)=>{const Y=y(d,w), h=home(d,w), name=noteName(h+d), hi=w=='hi', k=hi?-1:1, end=Y+k*46, cx=nx+.8*S, tip=`${name}: træk den op eller ned`;
     return `<g class="limit" data-w="${w}" role="slider" tabindex="0" aria-orientation="vertical" aria-label="${hi?'Højeste':'Laveste'} node" aria-valuemin="${DEEP}" aria-valuemax="${TOP}" aria-valuenow="${d}" aria-valuetext="${name}"><title>${tip}</title><rect x="${cx-26}" y="${Math.min(mid,end)}" width="52" height="${Math.abs(mid-end)}" rx="8" fill="transparent"/>${noteSvg({h,d,u:8,st:''},nx,btm(h,S,both),S)}<text x="${cx}" y="${Y+k*(S+8)+(hi?0:10)}">${name}</text><path class="grip" d="M${cx-5} ${Y+k*(S+27)}l5 ${k*5}l5 ${-k*5}"/></g>`};
-  const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='limits';
-  g.innerHTML=one(b,'hi')+one(a,'lo');$('moving').after(g);
+  $('ownstaff').innerHTML=`<svg width="${W}" height="${rowH(S,both)+4*S}" viewBox="0 ${-2*S} ${W} ${rowH(S,both)+4*S}">${staves(hs,S,x1,W-1,0)}${one(b,'hi')}${one(a,'lo')}</svg>`;
 }
+// Opens when My own range is chosen
+function ownRange(){if(F)return;railShow(false);if(!$('own').open)$('own').showModal();handles()}
+$('ownopen').addEventListener('click',ownRange);$('owndone').addEventListener('click',()=>$('own').close());$('own').addEventListener('pointerdown',e=>{if(e.target==$('own'))$('own').close()});$('own').addEventListener('keydown',e=>e.stopPropagation());$('own').addEventListener('close',()=>save());
 function limitTo(w,d){setReach(w,d);handles();rows();fit()}
-{let drag=null;const box=$('flow');
-  box.addEventListener('pointerdown',e=>{const g=e.target.closest('.limit');if(!g||F)return;e.preventDefault();drag=g.dataset.w;box.setPointerCapture(e.pointerId);box.classList.add('dragging');g.focus({preventScroll:true})});
-  box.addEventListener('pointermove',e=>{if(!drag||F)return;const top=box.querySelector('svg').getBoundingClientRect().top, y=e.clientY-top, [a,b,min,max]=reach(), all=span(drag=='hi'?a+APART:min,drag=='hi'?max:b-APART);
+{let drag=null,grab=0;const box=$('ownstaff');
+  box.addEventListener('pointerdown',e=>{const g=e.target.closest('.limit');if(!g||F)return;e.preventDefault();drag=g.dataset.w;{const [a,b]=reach();grab=e.clientY-box.querySelector('svg').getBoundingClientRect().top-18-handles.y(drag=='hi'?b:a,drag)}box.setPointerCapture(e.pointerId);box.classList.add('dragging');g.focus({preventScroll:true})});
+  box.addEventListener('pointermove',e=>{if(!drag||F)return;const top=box.querySelector('svg').getBoundingClientRect().top, y=e.clientY-top-18-grab, [a,b,min,max]=reach(), all=span(drag=='hi'?a+APART:min,drag=='hi'?max:b-APART);
     const d=all.reduce((p,q)=>Math.abs(handles.y(q,drag)-y)<Math.abs(handles.y(p,drag)-y)?q:p);if(d!=(drag=='hi'?b:a))limitTo(drag,d)});
   const drop=()=>{if(drag){drag=null;box.classList.remove('dragging');save()}};for(const e of ['pointerup','pointercancel'])box.addEventListener(e,drop);
   box.addEventListener('keydown',e=>{const g=e.target.closest('.limit'), by={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1,PageUp:7,PageDown:-7}[e.key];if(!g||!by)return;e.preventDefault();const w=g.dataset.w,[a,b]=reach();limitTo(w,(w=='hi'?b:a)+by);save();box.querySelector(`[data-w=${w}]`).focus({preventScroll:true})})}
@@ -812,7 +815,7 @@ function flowStage(){
   const bot=btm(hands[hands.length-1],S,both);
   $('flow').innerHTML=`<svg height="${rowH(S,both)}" role="img" aria-label="Noder, der bevæger sig ind fra højre">${staves(hands,S,x1,W-1,0)}<path class="cur" d="M${line} ${2*S}V${bot+2*S}"/><g id="moving"></g></svg>`;
   Object.assign(flowStage,{W,S,both,line,gap:Math.max(90,Math.min(170,W/4),7*S)});
-  if(F)F.items.forEach(paint);else handles();
+  if(F)F.items.forEach(paint);
 }
 function paint(n){
   if(!n.el){n.el=document.createElementNS('http://www.w3.org/2000/svg','g')}
@@ -820,7 +823,7 @@ function paint(n){
   if(n.el.parentNode!=$('moving'))$('moving').append(n.el);
   n.el.setAttribute('transform',`translate(${n.x} 0)`);
 }
-function flowStop(msg='Træk i de to svage noder for at vælge dit område.',c=''){if(F)cancelAnimationFrame(F.raf);F=null;document.body.classList.remove('flowing');$('fgo').textContent='Start';tell('fmsg',msg,c);flowStage()}
+function flowStop(msg='Tryk på Start, og spil hver node, når den kommer.',c=''){if(F)cancelAnimationFrame(F.raf);F=null;document.body.classList.remove('flowing');$('fgo').textContent='Start';tell('fmsg',msg,c);flowStage()}
 function flowStart(){
   railShow(false);audio();F={hands:fhands(),notes:inReach(),used:0,idle:0,items:[],made:0,hit:0,wrong:0,missed:[],last:now(),since:now()};flowStage();
   for(let x=flowStage.line+2*flowStage.gap;x<=flowStage.W;x+=flowStage.gap)spawn(x); // no long wait for the first note
@@ -1200,7 +1203,7 @@ function flyOpen(b,f){
     const g=o.parentNode.tagName=='OPTGROUP'?o.parentNode:null;if(g&&g!=group){const h=document.createElement('b');h.textContent=g.label;fly.append(h)}group=g;
     const c=document.createElement('button');c.type='button';c.setAttribute('role','option');c.setAttribute('aria-selected',o.selected);c.textContent=o.textContent;
     if(f.id=='lv'){const [why,items]=STAGES[o.value];c.innerHTML=`<span><strong>${o.textContent}</strong><small>${why}</small></span><i class="music">${sheet(items,{gap:44})}</i>`}
-    c.onclick=()=>{flyShut(true);if(!o.selected){f.value=o.value;f.dispatchEvent(new Event('change'))}rows()};fly.append(c);
+    c.onclick=()=>{flyShut(true);if(o.value=='own'){f.value='own';rows();ownRange();return}if(!o.selected){f.value=o.value;f.dispatchEvent(new Event('change'))}rows()};fly.append(c);
   }
   fly.hidden=false;const p=b.getBoundingClientRect();
   fly.style.left=p.right+8+'px';fly.style.top=Math.max(8,Math.min(p.top-8,innerHeight-fly.offsetHeight-8))+'px';
@@ -1243,7 +1246,7 @@ const TSTEP=[0,2,4,5,7,9,11], signed=a=>a>1?'x':a>0?'♯':a<0?'♭':'', nm=n=>na
 const up=(from,steps,half)=>{const d=from.d+steps;return {d,alt:midiN(from)+half-midiD(d)}};
 const at=(name,oct=4)=>({d:7*oct+N.indexOf(name[0]),alt:name[1]=='♯'?1:name[1]=='♭'?-1:0});
 /* A line of music. Each item is a note {h,d,alt,u,k,f,t}: k is its place from left to right, f its finger, t a word under it. */
-function sheet(items,{hands=['R'],places,gap=58,sign,time,bars=[],id=''}={}){
+function sheet(items,{hands=['R'],places,gap=58,sign,time,bars=[],id='',slur,dyn}={}){
   const S=10, both=hands.length>1, n=places||Math.max(...items.map(x=>x.k))+1, x1=both?2*S:2, signs=sign?sign.n:0, x0=x1+5.6*S+signs*S+(time?3*S:0)+(items.some(x=>x.alt)&&!sign?1*S:0), W=x0+n*gap+6, H=rowH(S,both)+(both?2*S:2.6*S), X=k=>x0+k*gap;
   let s=staves(hands,S,x1,W-2,0)+rule(W-2,btm(hands[0],S,both)-4*S,W-2,btm(hands[hands.length-1],S,both),2);
   for(const h of hands){const b=btm(h,S,both), low=h=='L'?2:0;
@@ -1258,9 +1261,12 @@ function sheet(items,{hands=['R'],places,gap=58,sign,time,bars=[],id=''}={}){
     const chord=items.filter(o=>o.h==x.h&&o.k==x.k), stem=st<4;
     s+=`<g data-k="${x.k}" data-m="${midiN(x)}" class="tn">${x.alt&&!(sign&&!x.show)?x.alt>1?`<path d="M${px-1.15*S} ${y-.42*S}l${.84*S} ${.84*S}m0 ${-.84*S}l${-.84*S} ${.84*S}" stroke="currentColor" stroke-width="2.4"/>`:glyph(x.alt>0?G.sharp:G.flat,px-1.25*S,y,S):''}${noteSvg({...x,st:''},px,b,S,x.pair?beamOf(x):chord.length>1?{up:true,y:Math.min(...chord.map(o=>b-(o.d-staffOf(o.h).bottom)*S/2))-3.5*S,chord:1}:null)}<rect x="${px-.7*S}" y="${y-S}" width="${2.6*S}" height="${2*S}" fill="transparent"/></g>`;
     const cx=px+.6*S;
+    if(x.dot)s+=`<circle cx="${cx}" cy="${y+1.5*S}" r="${.2*S}" fill="currentColor"/>`;
     if(x.f)s+=`<text class="finger" x="${cx}" y="${x.h=='L'?Math.max(b,y+(stem?.5:3.5)*S)+1.8*S:Math.min(b-4*S,y-(stem?3.5:.5)*S)-.7*S}" style="font-size:16px">${x.f}</text>`;
     if(x.t)s+=`<text x="${cx}" y="${both?btm('R',S,true)+3.7*S:chord.length>1?Math.max(b,...chord.map(o=>b-(o.d-staffOf(o.h).bottom)*S/2+.5*S))+2*S:Math.max(b,y+(stem?.5:3.5)*S)+2*S}">${x.t}</text>`;
   }
+  if(slur){const [a,z]=slur.map(k=>items.find(x=>x.k==k)), y=n=>btm('R',S,both)-(n.d-staffOf('R').bottom)*S/2+.95*S, p=X(a.k)+.6*S, q=X(z.k)+.6*S, m=(p+q)/2, c=Math.max(y(a),y(z))+1.7*S;s+=`<path d="M${p} ${y(a)}Q${m} ${c} ${q} ${y(z)}Q${m} ${c+.45*S} ${p} ${y(a)}Z" fill="currentColor"/>`}
+  if(dyn)s+=glyph(G[dyn],X(0),btm('R',S,both)+4.6*S,S);
   return `<svg viewBox="0 0 ${W} ${H}" style="max-width:${W}px" role="img" aria-label="${items.filter(x=>!x.rest).map(nm).join(', ')} på nodelinjerne">${s}</svg>`;
 }
 // A piece of keyboard from lo to hi. marks: {midi: {t: text in the dot, n: name}}
@@ -1283,7 +1289,7 @@ function demoPlay(box,b,steps,bpm=84){
   for(const s of steps)later(()=>{
     if(s.click!=null)tick(s.click==1,0);
     if(!s.m)return;
-    for(const m of s.m)tone(m,0,(s.len||1)*spb*1.02,s.m.length>1?.7:.95);
+    for(const m of s.m)tone(m,0,(s.len||1)*spb*1.02,s.v||(s.m.length>1?.7:.95));
     clear();s.m.forEach(m=>light(m,true));
     box.querySelectorAll('.sounds,.on').forEach(e=>e.classList.remove('sounds','on'));
     if(s.k!=null)box.querySelectorAll(`.tn[data-k="${s.k}"]`).forEach(e=>e.classList.add('sounds'));
@@ -1395,7 +1401,7 @@ const beats=(per,bars)=>{const it=[...Array(per*bars)].map((_,i)=>({h:'R',d:i%pe
 const wh=(a,b,o={})=>span(a,b).map((d,i)=>({h:'R',d,u:2,k:i,...o}));
 const TOPICS={
   keys:['Noder og tangenter','Læs noder','Musik bruger kun syv bogstaver. Lær ét mønster på klaveret, så kan du navngive hver tangent.',()=>`
-    <h3>Syv bogstaver, igen og igen</h3><p>De hvide tangenter hedder A, B, C, D, E, F og G. Efter G kommer A igen. Fra ét C til det næste er der en <b>oktav</b>: den samme tone, bare lysere. På dansk hedder denne tone (B) normalt H, og B♭ hedder B. Her bruger vi de engelske navne, B og B♭.</p>
+    <h3>Syv bogstaver, igen og igen</h3><p>De hvide tangenter hedder A, B, C, D, E, F og G. Efter G kommer A igen. Fra ét C til det næste er der en <b>oktav</b>: den samme tone, bare lysere. På dansk hedder tonen B normalt H, og B♭ hedder B. Her bruger vi de engelske navne, B og B♭.</p>
     ${fig(board(48,71,{},true),'Tryk på tangenterne, og lyt.')}
     <h3>Lad de sorte tangenter vise vej</h3><p>De sorte tangenter ligger i grupper på to og tre. C er altid den hvide tangent lige til venstre for en gruppe på to. F ligger altid lige til venstre for en gruppe på tre. Find de to, så er resten naboer.</p>
     ${fig(board(48,71,{48:{t:'C'},53:{t:'F'},60:{t:'C'},65:{t:'F'}}))}`,
@@ -1412,6 +1418,14 @@ const TOPICS={
     <h3>Prikker og pauser</h3><p>En prik efter en node gør den halvanden gang så lang: En halvnode er 2 slag, så en punkteret halvnode er 2 + 1 = 3 slag. En pause er stilhed med en længde. Du tæller den lige så omhyggeligt som en node.</p>
     ${(()=>{const it=[{h:'R',d:32,u:6,k:0,t:'1 2 3'},{h:'R',d:32,u:2,k:3,t:'4'},{h:'R',d:32,u:2,k:4,t:'1'},{h:'R',rest:1,k:5},{h:'R',d:32,u:4,k:6,t:'3 4'}];return fig(sheet(it,{places:8,gap:46,time:4,bars:[4]}))+hear([...[0,1,2,3,4,5,6,7].map(t=>({t,click:t%4?0:1})),{t:0,m:[67],len:2.9,k:0},{t:3,m:[67],len:.9,k:3},{t:4,m:[67],len:.9,k:4},{t:6,m:[67],len:1.9,k:6}])})()}`,
     ['Helnode 4, halvnode 2, fjerdedel 1, ottendedel en halv.','En prik lægger halvdelen af nodens egen længde til.','Bliv ved med at tælle gennem pauserne.'],['Øv kun rytme','rhythm']],
+  touch:['Kraftigt, svagt, kort, bundet','Læs noder','Noderne siger, hvad du skal spille og hvornår. Nogle få små tegn siger, hvordan det skal lyde.',()=>{
+    const line=(o={})=>[28,29,30,31,32].map((d,k)=>({h:'R',d,u:2,k,...o})), play=(len,v)=>line().map((n,i)=>({t:i,m:[midiN(n)],len:i==4?Math.max(len,len>1?1.6:len):len,k:i,v}));return `
+    <h3>Kraftigt og svagt</h3><p><i>f</i> står for forte, som betyder kraftigt. <i>p</i> står for piano, som betyder svagt. Tegnet gælder, indtil der kommer et nyt. Det bliver kraftigt, når du trykker tangenten hurtigere ned, ikke når du presser, efter at den er nede.</p>
+    <div class="two">${fig(sheet(line(),{gap:44,dyn:'f'}),hear(play(1,1.15)))}${fig(sheet(line(),{gap:44,dyn:'p'}),hear(play(1,.4)))}</div>
+    <h3>Kort og sammenhængende</h3><p>En prik over eller under en node betyder <b>staccato</b>: Slip tidligt, så der er en lille stilhed før den næste node. En bue over eller under flere noder er en <b>legatobue</b>, og de spilles <b>legato</b>: Hold hver tangent, til den næste er trykket ned.</p>
+    <div class="two">${fig(sheet(line({dot:1}),{gap:44}),hear(play(.35)))}${fig(sheet(line(),{gap:44,slur:[0,4]}),hear(play(1.08)))}</div>
+    <p>En prik ved siden af en node er noget andet. Den gør noden længere.</p>`},
+    ['f er kraftigt, p er svagt.','En prik over eller under betyder kort.','En bue betyder sammenhængende, uden huller.'],['Spil et stykke med de tegn','touch']],
   time:['Taktarter','Læs noder','To tal i begyndelsen fortæller, hvordan du tæller.',()=>`
     <h3>Øverst: hvor mange. Nederst: af hvad.</h3><p>Det øverste tal siger, hvor mange slag der er i hver takt. Det nederste siger, hvilken node der er ét slag: 4 betyder en fjerdedelsnode. Det første slag i hver takt er det stærkeste.</p>
     <h3>4/4 er som at gå</h3>${beats(4,2)}<h3>3/4 er en vals</h3><p>Ét stærkt slag og to lette.</p>${beats(3,3)}`,
@@ -1435,7 +1449,7 @@ const TOPICS={
   chords:['Akkorder','Byggesten','Spil hver anden tone i en skala, tre i alt, så har du en treklang: den grundlæggende akkord.',()=>`
     <h3>Grundtone, terts og kvint</h3><p>Akkorden er opkaldt efter sin nederste tone, grundtonen. Den midterste tone bestemmer stemningen: Flyt den et halvt tonetrin ned, så bliver en durakkord til mol.</p>${chordView()}
     <h3>Samme toner, ny rækkefølge</h3><p>C, E, G er stadig en C-akkord, hvis du lægger C øverst: E, G, C. Det hedder en <b>omvending</b>. Så slipper hånden for at springe, når akkorderne skifter.</p>
-    ${(()=>{const v=[[28,30,32],[30,32,35],[32,35,37]], w=['Grundtonen nederst','Tertsen nederst','Kvinten nederst'];return fig(sheet(v.flatMap((c,k)=>c.map(d=>({h:'R',d,u:4,k}))),{gap:86}),w.join(', og ').toLowerCase().replace(/^./,c=>c.toUpperCase())+'.')+hear(v.map((c,k)=>({t:k*2,m:c.map(midiD),len:2,k})))})()}`,
+    ${(()=>{const v=[[28,30,32],[30,32,35],[32,35,37]], w=['Grundtonen nederst','Tertsen nederst','Kvinten nederst'];return fig(sheet(v.flatMap((c,k)=>c.map(d=>({h:'R',d,u:4,k}))),{gap:86}),w.slice(0,2).join(', ')+' og '+w[2].toLowerCase().replace(/^./,c=>c.toUpperCase())+'.')+hear(v.map((c,k)=>({t:k*2,m:c.map(midiD),len:2,k})))})()}`,
     ['En treklang er hver anden tone: 1, 3 og 5.','Tertsen gør den til dur eller mol.','Omvendinger er de samme toner i en ny rækkefølge.'],['Spil stykker med akkorder','chords']]
 };
 const topicIds=Object.keys(TOPICS);
@@ -1452,7 +1466,7 @@ $('tnav').addEventListener('change',()=>{lesson();document.querySelector('main')
 const again=sel=>{const m=document.querySelector('main'), y=m.scrollTop;lesson();m.scrollTop=y;const e=$('tbody').querySelector(sel);if(e)e.focus({preventScroll:true})};
 function toPiece(set){for(const k in set){const e=$(k);if(e.type=='checkbox')e.checked=set[k];else e.value=set[k]}labels();show('sight');newPiece();save()}
 const ringKey=()=>{const [a,b]=RING[ringNow];return KEYOF.major[a]||KEYOF.minor[b]};
-const TRY={single:()=>{show('single');save()},landmarks:()=>{picked=null;$('ask').value='name';$('pool').value='near';$('c-both').checked=true;show('single');save()},rhythm:()=>toPiece({tune:'rhythm'}),waltz:()=>toPiece({tune:'random',meter:'3'}),signs:()=>toPiece({tune:'random',scale:'auto',lv:'5'}),chords:()=>toPiece({tune:'random',scale:'auto',lv:'6',hands:'B'}),
+const TRY={touch:()=>{$('expr').checked=true;toPiece({tune:'random',lv:+$('lv').value>3?$('lv').value:'4'})},single:()=>{show('single');save()},landmarks:()=>{picked=null;$('ask').value='name';$('pool').value='near';$('c-both').checked=true;show('single');save()},rhythm:()=>toPiece({tune:'rhythm'}),waltz:()=>toPiece({tune:'random',meter:'3'}),signs:()=>toPiece({tune:'random',scale:'auto',lv:'5'}),chords:()=>toPiece({tune:'random',scale:'auto',lv:'6',hands:'B'}),
   ring:()=>{const k=ringKey();toPiece({tune:'random',scale:k||'auto',lv:k&&+$('lv').value>2?$('lv').value:k?'3':'5'})}};
 $('tbody').addEventListener('click',e=>{
   const q=s=>e.target.closest(s);let b;
@@ -1515,7 +1529,7 @@ for(const i of ['tune','lv','scale','hands','meter','bars','expr'])$(i).addEvent
 const idle=()=>{save();rows();if(!P)return;halt();P.notes.forEach(n=>{n.st='';n.tag=null});engrave();$('report').innerHTML=about();tell('smsg',ready())};
 for(const i of ['strict','pace','ahead','fing'])$(i).addEventListener('change',idle);
 for(const i of ['from','to'])$(i).addEventListener('change',()=>{if(+$('from').value>+$('to').value)$(i=='from'?'to':'from').value=$(i).value;idle()});
-for(const i of ['fclef','range'])$(i).addEventListener('change',()=>{const p=PRESET[$('range').value];if(i=='range'&&p)$('reach').value=p.join();save();fit();if(F)tell('fmsg','Dit valg gælder fra næste runde.');else flowStop()});
+for(const i of ['fclef','range'])$(i).addEventListener('change',()=>{const p=PRESET[$('range').value];if(i=='range'&&p)$('reach').value=p.join();save();fit();if(i=='range'&&!p)ownRange();if(F)tell('fmsg','Dit valg gælder fra næste runde.');else flowStop()});
 $('bpm').addEventListener('input',()=>{labels();save();if(run){run.b0=beat();run.t0=now();run.bpm=+$('bpm').value}});
 $('spd').addEventListener('input',()=>{labels();save()});
 $('fresh').addEventListener('click',newPiece);$('open').addEventListener('click',()=>fold($('piece').hidden));
