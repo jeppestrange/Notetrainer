@@ -711,6 +711,17 @@ const lasted=m=>m<1&&m>0?'<1 min':m<60?`${Math.round(m)} min`:`${Math.floor(m/60
 const back=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);return dayKey(d)};
 const tally=rs=>{const t=[0,0,0,0];for(const r of rs)for(const k in r.notes)r.notes[k].forEach((v,i)=>t[i]+=v);return t};
 const pct=(a,b)=>b?Math.round(a/b*100):null;
+/* What each page of Progress says about itself: title, what it shows, what the numbers are made of. */
+const RIGHT='"Right first time" means you pressed the right key in time, without a wrong key first. A note you missed counts as not right.';
+const ABOUT={
+  now:['Overview',()=>'Every note you practise, placed on the staff. The colour shows how often you get it right the first time. Press a note to see its numbers.',p=>`${RIGHT} Strong is 90% or more, Needs work is under 70%, and a note needs at least four tries to get a colour. Covers ${p}.`],
+  sides:['Strong and weak',()=>'The three notes you know best, and the three that need the most practice. Practise these takes you to Single notes with your weak notes.',p=>`Sorted by how often you get each note right first time, among notes you have tried at least four times. Covers ${p}.`],
+  notes:['Every note',()=>'All the notes you have played, with the weakest at the top. The bar and the percentage show how often you were right first time.',(p,s)=>`${RIGHT} "8 of 10" means right first time in 8 of 10 tries.${s=='sight'?'':' The seconds are your average time to find the note, measured in Note stream.'} The period you choose here also counts for Overview and Strong and weak.`],
+  facts:['Key figures',()=>'Your last seven days in short, compared with the seven days before.',()=>'The time counts only while you play, and breaks of more than a minute are left out. Days in a row counts days with any practice.'],
+  when:['Calendar',()=>'How long you practised each day. The darker the day, the longer you played.',()=>'The time counts only while you play, and breaks of more than a minute are left out.'],
+  trend:['Development',()=>'Whether you are getting better, week by week. Each bar is one week, and the newest is on the right.',()=>'Shows the last twelve weeks, starting on Mondays. A week with no bar has no practice in it.']
+};
+const FROM={all:'Made from Note stream and Sight reading together.',stream:'Made from Note stream only.',sight:'Made from Sight reading only. Rhythm only adds to the time, but not to the notes.'};
 let month=null;
 const EMPTY=$('empty').textContent;
 const noteName=k=>nameD(+k.slice(1,3))+(k[3]=='s'?'♯':k[3]=='f'?'♭':'')+Math.floor(k.slice(1,3)/7);
@@ -719,8 +730,10 @@ function report(){
   $('mixed').hidden=src=='all'||!every.some(x=>tally([x])[0]>Object.values(x.by||{}).reduce((a,n)=>a+tally([{notes:n}])[0],0));
   for(const r of rs)byDay[r.day]=(byDay[r.day]||0)+mins(r);
   const some=rs.some(r=>mins(r)>0||Object.keys(r.notes).length);
-  $('empty').hidden=some;$('empty').textContent=src=='all'?EMPTY:`Nothing from ${src=='stream'?'Note stream':'Sight reading'} here yet. Play a round and it fills in by itself.`;const view=radio('view');for(const v of ['now','notes','trend'])$(v).hidden=!some||v!=view;
-  $('when').hidden=view!='when';
+  $('empty').hidden=some;$('empty').textContent=src=='all'?EMPTY:`Nothing from ${src=='stream'?'Note stream':'Sight reading'} here yet. Play a round and it fills in by itself.`;const view=radio('view');for(const v of ['now','sides','facts','notes','trend'])$(v).hidden=!some||v!=view;
+  $('when').hidden=view!='when';$('keepbox').hidden=view!='when';
+  {const [title,text,made]=ABOUT[view], span={7:'the last 7 days',30:'the last 30 days',all:'all your practice'}[$('period').value];
+  $('atitle').textContent=title;$('atext').textContent=text();$('amade').textContent=`${FROM[src]} ${made(span,src)}`;}
   // key figures
   const wk=rs.filter(r=>r.day>back(7)), pw=rs.filter(r=>r.day>back(14)&&r.day<=back(7)), a=tally(wk), b=tally(pw);
   let run=0;for(let i=byDay[back(0)]?0:1;byDay[back(i)];i++)run++;
@@ -745,11 +758,11 @@ function report(){
   // twelve weeks, oldest first, weeks start on Monday
   const mon=new Date();mon.setHours(12,0,0,0);mon.setDate(mon.getDate()-(mon.getDay()+6)%7);
   const weeks=[...Array(12)].map((_,i)=>{const s=new Date(mon);s.setDate(s.getDate()-7*(11-i));const e=new Date(s);e.setDate(e.getDate()+7);const w=rs.filter(r=>r.day>=dayKey(s)&&r.day<dayKey(e));return {s,m:sum(w),t:tally(w)}});
-  const chart=(title,val,txt,max)=>{const vs=weeks.map(val), top=max||Math.max(...vs.map(v=>v||0),.001);
-    return `<figure><figcaption>${title}</figcaption><div class="cols">${vs.map((v,i)=>{const w=weeks[i].s.toLocaleDateString('en-GB',{day:'numeric',month:'short'});return `<div title="Week from ${w}: ${v==null?'no data':txt(v)}"><small>${v==null?'':txt(v)}</small><u style="height:${v==null?0:Math.max(2,v/top*100)}px"></u><small>${i%3==2?w:''}</small></div>`}).join('')}</div></figure>`};
-  $('charts').innerHTML=chart('Minutes practised',w=>w.m?w.m:null,v=>v<1?'<1':String(Math.round(v)))
-    +chart('Right first time',w=>pct(w.t[1],w.t[0]),v=>v+'%',100)
-    +(src=='sight'?'':chart('Seconds to find a note',w=>w.t[3]?w.t[2]/w.t[3]/1000:null,v=>v.toFixed(1)));
+  const chart=(title,why,val,txt,max)=>{const vs=weeks.map(val), top=max||Math.max(...vs.map(v=>v||0),.001);
+    return `<figure><figcaption>${title}</figcaption><p>${why}</p><div class="cols">${vs.map((v,i)=>{const w=weeks[i].s.toLocaleDateString('en-GB',{day:'numeric',month:'short'});return `<div title="Week from ${w}: ${v==null?'no data':txt(v)}"><small>${v==null?'':txt(v)}</small><u style="height:${v==null?0:Math.max(2,v/top*100)}px"></u><small>${i%3==2?w:''}</small></div>`}).join('')}</div></figure>`};
+  $('charts').innerHTML=chart('Minutes practised','Total playing time in the week.',w=>w.m?w.m:null,v=>v<1?'<1':String(Math.round(v)))
+    +chart('Right first time','Share of notes you got without a mistake. Higher is better.',w=>pct(w.t[1],w.t[0]),v=>v+'%',100)
+    +(src=='sight'?'':chart('Seconds to find a note','Average time from a note is next until you press it, in Note stream. Lower is better.',w=>w.t[3]?w.t[2]/w.t[3]/1000:null,v=>v.toFixed(1)));
   // how each note goes in the chosen period
   const p=$('period').value, from=p=='all'?'':back(+p), n={};
   for(const r of rs)if(r.day>from)for(const k in r.notes)n[k]=(n[k]||[0,0,0,0]).map((v,i)=>v+r.notes[k][i]);
@@ -757,22 +770,21 @@ function report(){
   const level=(v,min=4)=>!v||v[0]<min?'new':v[1]/v[0]>=.9?'good':v[1]/v[0]>=.7?'mid':'bad';
   const ks=Object.keys(n), good=ks.filter(k=>level(n[k])=='good').sort((a,b)=>share(b)-share(a)||n[b][0]-n[a][0]), bad=ks.filter(k=>many(k)&&level(n[k])!='good').sort((a,b)=>share(a)-share(b)||n[b][0]-n[a][0]);
   const hand=h=>ks.filter(k=>k[0]==h).reduce((a,k)=>a.map((v,i)=>v+n[k][i]),[0,0,0,0]), R=hand('R'), L=hand('L');
-  const chip=k=>`<button type="button" class="k-${level(n[k])}" data-k="${k}">${noteName(k)} ${side(k[0])}, ${share(k)}%</button>`;
-  $('good').innerHTML=good.length?`<div class="chips">${good.slice(0,6).map(chip).join('')}</div>`:'<p>No note is at 90% yet. It takes at least four tries at a note.</p>';
-  $('weak').innerHTML=bad.length?`<div class="chips">${bad.slice(0,6).map(chip).join('')}</div>`:`<p>${good.length?'Nothing right now. Try the whole staff or a higher stage.':'Play each note at least four times to see this.'}</p>`;
+  const chip=k=>`<button type="button" class="k-${level(n[k])}" data-k="${k}"><span>${noteName(k)} ${side(k[0])}, ${share(k)}%</span></button>`;
+  $('good').innerHTML=good.length?`<div class="chips">${good.slice(0,3).map(chip).join('')}</div>`:'<p>No note is at 90% yet. It takes at least four tries at a note.</p>';
+  $('weak').innerHTML=bad.length?`<div class="chips">${bad.slice(0,3).map(chip).join('')}</div>`:`<p>${good.length?'Nothing right now. Try the whole staff or a higher stage.':'Play each note at least four times to see this.'}</p>`;
   $('drill').hidden=!weakest().length;
   // one sentence that sums it up
   const rp=pct(R[1],R[0]), lp=pct(L[1],L[0]), both=R[0]>=8&&L[0]>=8, gap=both?Math.abs(rp-lp):0;
   $('verdict').textContent=[bad.length?`${noteName(bad[0])} in the ${side(bad[0][0])} clef needs the most work: ${share(bad[0])}% right first time.`:good.length?'You are strong on every note you have played enough.':'Keep playing. After four tries at a note, you can see how well you know it.',
     gap>=8?`The ${rp<lp?'treble':'bass'} clef is harder for you than the ${rp<lp?'bass':'treble'} clef.`:both?'The two clefs go about equally well.':''].filter(Boolean).join(' ');
-  $('hands2').innerHTML=[['Treble clef',R],['Bass clef',L]].map(([t,v])=>`<div class="k-${level(v,8)}"><b style="color:var(--ink)">${t}: ${v[0]?pct(v[1],v[0])+'% right first time':'not played yet'}</b><div class="track"><u style="width:${v[0]?pct(v[1],v[0]):0}%"></u></div></div>`).join('');
   // the staff with every note coloured by how well it goes
   const W=$('map').clientWidth;
   if(W){
-    const S=W<560?9:13, x1=2*S, x0=x1+5*S, dx=(W-x0-4)/12;
+    const S=W<560?7:8, x1=2*S, x0=x1+5*S, dx=(W-x0-4)/12;
     const spot=(h,d,i)=>{const k=h+d, v=n[k], b=btm(h,S,true), y=b-(d-staffOf(h).bottom)*S/2, x=x0+(i+.5)*dx, st=d-staffOf(h).bottom, lv=level(v), w=1.18*S;
       let led='';for(const l of st<=-2?[-2]:st>=10?[10]:[])led+=rule(x-.95*S,b-l*S/2,x+.95*S,b-l*S/2,1.5);
-      return `<g data-k="${k}" class="k-${lv}" role="button" tabindex="0" aria-pressed="${report.k==k}" aria-label="${noteName(k)}, ${side(h)} clef, ${v?pct(v[1],v[0])+' percent of '+v[0]:'not played'}"><rect x="${x-dx/2+1}" y="${b-5.6*S}" width="${dx-2}" height="${9.2*S}" rx="5"/><g style="color:var(--ink)">${led}</g>${glyph(lv=='new'?G.half:G.black,x-w/2,y,S)}<text x="${x}" y="${b+2.35*S}">${nameD(d)}</text><text x="${x}" y="${b+3.4*S}" font-size="${W<560?10:14}">${v?pct(v[1],v[0])+'%':'–'}</text></g>`};
+      return `<g data-k="${k}" class="k-${lv}" role="button" tabindex="0" aria-pressed="${report.k==k}" aria-label="${noteName(k)}, ${side(h)} clef, ${v?pct(v[1],v[0])+' percent of '+v[0]:'not played'}"><title>${noteName(k)}: ${v?pct(v[1],v[0])+'%':'not played yet'}</title><rect x="${x-dx/2+1}" y="${b-5.6*S}" width="${dx-2}" height="${9.2*S}" rx="5"/><g style="color:var(--ink)">${led}</g>${glyph(lv=='new'?G.half:G.black,x-w/2,y,S)}<text x="${x}" y="${b+3*S}" fill="var(--ink)">${nameD(d)}</text></g>`};
     $('map').innerHTML=`<svg height="${23*S}" role="group" aria-label="Your notes on the staff">${staves(['R','L'],S,x1,W-2,0)}${span(28,39).map((d,i)=>spot('R',d,i)).join('')}${span(17,28).map((d,i)=>spot('L',d,i)).join('')}</svg>`;
   }
   const v=report.k&&n[report.k];
@@ -780,14 +792,16 @@ function report(){
   // the full list, weakest first, with rarely played notes last
   const row=k=>{const v=n[k];return `<li class="k-${level(v)}"><b>${noteName(k)}</b><span class="track"><u style="width:${share(k)}%"></u></span><span>${share(k)}%</span><small>${v[1]} of ${v[0]}${v[3]?`, ${(v[2]/v[3]/1000).toFixed(1)} s`:''}</small></li>`};
   const list=h=>{const x=ks.filter(k=>k[0]==h).sort((a,b)=>many(b)-many(a)||share(a)-share(b));return x.length?`<ul>${x.map(row).join('')}</ul>`:'<p>No notes here yet.</p>'};
-  $('nlist').innerHTML=`<div><h3>Treble clef</h3>${list('R')}</div><div><h3>Bass clef</h3>${list('L')}</div>`;
+  $('nlist').innerHTML=`<div><h3>Treble clef${rp==null?'':`, ${rp}%`}</h3>${list('R')}</div><div><h3>Bass clef${lp==null?'':`, ${lp}%`}</h3>${list('L')}</div>`;
 }
 const turn=n=>{month=new Date(month.getFullYear(),month.getMonth()+n,1);report()};
 $('mprev').addEventListener('click',()=>turn(-1));$('mnext').addEventListener('click',()=>turn(1));
 $('period').addEventListener('change',report);
 $('nav').addEventListener('change',()=>{report();document.querySelector('main').scrollTop=0});
 const choose=k=>{report.k=report.k==k?null:k;report();const g=$('map').querySelector(`[data-k="${k}"]`);if(g)g.focus({preventScroll:true})};
-$('now').addEventListener('click',e=>{const g=e.target.closest('[data-k]');if(g)choose(g.dataset.k)});
+$('map').addEventListener('click',e=>{const g=e.target.closest('[data-k]');if(g)choose(g.dataset.k)});
+// a note in the lists is shown on the staff in Overview
+$('sides').addEventListener('click',e=>{const g=e.target.closest('[data-k]');if(g){$('v-now').checked=true;report.k=null;choose(g.dataset.k)}});
 $('map').addEventListener('keydown',e=>{const g=e.target.closest('[data-k]');if(g&&(e.key=='Enter'||e.key==' ')){e.preventDefault();choose(g.dataset.k)}});
 // Carrying practice from the downloaded file to the account page: a file out there, a file in here.
 $('out').hidden=!!self.claude; // inside Claude the account keeps it
