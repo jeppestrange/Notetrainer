@@ -25,7 +25,7 @@ function draw(){
   $('staff').setAttribute('class','');
   $('staff').setAttribute('aria-label',`${CLEFS[q.clef].name}, note ${place(q.step)}`);
 }
-function next(){
+function next(was){
   clearTimeout(timer);
   if(mode!='single')return;
   const pick=document.querySelector('[name=clef]:checked').value, old=q;
@@ -34,11 +34,11 @@ function next(){
     q={clef,step:c.min+Math.floor(Math.random()*(c.max-c.min+1))};
   }while(old&&old.clef==q.clef&&old.step==q.step);
   locked=false;clear();draw();shown=now();first=true;
-  say('Which note is this? Press the key.');
+  if(typeof was=='string')say(`${was} was right. Next note?`,'yes');else say('Which note is this? Press the key.');
 }
 // Every way of playing ends here: m is the MIDI number of the key, and the octave has to match.
-function played(m){
-  if(mode=='sight')return pressSight(m);
+function played(m,v){
+  if(mode=='sight')return pressSight(m,v);
   if(mode=='stream')return pressFlow(m);
   if(mode=='menu'||mode=='stats')return flash(m,true);
   if(locked)return;
@@ -50,34 +50,41 @@ function played(m){
   if(m==want){
     locked=true;$('staff').setAttribute('class','right');
     say(`Correct! ${r} is ${place(q.step)}.`,'yes');
-    timer=setTimeout(next,1600);
+    timer=setTimeout(()=>next(r),250); // just long enough to see the green
   }else say(!n?'That is a black key. Try a white one.':n==r?`${n} is the right note in the wrong octave. Play it ${m>want?'lower':'higher'}.`:`Not ${n}. Try again.`,'no');
 }
 let access=null;
-const mstat=t=>$('mstat').textContent=t;
+const mstat=t=>{$('mstat').textContent=t;$('plug').setAttribute('aria-label',t)};
+const trouble=t=>{mstat(t);$('plug').classList.add('bad')};
+const panel=open=>{$('mbox').hidden=!open;$('plug').setAttribute('aria-expanded',open)};
 function wire(){
   const ins=[...access.inputs.values()].filter(i=>i.state=='connected');
-  for(const i of ins)i.onmidimessage=e=>{const [a,b,v]=e.data;if((a&240)==144&&v>0){heard(b,v);played(b)}};
-  $('mbox').classList.toggle('on',!!ins.length);$('midi').hidden=!!ins.length;
+  for(const i of ins)i.onmidimessage=e=>{const [a,b,v]=e.data;if((a&240)==144&&v>0){heard(b,v);played(b,v)}else if((a&240)==128||(a&240)==144)releaseSight(b)};
+  $('mbox').classList.toggle('on',!!ins.length);$('plug').classList.toggle('on',!!ins.length);$('plug').classList.remove('bad');$('midi').hidden=!!ins.length;
   if(!ins.length)$('heard').textContent='';else if(!$('heard').textContent)$('heard').textContent='Press any key to test it';
-  mstat(ins.length?`Connected: ${ins.map(i=>i.name||'MIDI device').join(', ')}`:'No piano found. Plug in the USB cable and turn the piano on, and it will show up here.');
+  mstat(ins.length?`Connected: ${ins.map(i=>i.name||'MIDI device').join(', ')}`:'No piano found yet. It connects by itself as soon as it is on and plugged in.');
 }
 // The meter jumps to how hard the key was struck, then falls back. It moves for every key the computer receives.
 function heard(m,v){
-  const n=N[SEMI.indexOf(m%12)], bar=$('force').firstChild;
+  const n=N[SEMI.indexOf(m%12)];
   $('heard').textContent=`Heard ${n||N[SEMI.indexOf(m%12-1)]+'♯'}${Math.floor(m/12)-1}`;
-  $('force').classList.add('hit');bar.style.transform=`scaleX(${Math.max(.08,v/127)})`;
-  clearTimeout(heard.t);heard.t=setTimeout(()=>{$('force').classList.remove('hit');bar.style.transform='scaleX(0)'},180);
+  const bars=[$('force'),$('plug').querySelector('s')], size=x=>{for(const b of bars){b.classList.toggle('hit',x>0);b.firstChild.style.transform=`scaleX(${x})`}};
+  size(Math.max(.08,v/127));clearTimeout(heard.t);heard.t=setTimeout(()=>size(0),180);;
 }
 async function connect(){
   if(access)return wire();
-  if(!navigator.requestMIDIAccess)return mstat('This browser cannot connect to a digital piano. Use Chrome or Edge on a computer.');
+  if(!navigator.requestMIDIAccess)return trouble('This browser cannot use a digital piano. Open the page in Chrome or Edge on a computer.');
+  mstat('Say yes when the browser asks about MIDI devices.');
   try{access=await navigator.requestMIDIAccess();access.onstatechange=wire;wire()}
-  catch{mstat(self.claude?'The Claude app does not let this page use your piano. It works on the web version or in the file note-trainer.html, in Chrome or Edge.':'The browser did not allow access to the piano. Click the icon to the left of the address, allow MIDI devices, and press Connect piano again.')}
+  catch{trouble(self.claude?'The Claude app does not let this page use your piano. Use the web version in Chrome or Edge.':'The browser is blocking the piano. Click the icon to the left of the web address, open the site settings, set MIDI devices to Allow, and reload the page.')}
 }
 $('midi').addEventListener('click',connect);
-// Once the browser has been given permission, connect by itself next time.
-try{navigator.permissions.query({name:'midi'}).then(p=>{if(p.state=='granted')connect()}).catch(()=>{})}catch{}
+$('plug').addEventListener('click',()=>{panel($('mbox').hidden);if(!access)connect()});
+document.addEventListener('pointerdown',e=>{if(!$('mbox').hidden&&!e.target.closest('#mbox,#plug,#kb'))panel(false)});
+addEventListener('keydown',e=>{if(e.key=='Escape')panel(false)});
+// Plug and play: ask for the piano straight away. The browser remembers the yes, so it asks only the first time.
+if(!self.claude)connect();
+try{navigator.permissions.query({name:'midi'}).then(p=>{p.onchange=()=>{if(p.state=='granted')connect()}}).catch(()=>{})}catch{}
 // 88 keys, A0 (21) to C8 (108)
 {
   let w=0,h='';
@@ -100,6 +107,11 @@ function letter(n){
 }
 // On-screen keys react on the way down, so timing is fair. Keyboard activation arrives as a click with detail 0.
 $('keys').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b)tap(+b.dataset.m)});
+// Letting go counts wherever the finger or the mouse ends up.
+const down=new Map();
+$('keys').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b)down.set(e.pointerId,+b.dataset.m)});
+for(const e of ['pointerup','pointercancel'])addEventListener(e,x=>{const m=down.get(x.pointerId);if(m!=null){down.delete(x.pointerId);releaseSight(m)}});
+addEventListener('keyup',e=>{const n=e.key.toUpperCase();if(run&&N.includes(n))for(const m in run.held)if(nameD(run.held[m].d)==n)releaseSight(+m)});
 $('keys').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&e.detail==0)tap(+b.dataset.m)});
 addEventListener('keydown',e=>{const n=e.key.toUpperCase();if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.repeat&&e.target.tagName!='SELECT'&&N.includes(n))letter(n)});
 $('show').addEventListener('click',()=>{if(locked)return;const r=nameOf(q);touch();if(first){log(q.clef=='treble'?'R':'L',staffOf(q.clef=='treble'?'R':'L').bottom+q.step,0,false);first=false}clear();light(midiOf(q),true);say(`It is ${r}, ${place(q.step)}. Press ${r} to continue.`)});
@@ -182,7 +194,8 @@ function noteSvg(n,x,b,S,beam){
     if(u==1&&!beam)s+=glyph(up?G.flagUp:G.flagDown,sx-.7,ye,S);
   }
   if(u==3||u==6)s+=`<circle cx="${x+w+.55*S}" cy="${y-(st%2?0:S/2)}" r="${.2*S}" fill="currentColor"/>`;
-  if(n.st=='miss')s+=beam&&beam.chord?`<text x="${x+w+1.1*S}" y="${y+5}">${nameN(n)}</text>`:`<text x="${x+w/2}" y="${up?y+2.2*S:y-1.1*S}">${nameN(n)}</text>`;
+  const label=n.st=='miss'?nameN(n):n.tag;
+  if(label)s+=beam&&beam.chord?`<text x="${x+w+1.1*S}" y="${y+5}">${label}</text>`:`<text x="${x+w/2}" y="${up?y+2.2*S:y-1.1*S}">${label}</text>`;
   return s;
 }
 const flash=(m,ok)=>{clear();light(m,ok);clearTimeout(flash.t);flash.t=setTimeout(clear,260)};
@@ -197,7 +210,12 @@ const RANGE={R:[,[28,32],[28,32],[28,35],[28,39],[28,39],[28,39]],L:[,[21,25],[2
 const KEYS={C:{name:'C major',tonic:0,sign:0,on:[]},G:{name:'G major',tonic:4,sign:1,on:[3]},F:{name:'F major',tonic:3,sign:-1,on:[6]},D:{name:'D major',tonic:1,sign:1,on:[3,0]},Bb:{name:'B♭ major',tonic:6,sign:-1,on:[6,2]}};
 const SIGN_AT={3:8,0:5,6:4,2:7}; // step on the treble staff for each sign; the bass staff is two lower
 const midiN=n=>midiD(n.d)+(n.alt||0), nameN=n=>nameD(n.d)+(n.alt>0?'♯':n.alt<0?'♭':'');
-const WINDOW=.3, NEAT=.12; // seconds: how far off still counts, and how close counts as in time
+/* How strict the check is. win = seconds off that still counts as the note, neat = seconds off that counts as in time,
+   hold = share of the written length the key has to stay down, soft = MIDI strength below which a key was barely pressed,
+   slack = share of the notes that may be off in a perfect run. */
+const RULES={loose:{win:.4,neat:.2,hold:.4,soft:8,slack:.2},medium:{win:.3,neat:.12,hold:.6,soft:16,slack:.1},strict:{win:.2,neat:.06,hold:.8,soft:28,slack:0}};
+const rules=()=>RULES[$('strict').value];
+const TAGS={E:'early',L:'late',S:'let go too soon',Q:'pressed too lightly'};
 let P=null, run=null;
 
 function rhythm(len,lv){
@@ -250,7 +268,7 @@ function write(){
 }
 function engrave(){
   const box=$('score'), W=box.clientWidth;if(!W||!P)return;
-  const S=W<560?8:10, both=P.hands.length>1, across=W<560?2:4, x1=both?2*S:1, x2=W-1, R=rowH(S,both), rows=Math.ceil(P.bars/across);
+  const S=W<560||innerHeight<500?8:10, both=P.hands.length>1, across=W<560?2:4, x1=both?2*S:1, x2=W-1, R=rowH(S,both), rows=Math.ceil(P.bars/across);
   const digit={4:G.four,3:G.three};
   let s='';P.across=across;P.S=S;P.R=R;P.place=[];
   for(let r=0;r<rows;r++){
@@ -282,24 +300,26 @@ function engrave(){
       const bt=staffOf(n.h).bottom, up=chord.reduce((a,o)=>a+o.d-bt,0)/chord.length<4, ys=chord.map(o=>b-(o.d-bt)*S/2);
       beam={up,y:up?Math.min(...ys)-3.5*S:Math.max(...ys)+3.5*S,chord:1};
     }
-    s+=`<g data-i="${i}" class="${n.st}">${noteSvg(n,x,b,S,beam)}</g>`;
+    s+=`<g data-i="${i}" class="${n.st}${n.tag?' off':''}">${noteSvg(n,x,b,S,beam)}</g>`;
   });
   box.innerHTML=`<svg height="${rows*R}" role="img" aria-label="${P.bars} bars of music in ${P.key.name}, ${P.per}/4">${s}<path class="cur" id="cursor" d=""/></svg>`;
 }
-function mark(n,st){n.st=st;if(run.used){touch();log(n.h,n.d,n.alt,st=='hit'&&!n.slip)}const g=document.querySelector(`#score [data-i="${P.notes.indexOf(n)}"]`);if(g)g.setAttribute('class',st)}
+// Misses wait until the next key press: if the player has left, they are dropped instead of counted.
+const settle=()=>{for(const n of run.gone.splice(0)){touch();log(n.h,n.d,n.alt,false)}};
+function mark(n,st){n.st=st;if(st=='miss'){if(run.used)run.gone.push(n)}else{touch();log(n.h,n.d,n.alt,!n.slip)}const g=document.querySelector(`#score [data-i="${P.notes.indexOf(n)}"]`);if(g)g.setAttribute('class',st+(n.tag?' off':''))}
 const ready=()=>`${P.key.name}. Look through the piece, then press Start for one bar of count-in.`;
-function newPiece(){halt();compose();engrave();tell('smsg',ready())}
+function newPiece(){halt();$('report').textContent='';compose();engrave();tell('smsg',ready())}
 function buttons(){
   $('play').textContent=run&&run.kind=='play'?'Stop':'Start';
   $('listen').textContent=run&&run.kind=='listen'?'Stop':'Listen';
 }
-function halt(){run=null;document.body.classList.remove('playing');buttons();if($('cursor'))$('cursor').setAttribute('d','')}
+function halt(){if(run)cancelAnimationFrame(run.raf);run=null;document.body.classList.remove('playing');buttons();if($('cursor'))$('cursor').setAttribute('d','')}
 function begin(kind){
-  audio();P.notes.forEach(n=>n.st='');engrave();document.querySelector('main').scrollTop=0;
-  P.notes.forEach(n=>n.slip=0);
-  run={idle:0,used:0,kind,b0:kind=='play'?-P.per-.15:-.15,t0:now(),bpm:+$('bpm').value,click:kind=='play'?-P.per:0,note:0,wrong:0,early:0,late:0,row:-1};
+  audio();P.notes.forEach(n=>{n.st='';n.tag=null});engrave();document.querySelector('main').scrollTop=0;
+  for(const n of P.notes)n.slip=0,n.tag=n.on=n.len=n.vel=null;$('report').textContent='';
+  run={held:{},force:false,gone:[],quiet:0,used:0,kind,b0:kind=='play'?-P.per-.15:-.15,t0:now(),bpm:+$('bpm').value,click:kind=='play'?-P.per:0,note:0,wrong:0,early:0,late:0,row:-1};
   document.body.classList.add('playing');tell('smsg',kind=='play'?'Get ready':'Listening');buttons();
-  seen=now();seenMode=mode;requestAnimationFrame(sightFrame);
+  seen=now();seenMode=mode;run.raf=requestAnimationFrame(sightFrame);
 }
 const beat=()=>run.b0+(now()-run.t0)*run.bpm/60;
 // The page glides with the music. at = rows played so far, so 1.5 is halfway through the second row.
@@ -329,34 +349,55 @@ function sightFrame(){
     $('cursor').setAttribute('d',`M${x} ${y+2.5*P.S}V${y+P.R-2.5*P.S}`);
     follow(p.row+(b%(P.per*P.across))/(P.per*P.across));
   }
-  if(run.kind=='play')for(const n of P.real)if(!n.st&&(b-n.t)*spb>WINDOW){mark(n,'miss');run.idle++}
-  if(run.idle>=10){halt();tell('smsg','Stopped, because no keys were played for a while. Press Start to try again.');return}
-  if(b>end+(run.kind=='play'?WINDOW/spb:0)){
-    const k=run;halt();
+  if(run.kind=='play')for(const n of P.real)if(!n.st&&(b-n.t)*spb>rules().win)mark(n,'miss');
+  if(b<0)run.quiet=now();
+  if(run.kind=='play'&&now()-run.quiet>Math.max(10,2*P.per*spb)&&P.real.some(n=>n.st=='miss')){halt();tell('smsg','Stopped, because no keys were played for a while. Press Start to try again.');return}
+  if(b>end+(run.kind=='play'?rules().win/spb:0)){
+    settle();const k=run;halt();
     if(k.kind=='listen')tell('smsg','Your turn. Press Start when you are ready.');
     else{
       const hit=P.real.filter(n=>n.st=='hit').length;
-      const off=[k.early&&`${k.early} early`,k.late&&`${k.late} late`].filter(Boolean).join(' and ');
-      const all=hit==P.real.length&&!k.wrong, good=all&&!off;
-      engrave(); // now with names on the missed notes
-      tell('smsg',`${good?'Perfect! ':''}${hit} of ${plural(P.real.length,'note')} right${k.wrong?`, ${plural(k.wrong,'wrong key')}`:''}${off?`, ${off}`:''}.${all&&off?' Every note was right, so now work on the timing.':''}`,good?'yes':'');
+      const q=review(), all=hit==P.real.length&&!k.wrong, good=all&&q.off<=P.real.length*rules().slack;
+      engrave(); // now with names on the missed notes and letters on the ones that were off
+      tell('smsg',`${good?'Perfect! ':''}${hit} of ${plural(P.real.length,'note')} right${k.wrong?`, ${plural(k.wrong,'wrong key')}`:''}.`,good?'yes':'');
+      const used=Object.keys(TAGS).filter(x=>P.notes.some(n=>n.tag==x));
+      $('report').innerHTML=!hit?'':[
+        `<span><b>In time</b> ${hit-q.E-q.L} of ${hit}${q.E||q.L?` (${[q.E&&q.E+' early',q.L&&q.L+' late'].filter(Boolean).join(', ')})`:''}</span>`,
+        `<span><b>Held long enough</b> ${hit-q.S} of ${hit}</span>`,
+        k.force?`<span><b>Pressed firmly</b> ${hit-q.Q} of ${hit}</span>`:'',
+        used.length?`<small>${used.map(x=>`${x} = ${TAGS[x]}`).join(', ')}</small>`:''].join('');
     }
     return;
   }
-  requestAnimationFrame(sightFrame);
+  run.raf=requestAnimationFrame(sightFrame);
 }
 // Notes still open that are close enough to now
-const within=()=>{const b=beat(), spb=60/run.bpm;return P.real.filter(x=>!x.st&&Math.abs(x.t-b)*spb<=WINDOW)};
-function pressSight(m){
+const within=()=>{const b=beat(), spb=60/run.bpm;return P.real.filter(x=>!x.st&&Math.abs(x.t-b)*spb<=rules().win)};
+function releaseSight(m){
+  const n=run&&run.held[m];if(!n)return;
+  delete run.held[m];n.len=beat()-n.on;
+}
+// Looks at each note that was hit: in time, held long enough, pressed firmly.
+function review(){
+  const k=rules(), hit=P.real.filter(n=>n.st=='hit'), t={E:0,L:0,S:0,Q:0};
+  for(const n of hit){
+    const short=n.len!=null&&n.len<n.u/2*k.hold, soft=n.vel!=null&&n.vel<k.soft;
+    if(n.tag)t[n.tag]++;if(short)t.S++;if(soft)t.Q++;
+    n.tag=n.tag||(short?'S':soft?'Q':null);
+  }
+  return {...t,hit:hit.length,off:hit.filter(n=>n.tag).length};
+}
+function pressSight(m,v){
   if(!run||run.kind!='play')return;
   const b=beat(), spb=60/run.bpm;
-  if(b*spb<-WINDOW)return;
-  run.used=1;run.idle=0;
+  if(b*spb<-rules().win)return;
+  settle();run.used=1;run.quiet=now();
   const fit=within().find(x=>midiN(x)==m); // the earliest one still open
   flash(m,!!fit);
   if(!fit){ // it counts against the note it was meant for: the next one due within a second
     run.wrong++;touch();const aim=P.real.find(x=>!x.st&&(x.t-b)*spb<=1);if(aim)aim.slip=1;return}
-  const off=(b-fit.t)*spb;if(off>NEAT)run.late++;else if(off<-NEAT)run.early++;
+  const off=(b-fit.t)*spb, k=rules();if(off>k.neat){run.late++;fit.tag='L'}else if(off<-k.neat){run.early++;fit.tag='E'}
+  fit.on=b;run.held[m]=fit;if(v!=null){fit.vel=v;run.force=true}
   mark(fit,'hit');
 }
 
@@ -378,12 +419,12 @@ function paint(n){
   if(n.el.parentNode!=$('moving'))$('moving').append(n.el);
   n.el.setAttribute('transform',`translate(${n.x} 0)`);
 }
-function flowStop(msg='Press each note on the piano before it reaches the red line.',c=''){F=null;$('fgo').textContent='Start';flowStage();tell('fmsg',msg,c)}
+function flowStop(msg='Press each note on the piano before it reaches the red line.',c=''){if(F)cancelAnimationFrame(F.raf);F=null;document.body.classList.remove('flowing');$('fgo').textContent='Start';flowStage();tell('fmsg',msg,c)}
 function flowStart(){
   audio();F={hands:fhands(),near:$('range').value=='near',used:0,idle:0,items:[],made:0,hit:0,wrong:0,missed:[],last:now()};flowStage();
   for(let x=flowStage.line+2*flowStage.gap;x<=flowStage.W;x+=flowStage.gap)spawn(x); // no long wait for the first note
 
-  seen=now();seenMode=mode;$('fgo').textContent='Stop';tell('fmsg',`${ROUND} notes to catch`);requestAnimationFrame(flowFrame);
+  seen=now();seenMode=mode;$('fgo').textContent='Stop';document.body.classList.add('flowing');tell('fmsg',`${ROUND} notes to catch`);F.raf=requestAnimationFrame(flowFrame);
 }
 function spawn(x=flowStage.W){
   const h=pick(fhands()), near=F.near, [lo,hi]=h=='R'?(near?[28,35]:[28,39]):(near?[21,28]:[17,28]);
@@ -409,7 +450,7 @@ function flowFrame(){
     const k=F, miss=[...new Set(k.missed.map(n=>`${n.h=='R'?'treble':'bass'} ${nameD(n.d)}`))];
     return flowStop(`${k.hit==ROUND&&!k.wrong?'Perfect! ':''}${k.hit} of ${ROUND} caught${k.wrong?`, ${plural(k.wrong,'wrong key')}`:''}.${miss.length?` Practise ${miss.slice(0,4).join(', ')}.`:''}`,k.hit==ROUND&&!k.wrong?'yes':'');
   }
-  requestAnimationFrame(flowFrame);
+  F.raf=requestAnimationFrame(flowFrame);
 }
 function pressFlow(m){
   const f=F&&F.items.find(x=>!x.st);if(!f)return;
@@ -589,13 +630,13 @@ $('in').addEventListener('change',async e=>{
 signIn();
 
 /* ---------- Settings and modes ---------- */
-const SET=['lv','hands','meter','bars','bpm','metro','spd','fclef','range','names','sound','look','piano','beatsound'];
+const SET=['strict','lv','hands','meter','bars','bpm','metro','spd','fclef','range','names','sound','look','piano','beatsound'];
 const radio=n=>document.querySelector(`[name=${n}]:checked`).value;
 // The menu: one card for each mode, with a small picture drawn from the same notes
 const CARDS=[
   {m:'single',name:'Single notes',text:'One note at a time, at your own pace. Find it on the piano.',notes:[['R',32,2,150]]},
-  {m:'sight',name:'Sight reading',text:'A new random piece each time, with a metronome. Six stages, right hand, left hand or both, up to 24 bars.',notes:[['R',28,2,95],['R',30,2,135],['R',32,4,175],['L',21,8,95],['R',31,2,230]],bar:215},
   {m:'stream',name:'Note stream',text:'Notes slide in from the right. Press each one before it reaches the red line.',notes:[['L',24,2,120],['R',33,2,175],['L',19,2,230]],line:78},
+  {m:'sight',name:'Sight reading',text:'A new random piece each time, with a metronome. Six stages, right hand, left hand or both, up to 24 bars.',notes:[['R',28,2,95],['R',30,2,135],['R',32,4,175],['L',21,8,95],['R',31,2,230]],bar:215},
   {m:'stats',name:'Progress',text:'Your practice calendar, how well you know each note, and whether you are getting better.',pic:`<g fill="var(--data)">${[22,34,30,48,44,62,76].map((v,i)=>`<path d="M${34+i*30} ${118-v}h20v${v}h-20z"/>`).join('')}</g>${rule(24,118,246,118,1.3)}`}
 ];
 $('cards').innerHTML=CARDS.map(c=>`<button type="button" data-go="${c.m}"><svg viewBox="0 0 270 ${rowH(7,true)}" aria-hidden="true">${c.pic||staves(['R','L'],7,14,268,0)}${(c.notes||[]).map(([h,d,u,x])=>noteSvg({h,d,u,st:''},x,btm(h,7,true),7)).join('')}${c.bar?rule(c.bar,btm('R',7,true)-28,c.bar,btm('L',7,true),1.2):''}${c.line?`<path class="cur" d="M${c.line} 14V${rowH(7,true)-14}"/>`:''}</svg><strong>${c.name}</strong><span>${c.text}</span></button>`).join('');
@@ -621,7 +662,7 @@ function fit(){
 }
 const labels=()=>{$('bpmo').value=$('bpm').value+' BPM';$('spdo').value=$('spd').value+' notes/min';$('open').textContent=`Stage ${$('lv').value}, ${LONG[$('hands').value]}, ${$('bars').value} bars`};
 function show(m){
-  halt();F=null;clearTimeout(timer);clear();mode=m;
+  halt();if(F)cancelAnimationFrame(F.raf);F=null;document.body.classList.remove('flowing');clearTimeout(timer);clear();mode=m;
   for(const s of ['menu','single','sight','stream','stats'])$(s).hidden=s!=m;
   document.body.classList.toggle('reading',m=='stats');document.body.classList.toggle('atmenu',m=='menu');seenMode='';
   for(const i of document.querySelectorAll('[name=mode]'))i.checked=i.value==m;
@@ -640,11 +681,12 @@ $('clefs').addEventListener('change',()=>{save();fit();next()});
 $('names').addEventListener('change',()=>{save();names()});
 for(const i of ['metro','sound'])$(i).addEventListener('change',save);
 for(const i of ['lv','hands','meter','bars'])$(i).addEventListener('change',()=>{save();labels();fit();newPiece()});
+$('strict').addEventListener('change',()=>{save();halt();engrave();$('report').textContent='';tell('smsg',ready())});
 for(const i of ['fclef','range'])$(i).addEventListener('change',()=>{save();fit();if(F)tell('fmsg','Your choice counts from the next round.');else flowStop()});
 $('bpm').addEventListener('input',()=>{labels();save();if(run){run.b0=beat();run.t0=now();run.bpm=+$('bpm').value}});
 $('spd').addEventListener('input',()=>{labels();save()});
 $('fresh').addEventListener('click',newPiece);$('open').addEventListener('click',()=>fold($('piece').hidden));
-for(const [i,k] of [['play','play'],['listen','listen']])$(i).addEventListener('click',()=>{const same=run&&run.kind==k;halt();if(same){P.notes.forEach(n=>n.st='');engrave();tell('smsg',ready())}else begin(k)});
+for(const [i,k] of [['play','play'],['listen','listen']])$(i).addEventListener('click',()=>{const same=run&&run.kind==k;halt();if(same){P.notes.forEach(n=>{n.st='';n.tag=null});engrave();tell('smsg',ready())}else begin(k)});
 $('fgo').addEventListener('click',()=>F?flowStop():flowStart());
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&run){halt();tell('smsg','Stopped. Press Start to play again.')}});
 let wide=0;
