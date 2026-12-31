@@ -18,7 +18,7 @@ const key=m=>document.querySelector(`#keys [data-m="${m}"]`); // by MIDI number
 const light=(m,ok)=>{const k=key(m);if(k)k.classList.add(ok?'yes':'no')};
 
 function draw(){
-  const both=radio('clef')=='both', h=q.clef=='treble'?'R':'L', hands=both?['R','L']:[h], S=both?18:26, x1=both?2*S:2, main=document.querySelector('main'), wideRoom=main.clientWidth-(railed.matches?330:0);
+  const both=radio('clef')=='both', h=q.clef=='treble'?'R':'L', hands=both?['R','L']:[h], S=both?18:26, x1=both?2*S:2, main=document.querySelector('main'), wideRoom=main.clientWidth-(railed.matches?310:0);
   // The staff takes the height that is left, times the chosen size. On a narrow page it gets shorter lines to make room for bigger notes.
   const room=Math.min(330,Math.max(innerHeight<500?70:130,main.clientHeight-(innerHeight<500?16:28)-document.querySelector('#single .tools').offsetHeight-$('msg').offsetHeight))*sized(), tall=rowH(S,both);
   const W=Math.round(Math.max(330,Math.min(620,wideRoom/room*tall)));
@@ -84,7 +84,7 @@ function resize(z){
 const step=n=>{const at=sized();resize(n>0?SIZES.find(z=>z>zoom)||zoom:SIZES.filter(z=>z<at-.01).pop()||SIZES[0]);save()};
 
 const bests=()=>store.read('nodetraener-best')||{};
-function newRound(){round={size:+$('rounds').value,done:0,ok:0,t0:now(),over:0};next()}
+function newRound(){rows();round={size:+$('rounds').value,done:0,ok:0,t0:now(),over:0};next()}
 function endRound(){
   const sec=Math.round(now()-round.t0), id=[radio('clef'),$('pool').value,round.size].join('-'), b=bests(), was=b[id], top=!was||round.ok>was.ok||round.ok==was.ok&&sec<was.sec;
   if(top){b[id]={ok:round.ok,sec};store.write('nodetraener-best',b)}
@@ -200,12 +200,27 @@ function blip(type,f,at,len,vol){
   g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+.005);g.gain.exponentialRampToValueAtTime(.0001,at+len);
   o.connect(g).connect(ac.destination);o.start(at);o.stop(at+len+.02);
 }
-// delay is in seconds from now
-function tone(m,delay=0,len=1.1){
-  audio();if(!ac)return;
-  const f=440*2**((m-69)/12), at=ac.currentTime+Math.max(0,delay);
-  blip('triangle',f,at,len,.28);blip('sine',f*2,at,len*.6,.08);
+/* A real grand piano: recordings of every third key, the keys between are tuned from the nearest one.
+   Salamander Grand Piano V3 by Alexander Holm, CC BY 3.0, shortened. Without them (the single file) a simple made tone is used. */
+const grand={}, ringing=new Set(), SAMPLED=[...Array(17)].map((_,i)=>36+3*i);
+let desk=null;
+function loadGrand(){
+  if(self.claude||!/^http/.test(location.protocol))return;
+  const dec=new OfflineAudioContext(2,1,44100);
+  for(const m of SAMPLED)fetch(`piano/${m}.mp3`).then(x=>x.ok?x.arrayBuffer():Promise.reject()).then(b=>dec.decodeAudioData(b)).then(b=>grand[m]=b).catch(()=>{});
 }
+// delay is in seconds from now, vol is 1 for a normal touch
+function tone(m,delay=0,len=1.1,vol=1){
+  audio();if(!ac)return;
+  const f=440*2**((m-69)/12), at=ac.currentTime+Math.max(0,delay), s=Math.min(84,Math.max(36,Math.round(m/3)*3));
+  if(!grand[s]){blip('triangle',f,at,len,.28*vol);blip('sine',f*2,at,len*.6,.08*vol);return}
+  if(!desk||desk.context!=ac){desk=ac.createDynamicsCompressor();desk.threshold.value=-10;desk.ratio.value=4;desk.connect(ac.destination)}
+  const o=ac.createBufferSource(), g=ac.createGain();
+  o.buffer=grand[s];o.playbackRate.value=2**((m-s)/12);g.gain.setValueAtTime(1.3*vol,at);g.gain.setTargetAtTime(0,at+len,.09); // the damper falls when the key is let go
+  o.connect(g).connect(desk);o.start(at);o.stop(at+len+.7);
+  const v={o,g};ringing.add(v);o.onended=()=>ringing.delete(v);
+}
+const hush=()=>{for(const {o,g} of ringing){g.gain.cancelScheduledValues(0);g.gain.setTargetAtTime(0,ac.currentTime,.05);try{o.stop(ac.currentTime+.4)}catch{}}};
 // Metronome sounds, all made in the browser. Each takes accent (first beat of the bar) and a start time.
 function hiss(at,len,vol,low){
   if(!hiss.b||hiss.b.sampleRate!=ac.sampleRate){hiss.b=ac.createBuffer(1,ac.sampleRate*.3,ac.sampleRate);const d=hiss.b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
@@ -429,7 +444,7 @@ function starts(){
     if(!P.title&&lv<3)[lo,hi]=rangeOf(h,lv);
     else for(const x of notes){const a=Math.min(lo,x.d), b=Math.max(hi,x.d);if(b-a>4)break;lo=a;hi=b}
     const thumb=notes.find(x=>x.d==(h=='R'?lo:hi));
-    if((P.title||lv>2)&&hi-lo<4&&thumb&&thumb.alt)h=='R'?lo--:hi++; // no thumb on a black key when there is a finger to spare
+    if((P.title||lv>2)&&thumb&&thumb.alt&&(h=='R'?n.d-lo:hi-n.d)<4)h=='R'?lo--:hi++; // no thumb on a black key
     return {h,first,fingers:[h=='R'?n.d-lo+1:hi-n.d+1]};
   });
 }
@@ -438,10 +453,10 @@ const signText=()=>P.key.on.length?`, so every ${P.key.on.map(d=>N[d]).join(' an
 // Misses wait until the next key press: if the player has left, they are dropped instead of counted.
 const settle=()=>{for(const n of run.gone.splice(0)){touch();log(n.h,n.d,n.alt,false)}};
 function mark(n,st){n.st=st;if(st=='miss'){if(run.used)run.gone.push(n)}else{touch();log(n.h,n.d,n.alt,!n.slip)}const g=document.querySelector(`#score [data-i="${P.notes.indexOf(n)}"]`);if(g)g.setAttribute('class',st+(n.tag?' off':''))}
-const ready=()=>P.tap?'Rhythm only. Tap any key in time with the notes. Press Start for one bar of count-in.':`${P.title||P.key.name}${signText()}. ${$('fing').checked?fingerText()+' Press':'Look through the piece, then press'} Start${$('pace').value=='wait'?'. It waits for you at every note.':' for one bar of count-in.'}`;
+const ready=()=>P.tap?'Rhythm only. Tap any key in time with the notes. Press Start for one bar of count-in.':`${P.title||P.key.name}${signText()}. ${$('fing').checked?(innerWidth<700?'Blue numbers are fingers, 1 is the thumb.':fingerText())+' Press':'Look through the piece, then press'} Start${$('pace').value=='wait'?'. It waits for you at every note.':' for one bar of count-in.'}`;
 function newPiece(){halt();$('report').textContent='';compose();
   for(const i of ['from','to'])$(i).innerHTML=span(1,P.bars).map(b=>`<option>${b}</option>`).join('');
-  $('from').value=1;$('to').value=P.bars;engrave();tell('smsg',ready())}
+  $('from').value=1;$('to').value=P.bars;engrave();tell('smsg',ready());rows()}
 function buttons(){
   $('play').textContent=run&&run.kind!='listen'?'Stop':'Start';
   $('listen').textContent=run&&run.kind=='listen'?'■ Stop':'▶ Hear the piece';
@@ -453,7 +468,7 @@ function sounding(b){
   run.lit=id;clear();document.querySelectorAll('#score .sounds').forEach(g=>g.classList.remove('sounds'));
   for(const n of on){if(!P.tap)light(midiN(n),true);const g=document.querySelector(`#score [data-i="${P.notes.indexOf(n)}"]`);if(g)g.classList.add('sounds')}
 }
-function halt(){if(run)cancelAnimationFrame(run.raf);if(run&&run.kind=='listen'){clear();document.querySelectorAll('#score .sounds').forEach(g=>g.classList.remove('sounds'))}run=null;for(const g of document.querySelectorAll('#score [data-b]'))g.style.opacity='';document.body.classList.remove('playing');$('piece').inert=false;buttons();if($('cursor'))$('cursor').setAttribute('d','')}
+function halt(){if(run)cancelAnimationFrame(run.raf);if(run&&run.kind=='listen'){if(P&&beat()<run.Z-.1)hush();clear();document.querySelectorAll('#score .sounds').forEach(g=>g.classList.remove('sounds'))}run=null;for(const g of document.querySelectorAll('#score [data-b]'))g.style.opacity='';document.body.classList.remove('playing');$('piece').inert=false;buttons();if($('cursor'))$('cursor').setAttribute('d','')}
 function begin(kind,keep){
   audio();if(kind=='play'&&$('pace').value=='wait'&&!P.tap)kind='wait';
   const A=(+$('from').value-1)*P.per, Z=+$('to').value*P.per;P.seg=P.real.filter(n=>n.t>=A&&n.t<Z);
@@ -511,8 +526,8 @@ function sightFrame(){
   if(run.kind=='wait')return waitFrame();
   run.lag=lag()+(delay()-lag())*.03;
   const b=beat(), spb=60/run.bpm, A=run.A, end=run.Z, ahead=b+.12/spb;
-  while(run.click<end&&run.click<=ahead){if($('metro').checked)tick(((run.click%P.per)+P.per)%P.per==0,(run.click-b)*spb);run.click++}
-  if(run.kind=='listen')while(run.note<P.seg.length&&P.seg[run.note].t<=ahead){const n=P.seg[run.note++];tone(midiN(n),(n.t-b)*spb,Math.max(.35,n.u/2*spb*1.1))}
+  while(run.click<end&&run.click<=ahead){if($('metro').checked&&run.kind!='listen')tick(((run.click%P.per)+P.per)%P.per==0,(run.click-b)*spb);run.click++}
+  if(run.kind=='listen')while(run.note<P.seg.length&&P.seg[run.note].t<=ahead){const n=P.seg[run.note++];tone(midiN(n),(n.t-b)*spb,Math.max(.35,n.u/2*spb*1.03),(n.h=='L'&&P.hands.length>1?.62:.9)*(n.at?1:1.12))}
   if(run.kind=='listen')sounding(heardBeat());
   if(b<A&&run.kind=='play')tell('smsg',`Count-in: ${Math.max(1,Math.floor(b-A+P.per)+1)}`);
   else if(run.kind=='play'&&!run.on){run.on=1;tell('smsg','Play')}
@@ -756,7 +771,7 @@ const ABOUT={
   now:['Overview',()=>'Every note you practise, placed on the staff. The colour shows how often you get it right the first time. Press a note to see its numbers.',p=>`${RIGHT} Strong is 90% or more, Needs work is under 70%, and a note needs at least four tries to get a colour. Covers ${p}.`],
   sides:['Strong and weak',()=>'The three notes you know best, and the three that need the most practice. The buttons take you straight to practising them: white keys in Single notes, sharps and flats in Sight reading.',p=>`Sorted by how often you get each note right first time, among notes you have tried at least four times. Covers ${p}.`],
   notes:['Every note',()=>'All the notes you have played, with the weakest at the top. The bar and the percentage show how often you were right first time.',(p,s)=>`${RIGHT} "8 of 10" means right first time in 8 of 10 tries.${s=='sight'?'':' The seconds are your average time to find the note, measured in Note stream.'} The period you choose here also counts for Overview and Strong and weak.`],
-  facts:['Key figures',()=>'Your last seven days in short, compared with the seven days before.',()=>'The time counts only while you play, and breaks of more than a minute are left out. Days in a row counts days with any practice.'],
+  facts:['Key figures',()=>'This week beside last week, so you can see if you practise more and get better.',(p,s)=>`The time counts only while you play, and breaks of more than a minute are left out. A week runs from Monday to Sunday, so this week is still filling up.${s=='sight'?'':' Time to find a note comes from Note stream.'}`],
   when:['Calendar',()=>'How long you practised each day. The darker the day, the longer you played.',()=>'The time counts only while you play, and breaks of more than a minute are left out.'],
   trend:['Development',()=>'Whether you are getting better, week by week. Each bar is one week, and the newest is on the right.',()=>'Shows the last twelve weeks, starting on Mondays. A week with no bar has no practice in it.']
 };
@@ -776,15 +791,15 @@ function report(){
   {const [title,text,made]=ABOUT[view], span={7:'the last 7 days',30:'the last 30 days',all:'all your practice'}[$('period').value];
   $('atitle').textContent=title;$('atext').textContent=text();$('amade').textContent=`${FROM[src]} ${made(span,src)}`;}
   // key figures
-  const wk=rs.filter(r=>r.day>back(7)), pw=rs.filter(r=>r.day>back(14)&&r.day<=back(7)), a=tally(wk), b=tally(pw);
+  // calendar weeks from Monday, this one beside the last one
+  const dow=(new Date().getDay()+6)%7, wk=rs.filter(r=>r.day>=back(dow)), pw=rs.filter(r=>r.day>=back(dow+7)&&r.day<back(dow));
   let run=0;for(let i=byDay[back(0)]?0:1;byDay[back(i)];i++)run++;
-  const acc=pct(a[1],a[0]), old=pct(b[1],b[0]), sec=a[3]?a[2]/a[3]/1000:null, osec=b[3]?b[2]/b[3]/1000:null;
-  const sum=x=>x.reduce((s,r)=>s+mins(r),0);
-  const fact=(v,l,s)=>`<div><strong>${v}</strong><span>${l}</span><small>${s}</small></div>`;
-  $('facts').innerHTML=fact(lasted(sum(wk)),'practised in the last 7 days',`${lasted(sum(rs))} in total`)
-    +fact(`${run} ${run==1?'day':'days'}`,'in a row',`${plural(Object.keys(byDay).filter(d=>byDay[d]>0).length,'day')} practised in total`)
-    +fact(acc==null?'–':acc+'%','right first time, last 7 days',old==null?'No earlier week to compare with':`${old}% the week before`)
-    +(src=='sight'?'':fact(sec==null?'–':sec.toFixed(1)+' s','to find a note in Note stream',osec==null?'No earlier week to compare with':`${osec.toFixed(1)} s the week before`));
+  const sum=x=>x.reduce((s,r)=>s+mins(r),0), none='<span class="none">–</span>';
+  const date=k=>{const [y,m,d]=k.split('-');return new Date(y,m-1,d).toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
+  const figures=x=>{const a=tally(x);return [sum(x)?lasted(sum(x)):none,`${new Set(x.filter(r=>byDay[r.day]>0).map(r=>r.day)).size} of 7`,a[0]?pct(a[1],a[0])+'%':none,a[3]?(a[2]/a[3]/1000).toFixed(1)+' s':none]};
+  const A=figures(wk), B=figures(pw), what=['Practice time','Days practised','Right first time','Time to find a note'].slice(0,src=='sight'?3:4);
+  $('facts').innerHTML=`<table><thead><tr><td></td><th scope="col">This week<small>${date(back(dow))} to today</small></th><th scope="col">Last week<small>${date(back(dow+7))} to ${date(back(dow+1))}</small></th></tr></thead><tbody>${what.map((w,i)=>`<tr><th scope="row">${w}</th><td>${A[i]}</td><td>${B[i]}</td></tr>`).join('')}</tbody></table>
+    <p>In total you have practised for <b>${lasted(sum(rs))}</b> on <b>${plural(Object.keys(byDay).filter(d=>byDay[d]>0).length,'day')}</b>. ${run?`You are on a run of <b>${plural(run,'day')}</b> in a row.`:'Practise today to start a run of days in a row.'}</p>`;
   // calendar
   const m=month||(month=new Date(new Date().getFullYear(),new Date().getMonth(),1)), y=m.getFullYear(), mo=m.getMonth(), lead=(m.getDay()+6)%7, len=new Date(y,mo+1,0).getDate();
   $('mname').textContent=m.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
@@ -918,9 +933,43 @@ function dock(){
   for(const {el,sec,spot} of RAILS){el.classList.toggle('rail',railed.matches);if(el.id=='piece')el.classList.toggle('tools',!railed.matches);if(railed.matches)sec.prepend(el);else spot.after(el)}
   fold(roomy());
 }
+/* Each setting in the side menu is a row with its name and what is chosen. The real fields stay behind it and hold the value. */
+const NAMED={from:'First bar',to:'Last bar'}, OPTS=[];
+for(const {el} of RAILS)for(const f of el.querySelectorAll('select,input')){
+  const b=document.createElement('button'), lab=f.closest('label');b.type='button';b.className='opt';b.dataset.for=f.id;b.title=lab.title;
+  b.innerHTML=`<span>${NAMED[f.id]||lab.firstChild.textContent.trim()||lab.textContent.trim()}</span><em></em>`;
+  if(f.tagName=='SELECT'){b.setAttribute('aria-haspopup','listbox');b.setAttribute('aria-expanded',false)}
+  el.insertBefore(b,f.id=='to'?lab.nextSibling.nextSibling:lab);OPTS.push([b,f]);
+}
+function rows(){for(const [b,f] of OPTS){const on=f.checked, sel=f.tagName=='SELECT';b.disabled=f.disabled;b.lastChild.textContent=sel?(f.selectedOptions[0]||{}).textContent||'':on?'On':'Off';if(!sel){b.setAttribute('aria-pressed',on);b.classList.toggle('off',!on)}}}
+let opened=null;
+function flyShut(back){if(!opened)return;$('fly').hidden=true;opened.setAttribute('aria-expanded',false);if(back)opened.focus();opened=null}
+function flyOpen(b,f){
+  flyShut();opened=b;b.setAttribute('aria-expanded',true);const fly=$('fly');
+  fly.className=f.id=='from'||f.id=='to'?'num':'';fly.setAttribute('aria-label',b.firstChild.textContent);fly.innerHTML='';
+  let group=null;
+  for(const o of f.options){
+    const g=o.parentNode.tagName=='OPTGROUP'?o.parentNode:null;if(g&&g!=group){const h=document.createElement('b');h.textContent=g.label;fly.append(h)}group=g;
+    const c=document.createElement('button');c.type='button';c.setAttribute('role','option');c.setAttribute('aria-selected',o.selected);c.textContent=o.textContent;
+    c.onclick=()=>{flyShut(true);if(!o.selected){f.value=o.value;f.dispatchEvent(new Event('change'))}rows()};fly.append(c);
+  }
+  fly.hidden=false;const p=b.getBoundingClientRect();
+  fly.style.left=p.right+8+'px';fly.style.top=Math.max(8,Math.min(p.top-8,innerHeight-fly.offsetHeight-8))+'px';
+  (fly.querySelector('[aria-selected=true]')||fly.querySelector('button')).focus({preventScroll:true});
+}
+for(const [b,f] of OPTS)b.addEventListener('click',()=>{if(f.tagName!='SELECT'){f.checked=!f.checked;f.dispatchEvent(new Event('change'));rows()}else if(opened==b)flyShut();else flyOpen(b,f)});
+$('fly').addEventListener('keydown',e=>{
+  const all=[...$('fly').querySelectorAll('button')], i=all.indexOf(document.activeElement), wideBy=$('fly').className?4:1, to={ArrowDown:i+wideBy,ArrowUp:i-wideBy,ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:all.length-1}[e.key];
+  if(e.key=='Escape'||e.key=='Tab'){e.preventDefault();flyShut(true)}
+  else if(to!=null){e.preventDefault();if(all[to])all[to].focus()}
+  if(e.key!='Enter'&&e.key!=' ')e.stopPropagation();
+});
+addEventListener('pointerdown',e=>{if(opened&&!e.target.closest('#fly,.opt'))flyShut()});
+addEventListener('resize',()=>flyShut());for(const e of ['wheel','touchmove'])document.querySelector('main').addEventListener(e,()=>flyShut(),{passive:true});
 railed.addEventListener('change',()=>{dock();resize(zoom)});
 
 const fold=open=>{$('piece').hidden=!open;$('open').setAttribute('aria-expanded',open)};dock();
+rows();
 const LONG={R:'right hand',L:'left hand',B:'both hands'};
 // On a phone 88 keys are too thin to hit, so the keyboard zooms in on the notes in use. The rest is a swipe away.
 function fit(){
@@ -935,9 +984,9 @@ function fit(){
 }
 const labels=()=>{$('bpmo').value=$('bpm').value+' BPM';$('spdo').value=$('spd').value+' notes/min';const k=$('tune').value, tune=TUNES[k], hand=LONG[$('hands').value];
   for(const i of ['lv','meter','bars'])$(i).disabled=!!tune;$('hands').disabled=k=='rhythm';$('scale').disabled=!!tune||k=='rhythm';$('pace').disabled=k=='rhythm';$('fresh').disabled=!!tune;
-  $('open').textContent=tune?`${tune.name}, ${hand}`:k=='rhythm'?`Rhythm, stage ${$('lv').value}, ${$('bars').value} bars`:`Stage ${$('lv').value}, ${hand}, ${$('bars').value} bars${KEYS[$('scale').value]?', '+KEYS[$('scale').value].name:''}`};
+  $('open').textContent=tune?`${tune.name}, ${hand}`:k=='rhythm'?`Rhythm, stage ${$('lv').value}, ${$('bars').value} bars`:`Stage ${$('lv').value}, ${hand}, ${$('bars').value} bars${KEYS[$('scale').value]?', '+KEYS[$('scale').value].name:''}`;rows()};
 function show(m){
-  halt();if(F)cancelAnimationFrame(F.raf);F=null;document.body.classList.remove('flowing');clearTimeout(timer);clear();mode=m;
+  halt();if(F)cancelAnimationFrame(F.raf);F=null;document.body.classList.remove('flowing');clearTimeout(timer);clear();mode=m;flyShut();
   for(const s of ['menu','single','sight','stream','stats'])$(s).hidden=s!=m;
   document.body.classList.toggle('reading',m=='stats');document.body.classList.toggle('atmenu',m=='menu');seenMode='';
   for(const i of document.querySelectorAll('[name=mode]'))i.checked=i.value==m;
@@ -956,12 +1005,12 @@ for(const i of ['look','piano'])$(i).addEventListener('change',()=>{save();paper
 $('beatsound').addEventListener('change',()=>{save();tryBeat()});$('trybeat').addEventListener('click',()=>tryBeat());
 $('clefs').addEventListener('change',()=>{save();fit();newRound()});
 for(const i of ['pool','rounds'])$(i).addEventListener('change',()=>{if(i=='pool')picked=null;save();newRound()});
-$('inscale').addEventListener('click',()=>{const k=report.black;$('tune').value='random';$('scale').value=scaleWith(k);if($('hands').value!='B')$('hands').value=k[0];if(+$('lv').value<3)$('lv').value=3;labels();show('sight');newPiece();save()});
+$('inscale').addEventListener('click',()=>{const k=report.black;$('tune').value='random';$('scale').value=scaleWith(k);if($('hands').value!='B')$('hands').value=k[0];{const d=+k.slice(1,3),[lo,hi]=RANGE[k[0]][3];$('lv').value=Math.max(+$('lv').value,d>=lo&&d<=hi?3:4)}labels();show('sight');for(let i=0;i<60;i++){newPiece();if(P.real.some(n=>n.h==k[0]&&n.d==+k.slice(1,3)&&n.alt))break}save()});
 $('drill').addEventListener('click',()=>{picked=report.drill.slice();$('pool').value='weak';$('c-both').checked=true;show('single');save()});
 $('names').addEventListener('change',()=>{save();names()});
 for(const i of ['metro','sound'])$(i).addEventListener('change',save);
 for(const i of ['tune','lv','scale','hands','meter','bars'])$(i).addEventListener('change',()=>{save();labels();fit();newPiece()});
-const idle=()=>{save();if(!P)return;halt();P.notes.forEach(n=>{n.st='';n.tag=null});engrave();$('report').textContent='';tell('smsg',ready())};
+const idle=()=>{save();rows();if(!P)return;halt();P.notes.forEach(n=>{n.st='';n.tag=null});engrave();$('report').textContent='';tell('smsg',ready())};
 for(const i of ['strict','pace','ahead','fing'])$(i).addEventListener('change',idle);
 for(const i of ['from','to'])$(i).addEventListener('change',()=>{if(+$('from').value>+$('to').value)$(i=='from'?'to':'from').value=$(i).value;idle()});
 for(const i of ['fclef','range'])$(i).addEventListener('change',()=>{save();fit();if(F)tell('fmsg','Your choice counts from the next round.');else flowStop()});
@@ -995,7 +1044,7 @@ async function refresh(){
   }catch{}
 }
 if(own&&!self.claude&&/^http/.test(location.protocol)){setInterval(refresh,60000);document.addEventListener('visibilitychange',refresh)}
-const lined=()=>document.body.classList.toggle('noline',!$('line').checked);$('line').addEventListener('change',()=>{lined();save()});lined();
+const lined=()=>document.body.classList.toggle('noline',!$('line').checked);$('line').addEventListener('change',()=>{lined();save()});lined();loadGrand();
 resize(zoom);
 paper();names();labels();show(mode);
 }
