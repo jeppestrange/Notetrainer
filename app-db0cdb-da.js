@@ -743,7 +743,7 @@ function releaseSight(m){
 function review(){
   const k=rules(), hit=P.seg.filter(n=>n.st=='hit'), t={'◂':0,'▸':0,S:0,Q:0,K:0};
   for(const n of hit){
-    const short=n.len!=null&&!n.dot&&n.len<n.u/2*(n.smooth?Math.min(.9,k.hold+.2):k.hold), long=n.dot&&n.len!=null&&n.len>n.u/2*.75, soft=n.vel!=null&&n.vel<k.soft;
+    const short=n.len!=null&&!n.dot&&n.len<n.u/2*(n.smooth?Math.min(.9,k.hold+.2):k.hold), long=n.dot&&n.len!=null&&n.len>n.u/2*.75, soft=n.vel!=null&&n.loud!='p'&&n.vel<k.soft;
     if(n.tag)t[n.tag]++;if(short)t.S++;if(soft)t.Q++;
     if(long)t.K++;n.tag=n.tag||(short?'S':soft?'Q':long?'K':null);
   }
@@ -752,7 +752,7 @@ function review(){
 // Compares how hard the keys were pressed in the loud and the soft parts. Needs a digital piano.
 function louder(){
   const mean=v=>{const a=P.seg.filter(n=>n.st=='hit'&&n.loud==v&&n.vel!=null).map(n=>n.vel);return a.length>3?a.reduce((x,y)=>x+y,0)/a.length:null}, f=mean('f'), p=mean('p');
-  return f==null||p==null?'':`<span><b>Kraftigt og svagt</b> ${f-p>=12?'tydelig forskel':f-p>=4?'lidt forskel, gør den større':'ingen forskel at høre endnu'}</span>`;
+  return f==null||p==null?'':`<span><b>Kraftigt og svagt</b> ${f-p>=12?'tydelig forskel':f-p>=4?'lidt forskel, gør den større':f-p<=-4?'omvendt, p var kraftigst':'ingen forskel at høre endnu'}</span>`;
 }
 function pressSight(m,v){
   if(run&&run.kind=='wait')return pressWait(m);
@@ -804,7 +804,7 @@ function ownRange(){if(F)return;railShow(false);if(!$('own').open)$('own').showM
 $('ownopen').addEventListener('click',ownRange);$('owndone').addEventListener('click',()=>$('own').close());$('own').addEventListener('pointerdown',e=>{if(e.target==$('own'))$('own').close()});$('own').addEventListener('keydown',e=>e.stopPropagation());$('own').addEventListener('close',()=>save());
 function limitTo(w,d){setReach(w,d);handles();rows();fit()}
 {let drag=null,grab=0;const box=$('ownstaff');
-  box.addEventListener('pointerdown',e=>{const g=e.target.closest('.limit');if(!g||F)return;e.preventDefault();drag=g.dataset.w;{const [a,b]=reach();grab=e.clientY-box.querySelector('svg').getBoundingClientRect().top-18-handles.y(drag=='hi'?b:a,drag)}box.setPointerCapture(e.pointerId);box.classList.add('dragging');g.focus({preventScroll:true})});
+  box.addEventListener('pointerdown',e=>{const g=e.target.closest('.limit');if(!g||F)return;e.preventDefault();{const [a,b]=reach(), y=e.clientY-box.querySelector('svg').getBoundingClientRect().top-18, hi=y-handles.y(b,'hi'), lo=y-handles.y(a,'lo');drag=Math.abs(hi)<=Math.abs(lo)?'hi':'lo';grab=drag=='hi'?hi:lo}box.setPointerCapture(e.pointerId);box.classList.add('dragging');box.querySelector(`[data-w=${drag}]`).focus({preventScroll:true})});
   box.addEventListener('pointermove',e=>{if(!drag||F)return;const top=box.querySelector('svg').getBoundingClientRect().top, y=e.clientY-top-18-grab, [a,b,min,max]=reach(), all=span(drag=='hi'?a+APART:min,drag=='hi'?max:b-APART);
     const d=all.reduce((p,q)=>Math.abs(handles.y(q,drag)-y)<Math.abs(handles.y(p,drag)-y)?q:p);if(d!=(drag=='hi'?b:a))limitTo(drag,d)});
   const drop=()=>{if(drag){drag=null;box.classList.remove('dragging');save()}};for(const e of ['pointerup','pointercancel'])box.addEventListener(e,drop);
@@ -1203,7 +1203,7 @@ function flyOpen(b,f){
     const g=o.parentNode.tagName=='OPTGROUP'?o.parentNode:null;if(g&&g!=group){const h=document.createElement('b');h.textContent=g.label;fly.append(h)}group=g;
     const c=document.createElement('button');c.type='button';c.setAttribute('role','option');c.setAttribute('aria-selected',o.selected);c.textContent=o.textContent;
     if(f.id=='lv'){const [why,items]=STAGES[o.value];c.innerHTML=`<span><strong>${o.textContent}</strong><small>${why}</small></span><i class="music">${sheet(items,{gap:44})}</i>`}
-    c.onclick=()=>{flyShut(true);if(o.value=='own'){f.value='own';rows();ownRange();return}if(!o.selected){f.value=o.value;f.dispatchEvent(new Event('change'))}rows()};fly.append(c);
+    c.onclick=()=>{railWait=1200;flyShut(true);if(o.value=='own'){f.value='own';rows();ownRange();return}if(!o.selected){f.value=o.value;f.dispatchEvent(new Event('change'))}rows()};fly.append(c);
   }
   fly.hidden=false;const p=b.getBoundingClientRect();
   fly.style.left=p.right+8+'px';fly.style.top=Math.max(8,Math.min(p.top-8,innerHeight-fly.offsetHeight-8))+'px';
@@ -1227,7 +1227,14 @@ function railShow(on){
   document.body.classList.toggle('railout',on);$('edge').setAttribute('aria-expanded',on);
   for(const o of RAILS)o.el.inert=railed.matches?!(on&&o==x):!!(o.el.id=='piece'&&run);
 }
-const railSoon=(on,ms)=>{clearTimeout(railTimer);railTimer=setTimeout(()=>{if(!on&&(opened||document.querySelector('.rail:hover,#edge:hover,#fly:hover')))return railSoon(false,250);railShow(on)},ms)};
+// The menu closes when the mouse has been away from it and its list for a while: long enough to cross the gap between them, longer just after a choice.
+let railLeft=0, railWait=500;
+const railSoon=(on,ms)=>{clearTimeout(railTimer);railLeft=0;railTimer=setTimeout(on?()=>railShow(true):railCheck,ms)};
+function railCheck(){
+  if(document.querySelector('.rail:hover,#edge:hover,#fly:hover')){railLeft=0;if(document.querySelector('.rail:hover,#edge:hover'))railWait=500}
+  else{railLeft=railLeft||performance.now();if(performance.now()-railLeft>=railWait){railWait=500;return railShow(false)}}
+  railTimer=setTimeout(railCheck,60);
+}
 for(const e of [$('edge'),...RAILS.map(x=>x.el)]){
   e.addEventListener('pointerenter',v=>{if(v.pointerType=='mouse')railSoon(true,90)});
   e.addEventListener('pointerleave',v=>{if(v.pointerType=='mouse')railSoon(false,280)});
