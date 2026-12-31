@@ -772,7 +772,6 @@ function pressSight(m,v){
 }
 
 /* ---------- Note stream ---------- */
-const ROUND=20;
 let F=null;
 const fhands=()=>F?F.hands:$('fclef').value=='B'?['R','L']:[$('fclef').value];
 // The lowest and highest note in Note stream. They are kept for the whole grand staff and cut to the clef in use.
@@ -825,10 +824,10 @@ function paint(n){
 }
 function flowStop(msg='Press Start, then play each note as it comes.',c=''){if(F)cancelAnimationFrame(F.raf);F=null;document.body.classList.remove('flowing');$('fgo').textContent='Start';tell('fmsg',msg,c);flowStage()}
 function flowStart(){
-  railShow(false);audio();F={hands:fhands(),notes:inReach(),used:0,idle:0,items:[],made:0,hit:0,wrong:0,missed:[],last:now(),since:now()};flowStage();
+  railShow(false);audio();F={size:+$('flen').value||Infinity,hands:fhands(),notes:inReach(),used:0,idle:0,items:[],made:0,hit:0,wrong:0,missed:[],last:now(),since:now()};flowStage();
   for(let x=flowStage.line+2*flowStage.gap;x<=flowStage.W;x+=flowStage.gap)spawn(x); // no long wait for the first note
 
-  seen=now();seenMode=mode;$('fgo').textContent='Stop';document.body.classList.add('flowing');tell('fmsg',`${ROUND} notes to catch`);resize(zoom);F.raf=requestAnimationFrame(flowFrame);
+  seen=now();seenMode=mode;$('fgo').textContent='Stop';document.body.classList.add('flowing');tell('fmsg',F.size<Infinity?`${F.size} notes to catch`:'Press Stop when you are done');resize(zoom);F.raf=requestAnimationFrame(flowFrame);
 }
 function spawn(x=flowStage.W){
   const {h,d}=pickNote(F.notes,F.prev);
@@ -838,10 +837,11 @@ function spawn(x=flowStage.W){
 function flowFrame(){
   if(!F)return;
   const t=now(), dt=Math.min(.1,t-F.last), {W,gap,line,S}=flowStage;F.last=t; // a hidden tab simply pauses
+  if(F.idle>=5&&F.size==Infinity&&F.used)return flowResult('Stopped, because no keys were played for a while. ');
   if(F.idle>=5)return flowStop('Stopped, because no keys were played for a while. Press Start to try again.');
   if(innerWidth<=640){const a=F.items.find(x=>!x.st);if(a&&a!=F.eye){F.eye=a;const k=key(midiD(a.d)), kb=$('kb');if(k){const x=k.getBoundingClientRect(), y=kb.getBoundingClientRect();if(x.left<y.left+30||x.right>y.right-30)kb.scrollBy({left:x.left+x.width/2-y.left-y.width/2,behavior:'smooth'})}}}
   const last=F.items[F.items.length-1];
-  if(F.made<ROUND&&(!last||last.x<=W-gap))spawn();
+  if(F.made<F.size&&(!last||last.x<=W-gap))spawn();
   for(const n of F.items){
     if(n.st!='miss')n.x-=gap*$('spd').value/60*dt;
     if(!n.st&&n.x<=line){n.st='miss';n.left=1.2;if(F.used){touch();log(n.h,n.d,0,false)}F.idle++;F.since=now();F.missed.push(n);paint(n);tell('fmsg',`Missed ${n.h=='R'?'treble':'bass'} ${nameD(n.d)}`,'no')}
@@ -850,11 +850,14 @@ function flowFrame(){
     if(n.st)n.el.setAttribute('opacity',Math.max(0,Math.min(1,n.left*3)));
   }
   F.items=F.items.filter(n=>{const keep=!n.st||n.left>0;if(!keep)n.el.remove();return keep});
-  if(F.made==ROUND&&!F.items.length){
-    const k=F, miss=[...new Set(k.missed.map(n=>`${n.h=='R'?'treble':'bass'} ${nameD(n.d)}`))];
-    return flowStop(`${k.hit==ROUND&&!k.wrong?'Perfect! ':''}${k.hit} of ${ROUND} caught${k.wrong?`, ${plural(k.wrong,'wrong key')}`:''}.${miss.length?` Practise ${miss.slice(0,4).join(', ')}.`:''}`,k.hit==ROUND&&!k.wrong?'yes':'');
-  }
+  if(F.made==F.size&&!F.items.length)return flowResult();
   F.raf=requestAnimationFrame(flowFrame);
+}
+// How it went. A round tells it at the end, Endless when it is stopped.
+function flowResult(first=''){
+  const k=F, all=k.hit+k.missed.length, good=k.hit==all&&!k.wrong, often={};for(const n of k.missed){const s=`${n.h=='R'?'treble':'bass'} ${nameD(n.d)}`;often[s]=(often[s]||0)+1}
+  const miss=Object.keys(often).sort((a,b)=>often[b]-often[a]);
+  flowStop(first+`${good?'Perfect! ':''}${k.hit} of ${all} caught${k.wrong?`, ${plural(k.wrong,'wrong key')}`:''}.${miss.length?` Practise ${miss.slice(0,4).join(', ')}.`:''}`,good?'yes':'');
 }
 function pressFlow(m){
   const f=F&&F.items.find(x=>!x.st);if(!f)return;
@@ -1119,7 +1122,7 @@ $('in').addEventListener('change',async e=>{
 signIn();
 
 /* ---------- Settings and modes ---------- */
-const SET=['ask','expr','scale','fing','tune','ahead','pool','rounds','pace','strict','lv','hands','meter','bars','bpm','metro','line','spd','fclef','range','reach','names','sound','look','piano','beatsound'];
+const SET=['ask','expr','scale','fing','tune','ahead','pool','rounds','pace','strict','lv','hands','meter','bars','bpm','metro','line','spd','fclef','range','flen','reach','names','sound','look','piano','beatsound'];
 const radio=n=>document.querySelector(`[name=${n}]:checked`).value;
 // The menu: one card for each mode, with a small picture drawn from the same notes
 const CARDS=[
@@ -1203,7 +1206,7 @@ function flyOpen(b,f){
     const g=o.parentNode.tagName=='OPTGROUP'?o.parentNode:null;if(g&&g!=group){const h=document.createElement('b');h.textContent=g.label;fly.append(h)}group=g;
     const c=document.createElement('button');c.type='button';c.setAttribute('role','option');c.setAttribute('aria-selected',o.selected);c.textContent=o.textContent;
     if(f.id=='lv'){const [why,items]=STAGES[o.value];c.innerHTML=`<span><strong>${o.textContent}</strong><small>${why}</small></span><i class="music">${sheet(items,{gap:44})}</i>`}
-    c.onclick=()=>{flyShut(true);if(o.value=='own'){f.value='own';rows();ownRange();return}if(!o.selected){f.value=o.value;f.dispatchEvent(new Event('change'))}rows()};fly.append(c);
+    c.onclick=()=>{railWait=1200;flyShut(true);if(o.value=='own'){f.value='own';rows();ownRange();return}if(!o.selected){f.value=o.value;f.dispatchEvent(new Event('change'))}rows()};fly.append(c);
   }
   fly.hidden=false;const p=b.getBoundingClientRect();
   fly.style.left=p.right+8+'px';fly.style.top=Math.max(8,Math.min(p.top-8,innerHeight-fly.offsetHeight-8))+'px';
@@ -1227,7 +1230,14 @@ function railShow(on){
   document.body.classList.toggle('railout',on);$('edge').setAttribute('aria-expanded',on);
   for(const o of RAILS)o.el.inert=railed.matches?!(on&&o==x):!!(o.el.id=='piece'&&run);
 }
-const railSoon=(on,ms)=>{clearTimeout(railTimer);railTimer=setTimeout(()=>{if(!on&&document.querySelector('.rail:hover,#edge:hover,#fly:hover'))return railSoon(false,250);railShow(on)},ms)};
+// The menu closes when the mouse has been away from it and its list for a while: long enough to cross the gap between them, longer just after a choice.
+let railLeft=0, railWait=500;
+const railSoon=(on,ms)=>{clearTimeout(railTimer);railLeft=0;railTimer=setTimeout(on?()=>railShow(true):railCheck,ms)};
+function railCheck(){
+  if(document.querySelector('.rail:hover,#edge:hover,#fly:hover')){railLeft=0;if(document.querySelector('.rail:hover,#edge:hover'))railWait=500}
+  else{railLeft=railLeft||performance.now();if(performance.now()-railLeft>=railWait){railWait=500;return railShow(false)}}
+  railTimer=setTimeout(railCheck,60);
+}
 for(const e of [$('edge'),...RAILS.map(x=>x.el)]){
   e.addEventListener('pointerenter',v=>{if(v.pointerType=='mouse')railSoon(true,90)});
   e.addEventListener('pointerleave',v=>{if(v.pointerType=='mouse')railSoon(false,280)});
@@ -1529,13 +1539,13 @@ for(const i of ['tune','lv','scale','hands','meter','bars','expr'])$(i).addEvent
 const idle=()=>{save();rows();if(!P)return;halt();P.notes.forEach(n=>{n.st='';n.tag=null});engrave();$('report').innerHTML=about();tell('smsg',ready())};
 for(const i of ['strict','pace','ahead','fing'])$(i).addEventListener('change',idle);
 for(const i of ['from','to'])$(i).addEventListener('change',()=>{if(+$('from').value>+$('to').value)$(i=='from'?'to':'from').value=$(i).value;idle()});
-for(const i of ['fclef','range'])$(i).addEventListener('change',()=>{const p=PRESET[$('range').value];if(i=='range'&&p)$('reach').value=p.join();save();fit();if(i=='range'&&!p)ownRange();if(F)tell('fmsg','Your choice counts from the next round.');else flowStop()});
+for(const i of ['fclef','range','flen'])$(i).addEventListener('change',()=>{const p=PRESET[$('range').value];if(i=='range'&&p)$('reach').value=p.join();save();fit();if(i=='range'&&!p)ownRange();if(F)tell('fmsg','Your choice counts from the next round.');else flowStop()});
 $('bpm').addEventListener('input',()=>{labels();save();if(run){run.b0=beat();run.t0=now();run.bpm=+$('bpm').value}});
 $('spd').addEventListener('input',()=>{labels();save()});
 $('fresh').addEventListener('click',newPiece);$('open').addEventListener('click',()=>fold($('piece').hidden));
 for(const [i,k] of [['play','play'],['listen','listen']])$(i).addEventListener('click',()=>{const same=run&&(run.kind=='wait'?'play':run.kind)==k;halt();if(same){P.notes.forEach(n=>{n.st='';n.tag=null});engrave();$('report').innerHTML=about();tell('smsg',ready())}else begin(k)});
 $('smaller').addEventListener('click',()=>step(-1));$('bigger').addEventListener('click',()=>step(1));
-$('fgo').addEventListener('click',()=>F?flowStop():flowStart());
+$('fgo').addEventListener('click',()=>!F?flowStart():F.size==Infinity&&F.used&&F.hit+F.missed.length?flowResult():flowStop());
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&run){halt();tell('smsg','Stopped. Press Start to play again.')}});
 let wide=0, high=0;
 const ro=new ResizeObserver(()=>{const m=document.querySelector('main'), w=m.clientWidth, h=m.clientHeight, same=w==wide;m.style.setProperty('--mh',h-20+'px');document.body.style.setProperty('--mtop',Math.round(m.getBoundingClientRect().top)+'px');if(same&&h==high)return;wide=w;high=h;if(same){if(mode=='single'||mode=='stream')resize(zoom);return}fit();if(mode=='single'&&q)redraw();if(mode=='sight')engrave();if(mode=='stream')resize(zoom);if(mode=='stats')report()});
