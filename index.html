@@ -6,7 +6,7 @@
 <meta name="claude:search" content="A practice page for learning to read piano notes, with a practice calendar, statistics for each note and three modes: naming single notes, sight reading a randomly generated piece at one of six stages with an adjustable metronome, and a note stream where notes slide in on the grand staff. You answer on an on-screen piano or a digital piano over MIDI. White or dark page with sheet music above an 88-key piano. Sight-reading trainer, note flashcards.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:wght@700&family=Source+Sans+3:wght@400;600&display=swap">
-<link rel="stylesheet" href="style-56eb83.css">
+<link rel="stylesheet" href="style-51b1fc.css">
 </head>
 <body>
 <header>
@@ -26,8 +26,10 @@
 <button id="midi" type="button">Connect piano</button>
 </div>
 </header>
+<div id="guide" hidden><p id="gtext" aria-live="polite"></p><button id="gnext" type="button">Next step</button><button id="gend" type="button">End</button></div>
 <main>
 <section id="menu" hidden>
+<button id="daily" type="button"><strong>Today's practice</strong><span>About 10 minutes: your weak notes, then Note stream, then one piece.</span></button>
 <div id="cards"></div>
 <h2>Settings</h2>
 <div id="setslot"></div>
@@ -38,7 +40,7 @@
 <label><input type="radio" name="clef" id="c-treble" value="treble"><span>Treble</span></label>
 <label><input type="radio" name="clef" id="c-bass" value="bass"><span>Bass</span></label>
 </fieldset>
-<label>Notes <select id="pool"><option value="all">All notes</option><option value="3">First 3</option><option value="5">First 5</option><option value="8">First 8</option><option value="weak">My weak notes</option></select></label>
+<label>Notes <select id="pool"><option value="all">All notes</option><option value="3">First 3</option><option value="5">First 5</option><option value="8">First 8</option><option value="marks">Landmarks: C, G and F</option><option value="near">Landmarks and neighbours</option><option value="weak">My weak notes</option></select></label>
 <label>Round <select id="rounds"><option value="0">Endless</option><option value="10">10 notes</option><option value="20">20 notes</option></select></label>
 <button id="show" type="button">Show answer</button></div>
 <p id="msg" class="msg" aria-live="polite">Which note is this? Press the key.</p>
@@ -56,6 +58,7 @@
 <label for="bpm">Tempo <input type="range" id="bpm" min="40" max="160" value="60"><output id="bpmo" for="bpm">60 BPM</output></label>
 </div>
 <div class="tools" id="piece">
+<label>Music <select id="tune"><option value="random">Random piece</option><option value="rhythm">Rhythm only</option><optgroup label="Easy tunes"><option value="buns">Hot Cross Buns</option><option value="mary">Mary Had a Little Lamb</option><option value="ode">Ode to Joy</option><option value="star">Twinkle, Twinkle</option><option value="bells">Jingle Bells</option></optgroup></select></label>
 <label>Stage <select id="lv"><option value="1">1. First steps</option><option value="2">2. Skips</option><option value="3">3. Eighth notes</option><option value="4">4. Dots and rests</option><option value="5">5. Sharps and flats</option><option value="6">6. Chords</option></select></label>
 <label>Hands <select id="hands"><option value="R">Right hand only</option><option value="L">Left hand only</option><option value="B">Both hands</option></select></label>
 <label>Time <select id="meter"><option value="4">4/4</option><option value="3">3/4</option></select></label>
@@ -64,6 +67,7 @@
 <label>Pace <select id="pace"><option value="beat">With the beat</option><option value="wait">Wait for me</option></select></label>
 <label>Bars <select id="from" aria-label="First bar"></select> to <select id="to" aria-label="Last bar"></select></label>
 <label><input type="checkbox" id="again">Repeat</label>
+<label title="The bar you are playing fades out, so your eyes move on to the next one"><input type="checkbox" id="ahead">Read ahead</label>
 </div>
 <p id="smsg" class="msg" aria-live="polite"></p>
 </div>
@@ -127,6 +131,6 @@
 <div id="kb"><div id="keys"></div></div>
 <p>The red dot is middle C. Black keys come in at stage 5 of Sight reading. The letters C, D, E, F, G, A and B on your keyboard work too.</p>
 </footer>
-<script src="app-56eb83.js"></script>
+<script src="app-51b1fc.js"></script>
 </body>
 </html>
