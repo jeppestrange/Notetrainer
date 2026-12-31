@@ -3,12 +3,12 @@
 const $=i=>document.getElementById(i), N=['C','D','E','F','G','A','B'], SEMI=[0,2,4,5,7,9,11];
 // low = note name on the bottom line; line = the line the clef sits on; step 0 = bottom line
 const CLEFS={
-  treble:{name:'G‑nøgle',low:2,oct:5,line:2,min:-2,max:9,d:'M376 415C374 427 376 428 382 434C490 535 572 662 572 815C572 902 548 988 507 1048C492 1070 466 1098 455 1098C441 1098 410 1072 390 1050C316 968 292 843 292 739C292 681 299 616 306 575C308 563 309 561 297 551C153 432 0 289 0 87C0 -87 119 -252 364 -252C387 -252 413 -250 433 -246C444 -244 446 -243 448 -255C460 -322 475 -409 475 -456C475 -604 375 -622 316 -622C262 -622 236 -606 236 -593C236 -586 245 -583 268 -576C299 -567 335 -540 335 -482C335 -427 300 -380 239 -380C172 -380 132 -433 132 -495C132 -560 171 -658 322 -658C389 -658 519 -628 519 -458C519 -401 501 -306 490 -244C488 -232 489 -233 503 -227C604 -187 671 -102 671 11C671 139 577 252 430 252C404 252 404 252 401 270ZM470 943C503 943 530 916 530 861C530 750 435 660 356 591C349 585 345 586 343 599C339 625 337 659 337 691C337 847 409 943 470 943ZM361 262C364 243 364 244 346 238C258 208 201 129 201 44C201 -46 248 -110 316 -133C324 -136 336 -139 343 -139C351 -139 355 -134 355 -128C355 -121 347 -118 340 -115C298 -97 268 -54 268 -8C268 49 307 92 368 109C384 113 386 112 388 101L438 -197C440 -208 439 -208 424 -211C408 -214 388 -216 368 -216C193 -216 80 -119 80 20C80 79 90 158 173 252C233 319 279 356 326 394C336 402 338 401 340 390ZM430 103C428 115 429 118 441 117C522 110 589 42 589 -46C589 -109 551 -160 495 -188C483 -194 481 -194 479 -182Z'},
-  bass:{name:'F‑nøgle',low:4,oct:3,line:6,min:-1,max:10,d:'M252 262C78 262 0 135 0 39C0 -41 42 -110 123 -110C186 -110 229 -66 229 -4C229 60 182 100 133 100C106 100 96 93 83 93C70 93 67 101 67 111C67 151 127 224 229 224C335 224 381 120 381 -37C381 -316 243 -472 10 -605C1 -610 -5 -615 -5 -623C-5 -629 -1 -635 8 -635C13 -635 19 -633 25 -630C271 -510 531 -332 531 -28C531 146 425 262 252 262ZM629 180C598 180 574 156 574 125C574 94 598 70 629 70C660 70 684 94 684 125C684 156 660 180 629 180ZM630 -71C599 -71 576 -94 576 -125C576 -156 599 -179 630 -179C661 -179 684 -156 684 -125C684 -94 661 -71 630 -71Z'}
+  treble:{name:'Treble clef',low:2,oct:5,line:2,min:-2,max:9,d:'M376 415C374 427 376 428 382 434C490 535 572 662 572 815C572 902 548 988 507 1048C492 1070 466 1098 455 1098C441 1098 410 1072 390 1050C316 968 292 843 292 739C292 681 299 616 306 575C308 563 309 561 297 551C153 432 0 289 0 87C0 -87 119 -252 364 -252C387 -252 413 -250 433 -246C444 -244 446 -243 448 -255C460 -322 475 -409 475 -456C475 -604 375 -622 316 -622C262 -622 236 -606 236 -593C236 -586 245 -583 268 -576C299 -567 335 -540 335 -482C335 -427 300 -380 239 -380C172 -380 132 -433 132 -495C132 -560 171 -658 322 -658C389 -658 519 -628 519 -458C519 -401 501 -306 490 -244C488 -232 489 -233 503 -227C604 -187 671 -102 671 11C671 139 577 252 430 252C404 252 404 252 401 270ZM470 943C503 943 530 916 530 861C530 750 435 660 356 591C349 585 345 586 343 599C339 625 337 659 337 691C337 847 409 943 470 943ZM361 262C364 243 364 244 346 238C258 208 201 129 201 44C201 -46 248 -110 316 -133C324 -136 336 -139 343 -139C351 -139 355 -134 355 -128C355 -121 347 -118 340 -115C298 -97 268 -54 268 -8C268 49 307 92 368 109C384 113 386 112 388 101L438 -197C440 -208 439 -208 424 -211C408 -214 388 -216 368 -216C193 -216 80 -119 80 20C80 79 90 158 173 252C233 319 279 356 326 394C336 402 338 401 340 390ZM430 103C428 115 429 118 441 117C522 110 589 42 589 -46C589 -109 551 -160 495 -188C483 -194 481 -194 479 -182Z'},
+  bass:{name:'Bass clef',low:4,oct:3,line:6,min:-1,max:10,d:'M252 262C78 262 0 135 0 39C0 -41 42 -110 123 -110C186 -110 229 -66 229 -4C229 60 182 100 133 100C106 100 96 93 83 93C70 93 67 101 67 111C67 151 127 224 229 224C335 224 381 120 381 -37C381 -316 243 -472 10 -605C1 -610 -5 -615 -5 -623C-5 -629 -1 -635 8 -635C13 -635 19 -633 25 -630C271 -510 531 -332 531 -28C531 146 425 262 252 262ZM629 180C598 180 574 156 574 125C574 94 598 70 629 70C660 70 684 94 684 125C684 156 660 180 629 180ZM630 -71C599 -71 576 -94 576 -125C576 -156 599 -179 630 -179C661 -179 684 -156 684 -125C684 -94 661 -71 630 -71Z'}
 };
-const ORD=['den nederste','den anden','den midterste','den fjerde','den øverste'], ROOM=['det nederste','det andet','det tredje','det øverste'];
+const ORD=['bottom','second','middle','fourth','top'], ROOM=['bottom','second','third','top'];
 const nameOf=q=>N[(CLEFS[q.clef].low+q.step+7)%7];
-const place=s=>s==-2?'på hjælpelinjen under nodelinjerne':s==-1?'lige under nodelinjerne':s==9?'lige over nodelinjerne':s==10?'på hjælpelinjen over nodelinjerne':s%2?`i ${ROOM[(s-1)/2]} mellemrum`:`på ${ORD[s/2]} linje`;
+const place=s=>s==-2?'on the ledger line below the staff':s==-1?'just below the staff':s==9?'just above the staff':s==10?'on the ledger line above the staff':s%2?`in the ${ROOM[(s-1)/2]} space`:`on the ${ORD[s/2]} line`;
 let shown=0, first=true, mode='menu', q=null, locked=false, timer=0;
 
 const say=(t,c='')=>{$('msg').textContent=t;$('msg').className='msg '+c};
@@ -29,7 +29,7 @@ function draw(){
     +`<g class="n">${noteSvg({h,d:staffOf(h).bottom+q.step,u:2,st:''},draw.x=W*(q.from==null?.56:.6),btm(h,S,both),S)}</g>`;
   $('staff').setAttribute('class','');
   for(const k of document.querySelectorAll('#keys .from'))k.classList.remove('from');if(q.from!=null&&key(midiD(q.from)))key(midiD(q.from)).classList.add('from');
-  $('staff').setAttribute('aria-label',`${CLEFS[q.clef].name}, ${q.from==null?'':`første node ${place(q.from-staffOf(h).bottom)}, `}${q.from==null?'':'næste '}node ${place(q.step)}`);
+  $('staff').setAttribute('aria-label',`${CLEFS[q.clef].name}, ${q.from==null?'':`first note ${place(q.from-staffOf(h).bottom)}, `}${q.from==null?'':'next '}note ${place(q.step)}`);
 }
 // How each note went over the last 30 days: [asked, right first time, answer ms, answers timed]
 function lately(){
@@ -72,7 +72,7 @@ function sized(){
   const top=mode=='single'?document.querySelector('#single .tools').offsetHeight+$('msg').offsetHeight:document.querySelector(`#${mode} .bar`)?.offsetHeight||0;
   const room=main.clientHeight-top-(innerHeight<500?16:28), max=Math.max(mode=='stream'?.5:1,mode=='single'?room/Math.min(330,Math.max(130,room)):room/rowH(S,both));
   $('smaller').disabled=zoom==SIZES[0];$('bigger').disabled=zoom==SIZES[SIZES.length-1]||zoom>=max;
-  $('bigger').title=zoom>=max&&zoom<2.1?'Større kan noderne ikke blive her. Skjul klaveret for at få mere plads.':'Større noder';
+  $('bigger').title=zoom>=max&&zoom<2.1?'This is as big as the page has room for. Hide the piano to go bigger.':'Bigger notes';
   return Math.min(zoom,max);
 }
 function resize(z){
@@ -101,14 +101,14 @@ function inPlay(){
 const growing=()=>mode=='single'&&$('ask').value=='name'&&$('pool').value=='grow';
 function known(){
   const c=radio('clef'), all=c=='both'?24:12, k=Object.keys(learnt).filter(x=>learnt[x]>=SURE&&(c=='both'||x[0]==(c=='treble'?'R':'L'))).length;
-  return k<all?` ${k} af ${all} noder lært.`:` Alle ${all} noder er lært! Prøv dem nu i Nodestrøm, hvor de bevæger sig.`;
+  return k<all?` ${k} of ${all} notes learned.`:` All ${all} notes learned! Now try them in Note stream, where they move.`;
 }
 function fade(){
   const low={};if(growing())for(const x of inPlay()){const n=nameD(x.d);low[n]=Math.min(low[n]==null?SURE:low[n],learnt[x.h+x.d]||0)}
   for(const b of document.querySelectorAll('#keys b'))b.style.setProperty('--seen',[1,.6,.3,0][low[b.textContent]||0]);
 }
 /* Distance between notes: each new note is found from the one before, by counting lines and spaces. */
-const DIST=['','et trin','et spring','en kvart','en kvint'], far=k=>k?`${DIST[Math.abs(k)]} ${k>0?'op':'ned'}`:'den samme node';
+const DIST=['','a step','a skip','a 4th','a 5th'], far=k=>k?`${DIST[Math.abs(k)]} ${k>0?'up':'down'}`:'the same note';
 let trail=0; // how many notes in this hand so far
 function nextFrom(){
   const hs={both:['R','L'],treble:['R'],bass:['L']}[radio('clef')];
@@ -123,7 +123,7 @@ function endRound(){
   const sec=Math.round(now()-round.t0), id=[radio('clef'),$('ask').value=='dist'?'dist':$('pool').value,round.size].join('-'), b=bests(), was=b[id], top=!was||round.ok>was.ok||round.ok==was.ok&&sec<was.sec;
   if(top){b[id]={ok:round.ok,sec};store.write('nodetraener-best',b)}
   round.over=now();locked=true;
-  say(`${round.ok} af ${round.size} rigtige i første forsøg på ${sec} sekunder. ${top?(was?'Ny personlig rekord!':'Det er dit første resultat.'):`Din rekord er ${was.ok} på ${was.sec} sekunder.`} Tryk på en tangent for at tage en ny runde.`,top?'yes':'');
+  say(`${round.ok} of ${round.size} right first time in ${sec} seconds. ${top?(was?'New personal best!':'That is your first result.'):`Your best is ${was.ok} in ${was.sec} seconds.`} Press any key for a new round.`,top?'yes':'');
 }
 // Shows the key that was pressed as a faint red note beside the right one.
 function ghost(svg,h,m,x,b,S){
@@ -142,11 +142,11 @@ function next(was){
   q={clef:n.h=='R'?'treble':'bass',step:n.d-staffOf(n.h).bottom,from:dist?n.from:null};
   const fresh=growing()&&learnt[n.h+n.d]==null;fade();
   locked=false;clear();draw();shown=now();first=true;
-  const nr=round.size?` Node ${round.done+1} af ${round.size}.`:growing()?known():'';
-  if(fresh)say(`Ny node: ${nameOf(q)}, som sidder ${place(q.step)}. Find den på klaveret.${nr}`);
-  else if(dist)say(`${trail<2?`Begynd ved ${nameD(n.from)}, noden til venstre.`:`Nu fra ${nameD(n.from)}.`} Hvor langt er der til den næste node? Tryk på dens tangent.${nr}`);
-  else if(typeof was=='string')say(`${was} var rigtigt.${nr||' Hvad er den næste?'}`,'yes');
-  else say(!round.done&&$('pool').value=='weak'&&!weakest().length?'Der er ingen svage noder endnu, så alle noder er med.':`Hvilken node er det? Tryk på tangenten.${nr}`);
+  const nr=round.size?` Note ${round.done+1} of ${round.size}.`:growing()?known():'';
+  if(fresh)say(`New note: ${nameOf(q)}, ${place(q.step)}. Find it on the piano.${nr}`);
+  else if(dist)say(`${trail<2?`Start from ${nameD(n.from)}, the note on the left.`:`Now from ${nameD(n.from)}.`} How far is it to the next note? Press that key.${nr}`);
+  else if(typeof was=='string')say(`${was} was right.${nr||' Next note?'}`,'yes');
+  else say(!round.done&&$('pool').value=='weak'&&!weakest().length?'No weak notes found yet, so all notes are in play.':`Which note is this? Press the key.${nr}`);
 }
 // Every way of playing ends here: m is the MIDI number of the key, and the octave has to match.
 function played(m,v){
@@ -163,10 +163,10 @@ function played(m,v){
   if(m==want){
     locked=true;round.done++;if(first)round.ok++;$('staff').querySelectorAll('.ghost').forEach(e=>e.remove());$('staff').setAttribute('class','right');
     if(growing()){const k=hand0+(staffOf(hand0).bottom+q.step), was=learnt[k]||0;learnt[k]=first?Math.min(SURE,was+1):Math.max(0,was-1);store.write(LEARN,learnt);fade()}
-    if(q.from!=null){const k=staffOf(hand0).bottom+q.step-q.from;say(`Rigtigt! Fra ${nameD(q.from)} til ${r} er der ${far(k)}${Math.abs(k)<3?`, også kaldet en ${Math.abs(k)==1?'sekund':'terts'}`:''}.`,'yes')}else
-    say(`Rigtigt! ${r} sidder ${place(q.step)}.`,'yes');
+    if(q.from!=null){const k=staffOf(hand0).bottom+q.step-q.from;say(`Correct! ${nameD(q.from)} to ${r} is ${far(k)}${Math.abs(k)<3?`, also called a ${Math.abs(k)==1?'2nd':'3rd'}`:''}.`,'yes')}else
+    say(`Correct! ${r} is ${place(q.step)}.`,'yes');
     timer=setTimeout(()=>next(r),q.from==null?250:700); // just long enough to see the green
-  }else say(!n?'Det er en sort tangent. Prøv en hvid.':n==r?`${n} er den rigtige node, men i en forkert oktav. Spil den ${m>want?'dybere':'højere'}.`:q.from!=null?`Ikke ${n}. Noden er ${far(staffOf(hand0).bottom+q.step-q.from)} fra ${nameD(q.from)}.`:`Ikke ${n}. Prøv igen.`,'no');
+  }else say(!n?'That is a black key. Try a white one.':n==r?`${n} is the right note in the wrong octave. Play it ${m>want?'lower':'higher'}.`:q.from!=null?`Not ${n}. The note is ${far(staffOf(hand0).bottom+q.step-q.from)} from ${nameD(q.from)}.`:`Not ${n}. Try again.`,'no');
   if(m!=want){const both=radio('clef')=='both', S=both?18:26;ghost($('staff'),hand,m,draw.x+3.4*S,btm(hand,S,both),S)};
 }
 let access=null;
@@ -177,22 +177,22 @@ function wire(){
   const ins=[...access.inputs.values()].filter(i=>i.state=='connected');
   for(const i of ins)i.onmidimessage=e=>{const [a,b,v]=e.data;if((a&240)==144&&v>0){heard(b,v);played(b,v)}else if((a&240)==128||(a&240)==144)releaseSight(b)};
   $('mbox').classList.toggle('on',!!ins.length);$('plug').classList.toggle('on',!!ins.length);$('plug').classList.remove('bad');$('midi').hidden=!!ins.length;
-  if(!ins.length)$('heard').textContent='';else if(!$('heard').textContent)$('heard').textContent='Tryk på en tangent for at prøve det';
-  mstat(ins.length?`Forbundet: ${ins.map(i=>i.name||'MIDI-enhed').join(', ')}`:'Intet klaver fundet endnu. Det bliver forbundet af sig selv, når det er tændt og sat til.');
+  if(!ins.length)$('heard').textContent='';else if(!$('heard').textContent)$('heard').textContent='Press any key to test it';
+  mstat(ins.length?`Connected: ${ins.map(i=>i.name||'MIDI device').join(', ')}`:'No piano found yet. It connects by itself as soon as it is on and plugged in.');
 }
 // The meter jumps to how hard the key was struck, then falls back. It moves for every key the computer receives.
 function heard(m,v){
   const n=N[SEMI.indexOf(m%12)];
-  $('heard').textContent=`Hørte ${n||N[SEMI.indexOf(m%12-1)]+'♯'}${Math.floor(m/12)-1}`;
+  $('heard').textContent=`Heard ${n||N[SEMI.indexOf(m%12-1)]+'♯'}${Math.floor(m/12)-1}`;
   const bars=[$('force'),$('plug').querySelector('s')], size=x=>{for(const b of bars){b.classList.toggle('hit',x>0);b.firstChild.style.transform=`scaleX(${x})`}};
   size(Math.max(.08,v/127));clearTimeout(heard.t);heard.t=setTimeout(()=>size(0),180);;
 }
 async function connect(){
   if(access)return wire();
-  if(!navigator.requestMIDIAccess)return trouble('Denne browser kan ikke bruge et digitalpiano. Åbn siden i Chrome eller Edge på en computer.');
-  mstat('Sig ja, når browseren spørger om MIDI-enheder.');
+  if(!navigator.requestMIDIAccess)return trouble('This browser cannot use a digital piano. Open the page in Chrome or Edge on a computer.');
+  mstat('Say yes when the browser asks about MIDI devices.');
   try{access=await navigator.requestMIDIAccess();access.onstatechange=wire;wire()}
-  catch{trouble(self.claude?'Claude-appen lader ikke siden bruge dit klaver. Brug webudgaven i Chrome eller Edge.':'Browseren blokerer klaveret. Klik på ikonet til venstre for webadressen, åbn webstedets indstillinger, sæt MIDI-enheder til Tillad, og genindlæs siden.')}
+  catch{trouble(self.claude?'The Claude app does not let this page use your piano. Use the web version in Chrome or Edge.':'The browser is blocking the piano. Click the icon to the left of the web address, open the site settings, set MIDI devices to Allow, and reload the page.')}
 }
 $('midi').addEventListener('click',connect);
 $('plug').addEventListener('click',()=>{panel($('mbox').hidden);if(!access)connect()});
@@ -207,7 +207,7 @@ try{navigator.permissions.query({name:'midi'}).then(p=>{p.onchange=()=>{if(p.sta
   for(let m=21;m<=108;m++){
     const n=N[SEMI.indexOf(m%12)], o=Math.floor(m/12)-1;
     if(n){w++;h+=`<button type="button" class="w${m==60?' mid':''}" data-m="${m}" aria-label="${n}${o}"><b>${n}</b></button>`}
-    else h+=`<button type="button" class="k" data-m="${m}" tabindex="-1" aria-label="Sort tangent over ${N[SEMI.indexOf(m%12-1)]}${o}" style="left:${w/52*100}%"></button>`;
+    else h+=`<button type="button" class="k" data-m="${m}" tabindex="-1" aria-label="Black key above ${N[SEMI.indexOf(m%12-1)]}${o}" style="left:${w/52*100}%"></button>`;
   }
   $('keys').innerHTML=h;
 }
@@ -230,7 +230,7 @@ for(const e of ['pointerup','pointercancel'])addEventListener(e,x=>{const m=down
 addEventListener('keyup',e=>{const n=e.key.toUpperCase();if(run&&N.includes(n))for(const m in run.held)if(nameD(run.held[m].d)==n)releaseSight(+m)});
 $('keys').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&e.detail==0)tap(+b.dataset.m)});
 addEventListener('keydown',e=>{const n=e.key.toUpperCase();if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.repeat&&e.target.tagName!='SELECT'&&N.includes(n))letter(n)});
-$('show').addEventListener('click',()=>{if(locked)return;const r=nameOf(q);first=false;clear();light(midiOf(q),true);say(`Det er ${r}, ${place(q.step)}. Tryk på ${r} for at fortsætte.`)});
+$('show').addEventListener('click',()=>{if(locked)return;const r=nameOf(q);first=false;clear();light(midiOf(q),true);say(`It is ${r}, ${place(q.step)}. Press ${r} to continue.`)});
 /* ---------- Sound ---------- */
 let ac=null;
 function audio(){try{ac=ac||new AudioContext();if(ac.state!='running')ac.resume().catch(()=>{})}catch{}}
@@ -331,15 +331,15 @@ function noteSvg(n,x,b,S,beam){
 }
 const flash=(m,ok)=>{clear();light(m,ok);clearTimeout(flash.t);flash.t=setTimeout(clear,260)};
 const tell=(id,m,c='')=>{$(id).textContent=m;$(id).className='msg '+c};
-const plural=(n,w)=>`${n} ${{note:['node','noder'],day:['dag','dage'],['wrong '+'key']:['forkert tangent','forkerte tangenter']}[w][n==1?0:1]}`;
+const plural=(n,w)=>`${n} ${w}${n==1?'':'s'}`;
 let now=()=>performance.now()/1000;
 
 /* ---------- Sight reading ---------- */
 /* Stages: 1 five fingers moving by step, 2 five fingers with skips, 3 eighth notes over an octave,
    4 dotted notes, rests and leaps, 5 key signatures with one sharp or flat, 6 chords and up to two sharps or flats. */
 const RANGE={R:[,[28,32],[28,32],[28,35],[28,39],[28,39],[28,39]],L:[,[21,25],[21,25],[18,25],[17,28],[17,28],[17,28]]};
-const KEYS={C:{name:'C-dur',tonic:0,sign:0,on:[]},G:{name:'G‑dur',tonic:4,sign:1,on:[3]},F:{name:'F‑dur',tonic:3,sign:-1,on:[6]},D:{name:'D-dur',tonic:1,sign:1,on:[3,0]},Bb:{name:'B♭-dur',tonic:6,sign:-1,on:[6,2]},
-  Am:{name:'A-mol',tonic:5,sign:0,on:[]},Em:{name:'E-mol',tonic:2,sign:1,on:[3]},Dm:{name:'D-mol',tonic:1,sign:-1,on:[6]}};
+const KEYS={C:{name:'C major',tonic:0,sign:0,on:[]},G:{name:'G major',tonic:4,sign:1,on:[3]},F:{name:'F major',tonic:3,sign:-1,on:[6]},D:{name:'D major',tonic:1,sign:1,on:[3,0]},Bb:{name:'B♭ major',tonic:6,sign:-1,on:[6,2]},
+  Am:{name:'A minor',tonic:5,sign:0,on:[]},Em:{name:'E minor',tonic:2,sign:1,on:[3]},Dm:{name:'D minor',tonic:1,sign:-1,on:[6]}};
 // The notes a stage uses. Stages 1 and 2 stay in one hand position, so there the five notes start on the key note of the chosen scale.
 function rangeOf(h,lv){
   const k=KEYS[$('scale').value];if(!k||lv>2)return RANGE[h][lv];
@@ -352,7 +352,7 @@ const midiN=n=>midiD(n.d)+(n.alt||0), nameN=n=>nameD(n.d)+(n.alt>0?'♯':n.alt<0
    slack = share of the notes that may be off in a perfect run. */
 const RULES={loose:{win:.4,neat:.2,hold:.4,soft:8,slack:.2},medium:{win:.3,neat:.12,hold:.6,soft:16,slack:.1},strict:{win:.2,neat:.06,hold:.8,soft:28,slack:0}};
 const rules=()=>RULES[$('strict').value];
-const TAGS={'◂':'early','▸':'late',S:'sluppet for tidligt',Q:'trykket for svagt',K:'skal være kortere'};
+const TAGS={'◂':'early','▸':'late',S:'let go too soon',Q:'pressed too lightly',K:'should be shorter'};
 let P=null, run=null;
 
 function rhythm(len,lv){
@@ -385,9 +385,9 @@ function melody(n,h,lv,tonic){
 const TUNES={
   buns:{name:'Hot Cross Buns',top:'2:4 1:4|0:8|2:4 1:4|0:8|0:2 0:2 0:2 0:2|1:2 1:2 1:2 1:2|2:4 1:4|0:8',low:'0 4|0|0 4|0|0|4|0 4|0'},
   mary:{name:'Mary Had a Little Lamb',top:'2:2 1:2 0:2 1:2|2:2 2:2 2:4|1:2 1:2 1:4|2:2 4:2 4:4|2:2 1:2 0:2 1:2|2:2 2:2 2:2 2:2|1:2 1:2 2:2 1:2|0:8',low:'0|0|4|0|0|0|4|0'},
-  ode:{name:'Ode til glæden',top:'2:2 2:2 3:2 4:2|4:2 3:2 2:2 1:2|0:2 0:2 1:2 2:2|2:3 1:1 1:4|2:2 2:2 3:2 4:2|4:2 3:2 2:2 1:2|0:2 0:2 1:2 2:2|1:3 0:1 0:4',low:'0|4|0|0 4|0|4|0|4 0'},
+  ode:{name:'Ode to Joy',top:'2:2 2:2 3:2 4:2|4:2 3:2 2:2 1:2|0:2 0:2 1:2 2:2|2:3 1:1 1:4|2:2 2:2 3:2 4:2|4:2 3:2 2:2 1:2|0:2 0:2 1:2 2:2|1:3 0:1 0:4',low:'0|4|0|0 4|0|4|0|4 0'},
   star:{name:'Twinkle, Twinkle',top:'0:2 0:2 4:2 4:2|5:2 5:2 4:4|3:2 3:2 2:2 2:2|1:2 1:2 0:4|4:2 4:2 3:2 3:2|2:2 2:2 1:4|4:2 4:2 3:2 3:2|2:2 2:2 1:4|0:2 0:2 4:2 4:2|5:2 5:2 4:4|3:2 3:2 2:2 2:2|1:2 1:2 0:4',low:'0|3 0|3 0|4 0|0 3|0 4|0 3|0 4|0|3 0|3 0|4 0'},
-  bells:{name:'Bjældeklang',top:'2:2 2:2 2:4|2:2 2:2 2:4|2:2 4:2 0:3 1:1|2:8|3:2 3:2 3:3 3:1|3:2 2:2 2:2 2:1 2:1|2:2 1:2 1:2 2:2|1:4 4:4|2:2 2:2 2:4|2:2 2:2 2:4|2:2 4:2 0:3 1:1|2:8|3:2 3:2 3:3 3:1|3:2 2:2 2:2 2:1 2:1|4:2 4:2 3:2 1:2|0:8',low:'0|0|0|0|3|0|4|4|0|0|0|0|3|0|4|0'}
+  bells:{name:'Jingle Bells',top:'2:2 2:2 2:4|2:2 2:2 2:4|2:2 4:2 0:3 1:1|2:8|3:2 3:2 3:3 3:1|3:2 2:2 2:2 2:1 2:1|2:2 1:2 1:2 2:2|1:4 4:4|2:2 2:2 2:4|2:2 2:2 2:4|2:2 4:2 0:3 1:1|2:8|3:2 3:2 3:3 3:1|3:2 2:2 2:2 2:1 2:1|4:2 4:2 3:2 1:2|0:8',low:'0|0|0|0|3|0|4|4|0|0|0|0|3|0|4|0'}
 };
 /* How a random piece is built. A pattern of one bar comes again, often moved up or down (a sequence). Four bars make a phrase.
    A phrase ends open, like a question, or at home, like an answer, and whole phrases come back. ! means it ends at home. */
@@ -439,7 +439,7 @@ function setTune(k){
 function setRhythm(){
   const lv=+$('lv').value, per=+$('meter').value, bars=+$('bars').value, len=per*2, notes=[];
   for(let bar=0;bar<bars;bar++){let u=0;for(const x of bar==bars-1?[len]:rhythm(len,lv)){notes.push({h:'R',bar,at:u,t:bar*per+u/2,u:Math.abs(x),rest:x<0,st:'',alt:0,d:34,tap:1});u+=Math.abs(x)}}
-  P={key:KEYS.C,hands:['R'],per,bars,len,notes,real:notes.filter(n=>!n.rest),tap:1,title:'Kun rytme'};
+  P={key:KEYS.C,hands:['R'],per,bars,len,notes,real:notes.filter(n=>!n.rest),tap:1,title:'Rhythm only'};
 }
 // Both hands on one key cannot be played, so such a piece is written again.
 const clash=()=>P.real.some(a=>a.h=='R'&&P.real.some(b=>b.h=='L'&&b.d==a.d&&a.t<b.t+b.u/2&&b.t<a.t+a.u/2));
@@ -484,16 +484,16 @@ function express(lead){
 }
 // What the signs mean, only the ones in this piece
 function signs(){
-  if(!P.dyn)return '';const a=['<i>f</i> er kraftigt','<i>p</i> er svagt'].filter((_,i)=>P.dyn.some(d=>d.v=='fp'[i]));
-  if(P.slurs.length)a.push('en bue betyder sammenhængende, uden hul mellem noderne');if(P.notes.some(n=>n.dot))a.push('en prik over eller under en node betyder kort');
+  if(!P.dyn)return '';const a=['<i>f</i> is loud','<i>p</i> is soft'].filter((_,i)=>P.dyn.some(d=>d.v=='fp'[i]));
+  if(P.slurs.length)a.push('a curve means smooth, with no gap between the notes');if(P.notes.some(n=>n.dot))a.push('a dot over or under a note means short');
   return `<small class="signs">${a.join(', ')}.</small>`;
 }
 // What to look for before playing
 // The first two stages say it. After that it is a question, and the answer comes after the piece.
 function pattern(after){
   const m=P&&P.made;if(!m)return '';const s=m.shift, a=Math.abs(s);
-  if(!after&&+$('lv').value>2)return '<span><b>Led efter et mønster:</b> Hvad sker der i takt 2? Du får svaret efter stykket.</span>'+signs();
-  return `<span><b>${after?'Mønsteret':'Læg mærke til mønsteret'}:</b> Takt 2 er takt 1 ${s?`flyttet ${a} ${'trin'} ${s>0?'op':'ned'}`:'igen'}${m.again?`, og takt ${m.again+1} og ${m.again+2} er takt 1 og 2 igen`:''}.</span>`;
+  if(!after&&+$('lv').value>2)return '<span><b>Look for a pattern:</b> what happens in bar 2? You get the answer after the piece.</span>'+signs();
+  return `<span><b>${after?'The pattern':'Spot the pattern'}:</b> bar 2 is bar 1 ${s?`moved ${a} ${a>1?'steps':'step'} ${s>0?'up':'down'}`:'again'}${m.again?`, and bars ${m.again+1} and ${m.again+2} are bars 1 and 2 again`:''}.</span>`;
 }
 // Every bar is equally wide, and the last one in a row has GAP extra, so the beat line keeps one speed from note to note and ends on the bar line.
 const GAP=1.2;
@@ -550,7 +550,7 @@ function engrave(){
     const y=h=='R'?Math.min(b-4*S,Math.min(...ys)-(up?3.5:.5)*S)-(lifted.has(first[0])?1.9:first[0].dot&&!up?1.7:.6)*S:Math.max(b,Math.max(...ys)+(up?.5:3.5)*S)+(first[0].dot&&up?2.8:1.7)*S;
     s+=`<text class="finger" data-b="${first[0].bar}" x="${x}" y="${y}" style="font-size:${1.6*S}px">${fingers.join(' ')}</text>`;
   }
-  box.innerHTML=`<svg height="${rows*R}" role="img" aria-label="${P.title?P.title+', ':''}${P.bars} takters musik i ${P.key.name}, ${P.per}/4">${s}<path class="cur" id="cursor" d=""/></svg>`;
+  box.innerHTML=`<svg height="${rows*R}" role="img" aria-label="${P.title?P.title+', ':''}${P.bars} bars of music in ${P.key.name}, ${P.per}/4">${s}<path class="cur" id="cursor" d=""/></svg>`;
 }
 /* The finger to start with in each hand: the hand is placed over the first notes it can reach without moving.
    1 is the thumb. The right hand puts the thumb on the lowest of them, the left hand on the highest. */
@@ -568,14 +568,14 @@ function starts(){
     return {h,first,fingers:[h=='R'?n.d-lo+1:hi-n.d+1]};
   });
 }
-const fingerText=()=>starts().map(s=>`${s.h=='R'?'Højre':'Venstre'} hånd: finger${''} ${s.fingers.join(', ')} på ${s.first.map(nameN).join(', ')}.`).join(' ')+' Finger 1 er tommelfingeren.';
-const signText=()=>P.key.on.length?`, så hvert ${P.key.on.map(d=>N[d]).join(' og ')} har ${P.key.sign>0?'kryds':'b'}`:'';
+const fingerText=()=>starts().map(s=>`${s.h=='R'?'Right':'Left'} hand: finger${s.fingers.length>1?'s':''} ${s.fingers.join(', ')} on ${s.first.map(nameN).join(', ')}.`).join(' ')+' Finger 1 is the thumb.';
+const signText=()=>P.key.on.length?`, so every ${P.key.on.map(d=>N[d]).join(' and ')} is ${P.key.sign>0?'sharp':'flat'}`:'';
 // Misses wait until the next key press: if the player has left, they are dropped instead of counted.
 const settle=()=>{for(const n of run.gone.splice(0)){touch();log(n.h,n.d,n.alt,false)}};
 function mark(n,st){n.st=st;if(st=='miss'){if(run.used)run.gone.push(n)}else{touch();log(n.h,n.d,n.alt,!n.slip)}const g=document.querySelector(`#score [data-i="${P.notes.indexOf(n)}"]`);if(g)g.setAttribute('class',st+(n.tag?' off':''))}
-const ready=()=>P.tap?'Kun rytmen: tryk på en hvilken som helst tangent':P.title||P.key.name;
+const ready=()=>P.tap?'Rhythm only: tap any key':P.title||P.key.name;
 // Everything there is to know before playing. It is folded away behind Read more.
-const about=()=>`<span>${P.tap?'Kun rytmen. Tryk på en hvilken som helst tangent i takt med noderne. Tryk på Start, så tælles der én takt for.':`${P.title||P.key.name}${signText()}. ${$('fing').checked?(innerWidth<700?'De blå tal er fingre, 1 er tommelfingeren.':fingerText())+' Tryk på':'Kig stykket igennem, og tryk så på'} Start${$('pace').value=='wait'?'. Det venter på dig ved hver node.':' for at få én takts indtælling.'}`}</span>`+pattern();
+const about=()=>`<span>${P.tap?'Rhythm only. Tap any key in time with the notes. Press Start for one bar of count-in.':`${P.title||P.key.name}${signText()}. ${$('fing').checked?(innerWidth<700?'Blue numbers are fingers, 1 is the thumb.':fingerText())+' Press':'Look through the piece, then press'} Start${$('pace').value=='wait'?'. It waits for you at every note.':' for one bar of count-in.'}`}</span>`+pattern();
 function newPiece(){halt();$('report').textContent='';for(let k=0;k<25;k++){compose();const lead=P.notes.filter(n=>n.h==P.hands[0]);if(!P.made||lead.reduce((a,n)=>a+(n.rest?n.u:0),0)<=P.len*P.bars*.25)break}
   for(const i of ['from','to'])$(i).innerHTML=span(1,P.bars).map(b=>`<option>${b}</option>`).join('');
   $('from').value=1;$('to').value=P.bars;engrave();tell('smsg',ready());$('report').innerHTML=about();rows()}
@@ -599,31 +599,31 @@ function advise(k,hit,off){
   if(free&&fresh){past[id]=[...(Array.isArray(past[id])?past[id]:[]),good&&bpm>=60?1:0].slice(-3);try{localStorage.setItem(PATH,JSON.stringify(past))}catch{}}
   const slow=Math.max(40,Math.round(bpm*.8/2)*2);
   if(weak){
-    const why=right<.7?'Mange noder smuttede.':'Du fandt noderne, men de falder ikke i takten endnu.';
-    if(slow<bpm)return say(`${why} Tag det samme stykke langsommere.`,`Sæt til ${slow} BPM`,tempo(slow));
-    if(free&&lv>1)return say(`${why} Niveauet før er god øvelse lige nu.`,`Gå til niveau ${name(lv-1)}`,stage(lv-1));
-    return say(`${why} Hør stykket først, og prøv så igen.`,'Hør stykket',()=>$('listen').click());
+    const why=right<.7?'Many notes slipped by.':'You found the notes, but the timing is not there yet.';
+    if(slow<bpm)return say(`${why} Take the same piece slower.`,`Set ${slow} BPM`,tempo(slow));
+    if(free&&lv>1)return say(`${why} The stage before is good practice right now.`,`Go to stage ${name(lv-1)}`,stage(lv-1));
+    return say(`${why} Hear the piece first, then try again.`,'Hear the piece',()=>$('listen').click());
   }
-  const top=bpm>=+$('bpm').max, faster=(text)=>top?say('Godt spillet, og i det højeste tempo! Tag et nyt stykke.','Nyt stykke',()=>newPiece()):say(text,`Sæt til ${Math.min(+$('bpm').max,bpm+10)} BPM`,tempo(Math.min(+$('bpm').max,bpm+10)));
-  if(!good)return say(right<.9?'Næsten! Tag det samme stykke én gang til.':'Noderne er rigtige. Spil det en gang til, og lyt efter slaget.','Spil det igen',again);
-  if(bpm<60)return say('Godt læst! Nu det samme stykke lidt hurtigere.',`Sæt til ${Math.min(60,bpm+10)} BPM`,tempo(Math.min(60,bpm+10)));
-  if(!free)return P.hands.length<2?say('Godt spillet! Prøv melodien med begge hænder.','Begge hænder',()=>set('hands','B')):faster('Godt spillet! Prøv det lidt hurtigere.');
-  if(!fresh)return say('Godt spillet! Kun første forsøg på et stykke viser, hvor godt du læser, så tag et nyt.','Nyt stykke',()=>newPiece());
+  const top=bpm>=+$('bpm').max, faster=(text)=>top?say('Well played, and at the highest speed! Take a new piece.','New piece',()=>newPiece()):say(text,`Set ${Math.min(+$('bpm').max,bpm+10)} BPM`,tempo(Math.min(+$('bpm').max,bpm+10)));
+  if(!good)return say(right<.9?'Nearly there. The same piece once more will help.':'The notes are right. Play it once more and listen for the beat.','Play it again',again);
+  if(bpm<60)return say('Well read! Now the same piece a little faster.',`Set ${Math.min(60,bpm+10)} BPM`,tempo(Math.min(60,bpm+10)));
+  if(!free)return P.hands.length<2?say('Well played! Try the tune with both hands.','Both hands',()=>set('hands','B')):faster('Well played! Try it a little faster.');
+  if(!fresh)return say('Well played! Only the first try at a piece shows your reading, so take a new one.','New piece',()=>newPiece());
   const winsOf=k=>(Array.isArray(past[k])?past[k]:[]).reduce((a,b)=>a+b,0), wins=winsOf(id);
-  if(wins<2)return say(lv<6?`Godt læst! Ét til af samme slags${P.tap||P.hands.length>1?`, så er du klar til niveau ${lv+1}`:', så er du klar til at gå videre'}.`:'Godt læst! En gang til med nye noder.','Nyt stykke',()=>newPiece());
+  if(wins<2)return say(lv<6?`Well read! One more like that${P.tap||P.hands.length>1?`, and you are ready for stage ${lv+1}`:', and you are ready to move on'}.`:'Well read! Once more with new notes.','New piece',()=>newPiece());
   if(!P.tap&&P.hands.length<2){ // one hand is won: the other one, then both, before the next stage
     const o=P.hands[0]=='R'?'L':'R';
-    if(winsOf(o+lv)<2&&winsOf('RL'+lv)<2)return say(`Du læser dette niveau godt med ${o=='L'?'højre':'venstre'} hånd. Nu ${o=='L'?'venstre':'højre'} hånd.`,o=='L'?'Venstre hånd':'Højre hånd',()=>set('hands',o));
-    if(winsOf('RL'+lv)<2)return say('Du læser dette niveau godt med hver hånd. Nu begge sammen.','Begge hænder',()=>set('hands','B'));
+    if(winsOf(o+lv)<2&&winsOf('RL'+lv)<2)return say(`You read this stage well with the ${o=='L'?'right':'left'} hand. Now the ${o=='L'?'left':'right'} hand.`,o=='L'?'Left hand':'Right hand',()=>set('hands',o));
+    if(winsOf('RL'+lv)<2)return say('You read this stage well with each hand. Now both together.','Both hands',()=>set('hands','B'));
   }
-  if(lv<6)return say(`Du er klar til niveau ${name(lv+1)}.`,`Gå til niveau ${lv+1}`,stage(lv+1));
-  faster('Du læser det højeste niveau godt. Prøv hurtigere.');
+  if(lv<6)return say(`You are ready for stage ${name(lv+1)}.`,`Go to stage ${lv+1}`,stage(lv+1));
+  faster('You read the highest stage well. Try it faster.');
 }
 $('next').lastElementChild.addEventListener('click',()=>{const f=nextStep;$('next').hidden=true;if(f)f()});
 function buttons(){
   $('next').hidden=true;
   $('play').textContent=run&&run.kind!='listen'?'Stop':'Start';
-  $('listen').textContent=run&&run.kind=='listen'?'■ Stop':'▶ Hør stykket';
+  $('listen').textContent=run&&run.kind=='listen'?'■ Stop':'▶ Hear the piece';
 }
 // While the piece is played for you, the notes that sound are lit in the music and on the keys.
 function sounding(b){
@@ -640,7 +640,7 @@ function begin(kind,keep){
   P.notes.forEach(n=>{n.st='';n.tag=null});engrave();document.querySelector('main').scrollTop=0;
   for(const n of P.notes)n.slip=n.timed=0,n.tag=n.on=n.len=n.vel=null;if(!keep)$('report').textContent='';
   run={held:{},force:false,gone:[],quiet:0,used:0,kind,A,Z,pos:A,b0:kind=='play'?A-P.per-.15:A-.15,t0:now(),bpm:+$('bpm').value,click:kind=='play'?A-P.per:A,note:0,wrong:0,early:0,late:0,row:-1};
-  document.body.classList.add('playing');railShow(false);$('piece').inert=true;tell('smsg',{play:'Gør dig klar',wait:'Tag den tid, du skal bruge',listen:'Lyt, og følg de blå noder'}[kind]);buttons();
+  document.body.classList.add('playing');railShow(false);$('piece').inert=true;tell('smsg',{play:'Get ready',wait:'Take your time',listen:'Listen and follow the blue notes'}[kind]);buttons();
   seen=now();seenMode=mode;run.raf=requestAnimationFrame(sightFrame);
 }
 const beat=()=>run.b0+(now()-run.t0)*run.bpm/60;
@@ -670,7 +670,7 @@ function waitFrame(){
   const g=waiting();
   if(!g.length){
     const k=run, n=P.seg.length, clean=P.seg.filter(x=>!x.slip).length;halt();engrave();
-    tell('smsg',`${k.wrong?'':'Perfekt! '}${clean} af ${plural(n,'note')} rigtige i første forsøg${k.wrong?`, ${plural(k.wrong,'wrong '+'key')}`:''}.`,k.wrong?'':'yes');
+    tell('smsg',`${k.wrong?'':'Perfect! '}${clean} of ${plural(n,'note')} right first time${k.wrong?`, ${plural(k.wrong,'wrong key')}`:''}.`,k.wrong?'':'yes');
     if($('again').checked)begin('play',true);
     return;
   }
@@ -680,11 +680,11 @@ function waitFrame(){
 function pressWait(m){
   const g=waiting(), fit=g.find(x=>midiN(x)==m), svg=document.querySelector('#score svg');if(!g.length)return;
   flash(m,!!fit);
-  if(fit){svg.querySelectorAll('.ghost').forEach(e=>e.remove());mark(fit,'hit');tell('smsg','Tag den tid, du skal bruge');return}
+  if(fit){svg.querySelectorAll('.ghost').forEach(e=>e.remove());mark(fit,'hit');tell('smsg','Take your time');return}
   const n=g.reduce((a,x)=>Math.abs(midiN(x)-m)<Math.abs(midiN(a)-m)?x:a), pl=P.place[n.bar], name=N[SEMI.indexOf(m%12)];
   run.wrong++;n.slip=1;touch();
   ghost(svg,n.h,m,pl.x+n.at/P.len*pl.w+1.9*P.S,pl.row*P.R+btm(n.h,P.S,lines().length>1),P.S);
-  tell('smsg',name&&name==nameN(n)?`${name} er rigtig, men spil den ${m>midiN(n)?'dybere':'højere'}`:`Ikke ${name||'den sorte tangent'}. Prøv igen.`,'no');
+  tell('smsg',name&&name==nameN(n)?`${name} is right, but play it ${m>midiN(n)?'lower':'higher'}`:`Not ${name||'that black key'}. Try again.`,'no');
 }
 function sightFrame(){
   if(!run)return;
@@ -694,34 +694,34 @@ function sightFrame(){
   while(run.click<end&&run.click<=ahead){if($('metro').checked&&run.kind!='listen')tick(((run.click%P.per)+P.per)%P.per==0,(run.click-b)*spb);run.click++}
   if(run.kind=='listen')while(run.note<P.seg.length&&P.seg[run.note].t<=ahead){const n=P.seg[run.note++];tone(midiN(n),(n.t-b)*spb,n.dot?Math.max(.12,n.u/2*spb*.42):Math.max(.35,n.u/2*spb*1.03),(n.h=='L'&&P.hands.length>1?.62:.9)*(n.at?1:1.12)*(n.loud=='p'?.5:n.loud?1.15:1))}
   if(run.kind=='listen')sounding(heardBeat());
-  if(b<A&&run.kind=='play')tell('smsg',`Indtælling: ${Math.max(1,Math.floor(b-A+P.per)+1)}`);
-  else if(run.kind=='play'&&!run.on){run.on=1;tell('smsg','Spil')}
+  if(b<A&&run.kind=='play')tell('smsg',`Count-in: ${Math.max(1,Math.floor(b-A+P.per)+1)}`);
+  else if(run.kind=='play'&&!run.on){run.on=1;tell('smsg','Play')}
   pointer(Math.min(Math.max(heardBeat(),A),end)); // it waits at the first note during the count-in and moves with the click as it is heard
   if(run.kind=='play'&&$('ahead').checked&&b>=A){const now=Math.min(Math.floor(b/P.per),P.bars-1);if(now!=run.dim){run.dim=now;for(const g of document.querySelectorAll('#score [data-b]'))if(+g.dataset.b<=now)g.style.opacity=.06}}
   if(run.kind=='play')for(const n of P.seg)if(!n.st&&(b-n.t)*spb>rules().win+lag())mark(n,'miss');
   if(b<A)run.quiet=now();
-  if(run.kind=='play'&&now()-run.quiet>Math.max(10,2*P.per*spb)&&P.seg.some(n=>n.st=='miss')){halt();tell('smsg','Stoppet, fordi der ikke blev spillet i et stykke tid. Tryk på Start for at prøve igen.');return}
+  if(run.kind=='play'&&now()-run.quiet>Math.max(10,2*P.per*spb)&&P.seg.some(n=>n.st=='miss')){halt();tell('smsg','Stopped, because no keys were played for a while. Press Start to try again.');return}
   if(b>end+(run.kind=='play'?(rules().win+lag())/spb:0)){
     settle();const k=run;halt();
-    if(k.kind=='listen')tell('smsg','Nu er det dig. Tryk på Start, når du er klar.');
+    if(k.kind=='listen')tell('smsg','Your turn. Press Start when you are ready.');
     else{
       const hit=P.seg.filter(n=>n.st=='hit').length;
       const q=review(), all=hit==P.seg.length&&!k.wrong, good=all&&q.off<=P.seg.length*rules().slack;
       engrave(); // now with names on the missed notes and letters on the ones that were off
-      tell('smsg',`${good?'Perfekt! ':''}${hit} af ${plural(P.seg.length,'note')} var rigtige${k.wrong?`, ${plural(k.wrong,'wrong '+'key')}`:''}.`,good?'yes':'');
+      tell('smsg',`${good?'Perfect! ':''}${hit} of ${plural(P.seg.length,'note')} right${k.wrong?`, ${plural(k.wrong,'wrong key')}`:''}.`,good?'yes':'');
       const used=Object.keys(TAGS).filter(x=>P.notes.some(n=>n.tag==x));
       $('report').innerHTML=!hit?'':[
-        `<span><b>I takt</b> ${hit-q['◂']-q['▸']} af ${hit}${q['◂']||q['▸']?` (${[q['◂']&&q['◂']+' for tidligt',q['▸']&&q['▸']+' for sent'].filter(Boolean).join(', ')})`:''}</span>`,
-        `<span><b>Holdt længe nok</b> ${hit-q.S} af ${hit}</span>`,
-        k.force?`<span><b>Trykket godt ned</b> ${hit-q.Q} af ${hit}</span>`:'',
-        P.seg.some(n=>n.dot&&n.st=='hit')?`<span><b>Kort, hvor der er en prik</b> ${P.seg.filter(n=>n.dot&&n.st=='hit').length-q.K} af ${P.seg.filter(n=>n.dot&&n.st=='hit').length}</span>`:'',
+        `<span><b>In time</b> ${hit-q['◂']-q['▸']} of ${hit}${q['◂']||q['▸']?` (${[q['◂']&&q['◂']+' early',q['▸']&&q['▸']+' late'].filter(Boolean).join(', ')})`:''}</span>`,
+        `<span><b>Held long enough</b> ${hit-q.S} of ${hit}</span>`,
+        k.force?`<span><b>Pressed firmly</b> ${hit-q.Q} of ${hit}</span>`:'',
+        P.seg.some(n=>n.dot&&n.st=='hit')?`<span><b>Short where there is a dot</b> ${P.seg.filter(n=>n.dot&&n.st=='hit').length-q.K} of ${P.seg.filter(n=>n.dot&&n.st=='hit').length}</span>`:'',
         k.force?louder():'',
         used.length?`<small>${used.map(x=>`${x} = ${TAGS[x]}`).join(', ')}</small>`:'',+$('lv').value>2?pattern(true):''].join('');
       advise(k,hit,q['◂']+q['▸']);if(!$('again').checked)toResult();
     }
     if($('again').checked){
       const alone=k.kind=='play'&&!k.used?(k.alone||0)+now()-k.t0:0; // rounds in a row that nobody played
-      if(alone>10){tell('smsg','Stoppet, fordi der ikke blev spillet i et stykke tid. Tryk på Start for at prøve igen.');return}
+      if(alone>10){tell('smsg','Stopped, because no keys were played for a while. Press Start to try again.');return}
       begin(k.kind,true);run.alone=alone;
     }
     return;
@@ -752,7 +752,7 @@ function review(){
 // Compares how hard the keys were pressed in the loud and the soft parts. Needs a digital piano.
 function louder(){
   const mean=v=>{const a=P.seg.filter(n=>n.st=='hit'&&n.loud==v&&n.vel!=null).map(n=>n.vel);return a.length>3?a.reduce((x,y)=>x+y,0)/a.length:null}, f=mean('f'), p=mean('p');
-  return f==null||p==null?'':`<span><b>Kraftigt og svagt</b> ${f-p>=12?'tydelig forskel':f-p>=4?'lidt forskel, gør den større':f-p<=-4?'omvendt, p var kraftigst':'ingen forskel at høre endnu'}</span>`;
+  return f==null||p==null?'':`<span><b>Loud and soft</b> ${f-p>=12?'clear difference':f-p>=4?'a small difference, make it bigger':f-p<=-4?'the other way round, p was the loudest':'no difference to hear yet'}</span>`;
 }
 function pressSight(m,v){
   if(run&&run.kind=='wait')return pressWait(m);
@@ -772,7 +772,6 @@ function pressSight(m,v){
 }
 
 /* ---------- Note stream ---------- */
-const ROUND=20;
 let F=null;
 const fhands=()=>F?F.hands:$('fclef').value=='B'?['R','L']:[$('fclef').value];
 // The lowest and highest note in Note stream. They are kept for the whole grand staff and cut to the clef in use.
@@ -795,8 +794,8 @@ function handles(){
   const hs=fhands(), both=hs.length>1, S=9, W=250, x1=both?2*S:1, [a,b]=reach();
   const home=(d,w)=>!both?hs[0]:d>28||d==28&&w=='hi'?'R':'L', y=(d,w)=>{const h=home(d,w);return btm(h,S,both)-(d-staffOf(h).bottom)*S/2};
   handles.y=y;
-  const nx=W*.55, mid=(y(a,'lo')+y(b,'hi'))/2, one=(d,w)=>{const Y=y(d,w), h=home(d,w), name=noteName(h+d), hi=w=='hi', k=hi?-1:1, end=Y+k*46, cx=nx+.8*S, tip=`${name}: træk den op eller ned`;
-    return `<g class="limit" data-w="${w}" role="slider" tabindex="0" aria-orientation="vertical" aria-label="${hi?'Højeste':'Laveste'} node" aria-valuemin="${DEEP}" aria-valuemax="${TOP}" aria-valuenow="${d}" aria-valuetext="${name}"><title>${tip}</title><rect x="${cx-26}" y="${Math.min(mid,end)}" width="52" height="${Math.abs(mid-end)}" rx="8" fill="transparent"/>${noteSvg({h,d,u:8,st:''},nx,btm(h,S,both),S)}<text x="${cx}" y="${Y+k*(S+8)+(hi?0:10)}">${name}</text><path class="grip" d="M${cx-5} ${Y+k*(S+27)}l5 ${k*5}l5 ${-k*5}"/></g>`};
+  const nx=W*.55, mid=(y(a,'lo')+y(b,'hi'))/2, one=(d,w)=>{const Y=y(d,w), h=home(d,w), name=noteName(h+d), hi=w=='hi', k=hi?-1:1, end=Y+k*46, cx=nx+.8*S, tip=`${name}: drag it up or down`;
+    return `<g class="limit" data-w="${w}" role="slider" tabindex="0" aria-orientation="vertical" aria-label="${hi?'Highest':'Lowest'} note" aria-valuemin="${DEEP}" aria-valuemax="${TOP}" aria-valuenow="${d}" aria-valuetext="${name}"><title>${tip}</title><rect x="${cx-26}" y="${Math.min(mid,end)}" width="52" height="${Math.abs(mid-end)}" rx="8" fill="transparent"/>${noteSvg({h,d,u:8,st:''},nx,btm(h,S,both),S)}<text x="${cx}" y="${Y+k*(S+8)+(hi?0:10)}">${name}</text><path class="grip" d="M${cx-5} ${Y+k*(S+27)}l5 ${k*5}l5 ${-k*5}"/></g>`};
   $('ownstaff').innerHTML=`<svg width="${W}" height="${rowH(S,both)+4*S}" viewBox="0 ${-2*S} ${W} ${rowH(S,both)+4*S}">${staves(hs,S,x1,W-1,0)}${one(b,'hi')}${one(a,'lo')}</svg>`;
 }
 // Opens when My own range is chosen
@@ -813,55 +812,67 @@ function flowStage(){
   const W=$('flow').clientWidth;if(!W)return;
   const hands=fhands(), both=hands.length>1, S=(W<560?9:11)*sized(), x1=both?2*S:1, line=x1+6*S;
   const bot=btm(hands[hands.length-1],S,both);
-  $('flow').innerHTML=`<svg height="${rowH(S,both)}" role="img" aria-label="Noder, der bevæger sig ind fra højre">${staves(hands,S,x1,W-1,0)}<path class="cur" d="M${line} ${2*S}V${bot+2*S}"/><g id="moving"></g></svg>`;
+  $('flow').innerHTML=`<svg height="${rowH(S,both)}" role="img" aria-label="Notes moving in from the right">${staves(hands,S,x1,W-1,0)}<path class="cur" d="M${line} ${2*S}V${bot+2*S}"/><g id="moving"></g></svg>`;
   Object.assign(flowStage,{W,S,both,line,gap:Math.max(90,Math.min(170,W/4),7*S)});
   if(F)F.items.forEach(paint);
 }
 function paint(n){
   if(!n.el){n.el=document.createElementNS('http://www.w3.org/2000/svg','g')}
-  n.el.innerHTML=noteSvg(n,0,btm(n.h,flowStage.S,flowStage.both),flowStage.S);n.el.setAttribute('class',n.st);
+  n.el.innerHTML=noteSvg(n,0,btm(n.h,flowStage.S,flowStage.both),flowStage.S);n.el.setAttribute('class',n.st||(n.late?'miss':''));
   if(n.el.parentNode!=$('moving'))$('moving').append(n.el);
   n.el.setAttribute('transform',`translate(${n.x} 0)`);
 }
-function flowStop(msg='Tryk på Start, og spil hver node, når den kommer.',c=''){if(F)cancelAnimationFrame(F.raf);F=null;document.body.classList.remove('flowing');$('fgo').textContent='Start';tell('fmsg',msg,c);flowStage()}
+function flowStop(msg='Press Start, then play each note as it comes.',c=''){if(F)cancelAnimationFrame(F.raf);F=null;document.body.classList.remove('flowing');$('fgo').textContent='Start';tell('fmsg',msg,c);flowStage()}
 function flowStart(){
-  railShow(false);audio();F={hands:fhands(),notes:inReach(),used:0,idle:0,items:[],made:0,hit:0,wrong:0,missed:[],last:now(),since:now()};flowStage();
-  for(let x=flowStage.line+2*flowStage.gap;x<=flowStage.W;x+=flowStage.gap)spawn(x); // no long wait for the first note
+  railShow(false);audio();F={size:+$('flen').value||Infinity,hands:fhands(),notes:inReach(),used:0,hold:null,held:0,items:[],made:0,hit:0,wrong:0,missed:[],last:now(),since:now()};flowStage();
+  spawn();F.items[0].first=1; // from the far right, so there is time to get ready
 
-  seen=now();seenMode=mode;$('fgo').textContent='Stop';document.body.classList.add('flowing');tell('fmsg',`${ROUND} noder skal fanges`);resize(zoom);F.raf=requestAnimationFrame(flowFrame);
+  seen=now();seenMode=mode;$('fgo').textContent='Stop';document.body.classList.add('flowing');tell('fmsg',F.size<Infinity?`${F.size} notes to catch`:'Press Stop when you are done');resize(zoom);F.raf=requestAnimationFrame(flowFrame);
 }
 function spawn(x=flowStage.W){
-  const {h,d}=pickNote(F.notes,F.prev);
+  const far=+$('leap').value, near=far&&F.prev?F.notes.filter(n=>Math.abs(n.d-F.prev.slice(1))<=far):F.notes;
+  const {h,d}=pickNote(near.length?near:F.notes,F.prev);
   F.prev=h+d;F.made++;
   const n={h,d,u:2,st:'',x,born:now()};F.items.push(n);paint(n);
 }
 function flowFrame(){
   if(!F)return;
   const t=now(), dt=Math.min(.1,t-F.last), {W,gap,line,S}=flowStage;F.last=t; // a hidden tab simply pauses
-  if(F.idle>=5)return flowStop('Stoppet, fordi der ikke blev spillet i et stykke tid. Tryk på Start for at prøve igen.');
+  if(F.hold&&(F.held+=dt)>300&&F.hit+F.missed.length)return flowResult('Stopped, because no keys were played for a while. ');
+  if(F.held>300)return flowStop('Stopped, because no keys were played for a while. Press Start to try again.');
   if(innerWidth<=640){const a=F.items.find(x=>!x.st);if(a&&a!=F.eye){F.eye=a;const k=key(midiD(a.d)), kb=$('kb');if(k){const x=k.getBoundingClientRect(), y=kb.getBoundingClientRect();if(x.left<y.left+30||x.right>y.right-30)kb.scrollBy({left:x.left+x.width/2-y.left-y.width/2,behavior:'smooth'})}}}
   const last=F.items[F.items.length-1];
-  if(F.made<ROUND&&(!last||last.x<=W-gap))spawn();
+  if(F.made<F.size&&(!last||last.x<=W-gap))spawn();
   for(const n of F.items){
-    if(n.st!='miss')n.x-=gap*$('spd').value/60*dt;
-    if(!n.st&&n.x<=line){n.st='miss';n.left=1.2;if(F.used){touch();log(n.h,n.d,0,false)}F.idle++;F.since=now();F.missed.push(n);paint(n);tell('fmsg',`${nameD(n.d)} i ${n.h=='R'?'G':'F'}‑nøglen smuttede`,'no')}
+    if(!F.hold)n.x-=gap*$('spd').value/60*dt;
+    if(!n.st&&!F.hold&&n.x<=line){n.x=line;n.late=1;F.hold=n;F.held=0;paint(n);tell('fmsg','Too late. Find the key to go on.','no')} // counted at the next key press, so walking away costs nothing
     if(n.st)n.left-=dt;
     n.el.setAttribute('transform',`translate(${n.x} 0)`);
     if(n.st)n.el.setAttribute('opacity',Math.max(0,Math.min(1,n.left*3)));
   }
   F.items=F.items.filter(n=>{const keep=!n.st||n.left>0;if(!keep)n.el.remove();return keep});
-  if(F.made==ROUND&&!F.items.length){
-    const k=F, miss=[...new Set(k.missed.map(n=>`${nameD(n.d)} (${n.h=='R'?'G':'F'}‑nøglen)`))];
-    return flowStop(`${k.hit==ROUND&&!k.wrong?'Perfekt! ':''}${k.hit} af ${ROUND} fanget${k.wrong?`, ${plural(k.wrong,'wrong '+'key')}`:''}.${miss.length?` Øv ${miss.slice(0,4).join(', ')}.`:''}`,k.hit==ROUND&&!k.wrong?'yes':'');
-  }
+  if(F.made==F.size&&!F.items.length)return flowResult();
   F.raf=requestAnimationFrame(flowFrame);
+}
+// How it went. A round tells it at the end, Endless when it is stopped.
+function flowResult(first=''){
+  const k=F, all=k.hit+k.missed.length, good=k.hit==all&&!k.wrong, often={};for(const n of k.missed){const s=`${n.h=='R'?'treble':'bass'} ${noteName(n.h+n.d)}`;often[s]=(often[s]||0)+1}
+  const miss=Object.keys(often).sort((a,b)=>often[b]-often[a]);
+  flowStop(first+`${good?'Perfect! ':''}${k.hit} of ${all} caught${k.wrong?`, ${plural(k.wrong,'wrong key')}`:''}.${miss.length?` Practise ${miss.slice(0,4).join(', ')}.`:''}`,good?'yes':'');
 }
 function pressFlow(m){
   const f=F&&F.items.find(x=>!x.st);if(!f)return;
   const want=midiD(f.d), n=N[SEMI.indexOf(m%12)], ok=m==want;
   flash(m,ok);
-  F.used=1;F.idle=0;touch();if(ok){f.st='hit';log(f.h,f.d,0,!f.bad,now()-Math.max(f.born,F.since));F.since=now();f.left=.5;F.hit++;paint(f);tell('fmsg',`${F.hit} fanget`,'yes')}
-  else{F.wrong++;f.bad=1;tell('fmsg',n==nameD(f.d)?`${n} er rigtig, men spil den ${m>want?'dybere':'højere'}`:`Ikke ${n||'en sort tangent'}. Prøv igen.`,'no')}
+  const late=F.hold==f;F.used=1;F.held=0;touch();
+  if(late&&!f.told){f.told=1;F.missed.push({h:f.h,d:f.d});log(f.h,f.d,0,false)} // one miss; the late presses count for nothing
+  if(ok){
+    if(!late){log(f.h,f.d,0,!f.bad,f.first?null:now()-Math.max(f.born,F.since));F.hit++}
+    f.st='hit';f.left=.5;F.since=now();F.hold=null;paint(f);tell('fmsg',late?'Found it. On we go.':`${F.hit} caught`,'yes');
+  }else{
+    if(!late)F.wrong++;else f.tries=(f.tries||0)+1;f.bad=1;
+    tell('fmsg',f.tries>1?`It is ${noteName(f.h+f.d)}.`:n==nameD(f.d)?`${n} is right, but play it ${m>want?'lower':'higher'}`:`Not ${n||'a black key'}. Try again.`,'no');
+  }
 }
 
 /* ---------- Settings and modes ---------- */
@@ -943,14 +954,14 @@ async function sync(){
     base[id]=whole;flight=null;keep();writing=false;
     if(Object.keys(delta).length)sync();else status();
   }catch{
-    delta[id]=add(rec,delta[id]);flight=null;keep();writing=false;status('Det kunne ikke gemmes på din konto lige nu. Din øvelse ligger i denne browser og bliver sendt senere.');
+    delta[id]=add(rec,delta[id]);flight=null;keep();writing=false;status('Could not save to your account just now. Your practice is kept in this browser and will be sent later.');
   }
 }
 let account='wait';
 function status(msg){
-  $('saved').textContent=msg||(account=='on'?'Du er logget ind med din Claude-konto. Din øvelse gemmes der, og kun du kan se den.'
-    :account=='wait'?'Leder efter din Claude-konto…'
-    :'Du er ikke logget ind her, så dine tal gemmes kun i denne browser.');
+  $('saved').textContent=msg||(account=='on'?'Signed in with your Claude account. Your practice is saved there, and only you can see it.'
+    :account=='wait'?'Looking for your Claude account…'
+    :'Not signed in here, so your practice is saved in this browser only.');
 }
 async function signIn(){
   if(!(self.claude&&claude.use)){account='off';return status()}
@@ -958,7 +969,7 @@ async function signIn(){
     const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]), id=db&&user&&await user.id();
     if(!id){account='off';return status()}
     home=db.collection('data/users/'+id);
-    const slow=setTimeout(()=>{if(!confirmed)status('Din konto er længe om at svare. Øvelsen gemmes i browseren imens.')},10000);
+    const slow=setTimeout(()=>{if(!confirmed)status('Your account is slow to answer. Practice is kept in this browser meanwhile.')},10000);
     home.onSnapshot(s=>{
       const b={};for(const d of s.docs){const r=clean(d.data());if(r)b[d.id]=r}
       if(!writing)base=b;
@@ -975,30 +986,30 @@ const all=()=>{const o=Object.values(base).slice();for(const id in delta)o.push(
   return o.map(x=>{if(!x.ms.single)return x;const {single,...ms}=x.ms;return {...x,ms,notes:Object.keys(ms).length?x.notes:{}}})};
 const only=(rs,m)=>rs.map(x=>({...x,beat:m=='sight'?x.beat:null,ms:x.ms[m]?{[m]:x.ms[m]}:{},notes:(x.by||{})[m]||{}}));
 const mins=r=>Object.values(r.ms).reduce((a,b)=>a+b,0)/60000;
-const lasted=m=>m<1&&m>0?'<1 min':m<60?`${Math.round(m)} min`:`${Math.floor(m/60)} t ${Math.round(m%60)} min`;
+const lasted=m=>m<1&&m>0?'<1 min':m<60?`${Math.round(m)} min`:`${Math.floor(m/60)} h ${Math.round(m%60)} min`;
 const back=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);return dayKey(d)};
 const tally=rs=>{const t=[0,0,0,0];for(const r of rs)for(const k in r.notes)r.notes[k].forEach((v,i)=>t[i]+=v);return t};
 const beats3=rs=>rs.reduce((a,r)=>a.map((v,i)=>v+((r.beat||[])[i]||0)),[0,0,0]), whole3=b=>b[0]+b[1]+b[2];
 const pct=(a,b)=>b?Math.round(a/b*100):null;
 /* What each page of Progress says about itself: title, what it shows, what the numbers are made of. */
-const RIGHT='»Rigtig i første forsøg« betyder, at du trykkede på den rigtige tangent i tide uden at ramme en forkert først. En node, du ikke nåede, tæller som ikke rigtig.';
+const RIGHT='"Right first time" means you pressed the right key in time, without a wrong key first. A note you missed counts as not right.';
 const ABOUT={
-  now:['Overblik',()=>'Alle de noder, du øver, farvet efter, hvor godt du kan dem. Tryk på en node for at se dens tal.',p=>`${RIGHT} Tallene dækker ${p}.`,
-    ()=>'Stærk er 90 % eller mere. På vej er 70 til 89 %. Skal øves er under 70 %. En node skal være prøvet mindst fire gange for at få en farve, for ét heldigt eller uheldigt forsøg siger meget lidt. Hvis flere noder ved siden af hinanden skal øves, så øv den del af nodelinjerne: Noderne dér er lette at forveksle.'],
-  sides:['Stærke og svage',()=>'Dine tre bedste noder og de tre, du bør øve som de næste.',p=>`Sorteret efter, hvor tit du rammer hver node i første forsøg, blandt de noder, du har prøvet mindst fire gange. Tallene dækker ${p}.`,
-    ()=>'Knapperne fører dig direkte til øvelsen: hvide tangenter i Enkeltnoder, kryds og b\'er i Spil fra bladet. Et par minutter med kun de noder hjælper mere end at spille det hele en gang til. Når en svag node når 90 %, rykker den selv over på den stærke side.'],
-  notes:['Node for node',()=>'Alle de noder, du har spillet, med de svageste øverst.',(p,s)=>`${RIGHT} »8 af 10« betyder rigtig i første forsøg i 8 ud af 10 forsøg.${s=='sight'?'':' Sekunderne er den tid, du i gennemsnit bruger på at finde noden, målt i Nodestrøm.'}`,
-    (p,s)=>`${s=='sight'?'':'En node kan have en høj procent og stadig være langsom. Så kan du den, men skal tænke eller tælle linjer først. Når du læser flydende, er det både rigtigt og hurtigt. '}Perioden, du vælger her, gælder også for Overblik og Stærke og svage.`],
-  beat:['Rytme',()=>'Om du spiller på slaget eller lidt før eller efter.',p=>`Hver rigtig tangent, du trykker på højst ${String(REACH).replace('.',',')} sekunder fra dens slag i Spil fra bladet, tæller med, også i Kun rytme. I takt betyder højst ${String(NEAT).replace('.',',')} sekunder fra slaget. Det er det samme, uanset hvad du har valgt under Bedømmelse. Tallene dækker ${p}.`,
-    ()=>'Oftest for tidligt? Så skynder du dig, tit fordi de næste noder ser lette ud. Lyt efter klikket, og vent på det. Oftest for sent? Så leder du stadig efter tangenten, når slaget kommer. Sæt tempoet ned, og lad øjnene gå videre til den næste node, mens du holder den, du spiller. Rytmen er først blevet gemt, efter at denne side kom til, så det, du øvede før, er ikke med.'],
-  facts:['Nøgletal',()=>'Denne uge ved siden af sidste uge.',(p,s)=>`Tiden tæller kun, mens du spiller, og pauser på over et minut er ikke med. En uge går fra mandag til søndag, så denne uge er ikke færdig endnu.${s=='sight'?'':' Tiden til at finde en node kommer fra Nodestrøm.'}`,
-    ()=>'Se på øvedage først: Ti minutter de fleste dage giver mere end én lang omgang. »Rigtig i første forsøg« kan falde, når du går videre til sværere noder eller et højere niveau. Det er helt normalt, og det stiger igen.'],
-  when:['Kalender',()=>'Hvor længe du øvede hver dag. Jo mørkere dagen er, jo længere spillede du.',()=>'Tiden tæller kun, mens du spiller, og pauser på over et minut er ikke med.',
-    ()=>'En dag har sin mørkeste farve fra 45 minutter. Tid i Enkeltnoder er ikke med her, for det er rolig øvelse uden tælling.'],
-  trend:['Udvikling',()=>'Om du bliver bedre uge for uge. Den nyeste uge er til højre.',()=>'Viser de sidste tolv uger, som begynder om mandagen. En uge uden søjle er en uge uden øvelse.',
-    ()=>'Se på retningen over flere uger, ikke på én søjle. En uge med lidt øvelse giver få noder at tælle, så dens tal svinger mere.']
+  now:['Overview',()=>'Every note you practise, coloured by how well you know it. Press a note to see its numbers.',p=>`${RIGHT} The numbers cover ${p}.`,
+    ()=>'Strong is 90% or more. On the way is 70 to 89%. Needs work is under 70%. A note needs at least four tries to get a colour, because one lucky or unlucky try says very little. If several notes beside each other need work, practise that part of the staff: the notes there are easy to mix up.'],
+  sides:['Strong and weak',()=>'Your three best notes, and the three to practise next.',p=>`Sorted by how often you get each note right first time, among notes you have tried at least four times. The numbers cover ${p}.`,
+    ()=>'The buttons take you straight to practising: white keys in Single notes, sharps and flats in Sight reading. A few minutes on only these notes helps more than playing everything once more. When a weak note reaches 90%, it moves over to the strong side by itself.'],
+  notes:['Every note',()=>'All the notes you have played, with the weakest at the top.',(p,s)=>`${RIGHT} "8 of 10" means right first time in 8 of 10 tries.${s=='sight'?'':' The seconds are your average time to find the note, measured in Note stream.'}`,
+    (p,s)=>`${s=='sight'?'':'A note can have a high percentage and still be slow. Then you know it, but have to think or count lines first. Fluent reading is both right and quick. '}The period you choose here also counts for Overview and Strong and weak.`],
+  beat:['Rhythm',()=>'Whether you play with the beat, or a little before or after it.',p=>`Every right key you press within ${REACH} seconds of its beat in Sight reading counts, also in Rhythm only. In time means within ${NEAT} seconds. This is the same whatever Checking is set to. The numbers cover ${p}.`,
+    ()=>'Mostly early? You are rushing, often because the next notes look easy. Listen for the click, and wait for it. Mostly late? You are still looking for the key when the beat comes. Take the tempo down, and let your eyes move to the next note while you hold this one. The rhythm has been saved since this page was added, so older practice is not in it.'],
+  facts:['Key figures',()=>'This week beside last week.',(p,s)=>`The time counts only while you play, and breaks of more than a minute are left out. A week runs from Monday to Sunday, so this week is still filling up.${s=='sight'?'':' Time to find a note comes from Note stream.'}`,
+    ()=>'Look at days practised first: ten minutes on most days teaches you more than one long session. "Right first time" can drop when you move on to harder notes or a higher stage. That is normal, and it comes back up.'],
+  when:['Calendar',()=>'How long you practised each day. The darker the day, the longer you played.',()=>'The time counts only while you play, and breaks of more than a minute are left out.',
+    ()=>'A day has its darkest colour from 45 minutes. Time in Single notes is not here, because that is calm practice without counting.'],
+  trend:['Development',()=>'Whether you are getting better, week by week. The newest week is on the right.',()=>'Shows the last twelve weeks, starting on Mondays. A week with no bar has no practice in it.',
+    ()=>'Look at the direction over several weeks, not at one bar. A week with little practice gives few notes to count, so its numbers jump more.']
 };
-const FROM={all:'Samlet fra Nodestrøm og Spil fra bladet.',stream:'Kun fra Nodestrøm.',sight:'Kun fra Spil fra bladet. Kun rytme tæller med i tiden, men ikke i noderne.'};
+const FROM={all:'Made from Note stream and Sight reading together.',stream:'Made from Note stream only.',sight:'Made from Sight reading only. Rhythm only adds to the time, but not to the notes.'};
 let month=null;
 const EMPTY=$('empty').textContent;
 const noteName=k=>nameD(+k.slice(1,3))+(k[3]=='s'?'♯':k[3]=='f'?'♭':'')+Math.floor(k.slice(1,3)/7);
@@ -1009,87 +1020,119 @@ function report(){
   $('mixed').hidden=src=='all'||!every.some(x=>tally([x])[0]>Object.values(x.by||{}).reduce((a,n)=>a+tally([{notes:n}])[0],0));
   for(const r of rs)byDay[r.day]=(byDay[r.day]||0)+mins(r);
   const some=rs.some(r=>mins(r)>0||Object.keys(r.notes).length);
-  $('empty').hidden=some;$('empty').textContent=src=='all'?EMPTY:`Her er ikke noget fra ${src=='stream'?'Nodestrøm':'Spil fra bladet'} endnu. Spil en runde, så kommer det af sig selv.`;const view=radio('view');for(const v of ['now','sides','beat','facts','notes','trend'])$(v).hidden=!some||v!=view;
+  $('empty').hidden=some;$('empty').textContent=src=='all'?EMPTY:`Nothing from ${src=='stream'?'Note stream':'Sight reading'} here yet. Play a round and it fills in by itself.`;const view=radio('view');for(const v of ['now','sides','beat','facts','notes','trend'])$(v).hidden=!some||v!=view;
   $('when').hidden=view!='when';$('keepbox').hidden=view!='when';
-  {const [title,text,made,deep]=ABOUT[view], span={7:'de sidste 7 dage',30:'de sidste 30 dage',all:'alt, hvad du har øvet'}[$('period').value];
+  {const [title,text,made,deep]=ABOUT[view], span={7:'the last 7 days',30:'the last 30 days',all:'all your practice'}[$('period').value];
   $('atitle').textContent=title;$('atext').textContent=text();$('amade').textContent=`${FROM[src]} ${made(span,src)}`;$('adeep').textContent=deep(span,src);if(report.view!=view)$('amore').open=false;report.view=view}
   // key figures
   // calendar weeks from Monday, this one beside the last one
   const dow=(new Date().getDay()+6)%7, wk=rs.filter(r=>r.day>=back(dow)), pw=rs.filter(r=>r.day>=back(dow+7)&&r.day<back(dow));
   let run=0;for(let i=byDay[back(0)]?0:1;byDay[back(i)];i++)run++;
   const sum=x=>x.reduce((s,r)=>s+mins(r),0), none='<span class="none">–</span>';
-  const date=k=>{const [y,m,d]=k.split('-');return new Date(y,m-1,d).toLocaleDateString('da-DK',{day:'numeric',month:'short'})};
-  const figures=x=>{const a=tally(x);return [sum(x)?lasted(sum(x)):none,`${new Set(x.filter(r=>byDay[r.day]>0).map(r=>r.day)).size} af 7`,a[0]?pct(a[1],a[0])+' %':none,a[3]?(a[2]/a[3]/1000).toFixed(1).replace('.',',')+' s':none,whole3(beats3(x))?pct(beats3(x)[1],whole3(beats3(x)))+' %':none]};
-  const A=figures(wk), B=figures(pw), what=['Øvetid','Øvedage','Rigtig i første forsøg','Tid til at finde en node','I takt'], rowsOf={all:[0,1,2,3,4],stream:[0,1,2,3],sight:[0,1,2,4]}[src];
-  $('facts').innerHTML=`<table><thead><tr><td></td><th scope="col">Denne uge<small>${date(back(dow))} til i dag</small></th><th scope="col">Sidste uge<small>${date(back(dow+7))} til ${date(back(dow+1))}</small></th></tr></thead><tbody>${rowsOf.map(i=>`<tr><th scope="row">${what[i]}</th><td>${A[i]}</td><td>${B[i]}</td></tr>`).join('')}</tbody></table>
-    <p>I alt har du øvet i <b>${lasted(sum(rs))}</b> på <b>${plural(Object.keys(byDay).filter(d=>byDay[d]>0).length,'day')}</b>. ${run?`Du har øvet <b>${plural(run,'day')}</b> i træk.`:'Øv i dag for at begynde en række af dage i træk.'}</p>`;
+  const date=k=>{const [y,m,d]=k.split('-');return new Date(y,m-1,d).toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
+  const figures=x=>{const a=tally(x);return [sum(x)?lasted(sum(x)):none,`${new Set(x.filter(r=>byDay[r.day]>0).map(r=>r.day)).size} of 7`,a[0]?pct(a[1],a[0])+'%':none,a[3]?(a[2]/a[3]/1000).toFixed(1)+' s':none,whole3(beats3(x))?pct(beats3(x)[1],whole3(beats3(x)))+'%':none]};
+  const A=figures(wk), B=figures(pw), what=['Practice time','Days practised','Right first time','Time to find a note','In time with the beat'], rowsOf={all:[0,1,2,3,4],stream:[0,1,2,3],sight:[0,1,2,4]}[src];
+  $('facts').innerHTML=`<table><thead><tr><td></td><th scope="col">This week<small>${date(back(dow))} to today</small></th><th scope="col">Last week<small>${date(back(dow+7))} to ${date(back(dow+1))}</small></th></tr></thead><tbody>${rowsOf.map(i=>`<tr><th scope="row">${what[i]}</th><td>${A[i]}</td><td>${B[i]}</td></tr>`).join('')}</tbody></table>
+    <p>In total you have practised for <b>${lasted(sum(rs))}</b> on <b>${plural(Object.keys(byDay).filter(d=>byDay[d]>0).length,'day')}</b>. ${run?`You are on a run of <b>${plural(run,'day')}</b> in a row.`:'Practise today to start a run of days in a row.'}</p>`;
   // calendar
   const m=month||(month=new Date(new Date().getFullYear(),new Date().getMonth(),1)), y=m.getFullYear(), mo=m.getMonth(), lead=(m.getDay()+6)%7, len=new Date(y,mo+1,0).getDate();
-  $('mname').textContent=m.toLocaleDateString('da-DK',{month:'long',year:'numeric'});
-  let cells=['man','tir','ons','tor','fre','lør','søn'].map(d=>`<b>${d}</b>`).join('')+'<i></i>'.repeat(lead), tot=0;
+  $('mname').textContent=m.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+  let cells=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<b>${d}</b>`).join('')+'<i></i>'.repeat(lead), tot=0;
   for(let d=1;d<=len;d++){
     const k=dayKey(new Date(y,mo,d)), v=byDay[k]||0;tot+=v;
-    cells+=`<div class="${k==dayKey()?'now':''}" style="--p:${v?Math.round(12+38*Math.min(1,v/45)):0}%" title="${k}: ${v?lasted(v):'ikke øvet'}"><span>${d}</span>${v?`<em>${v<60?Math.max(1,Math.round(v))+'m':Math.floor(v/60)+'t '+Math.round(v%60)+'m'}</em>`:''}</div>`;
+    cells+=`<div class="${k==dayKey()?'now':''}" style="--p:${v?Math.round(12+38*Math.min(1,v/45)):0}%" title="${k}: ${v?lasted(v):'no practice'}"><span>${d}</span>${v?`<em>${v<60?Math.max(1,Math.round(v))+'m':Math.floor(v/60)+'h '+Math.round(v%60)+'m'}</em>`:''}</div>`;
   }
-  $('cal').innerHTML=cells;$('mtotal').textContent=tot?`${lasted(tot)} i denne måned`:'Ikke øvet i denne måned';
+  $('cal').innerHTML=cells;$('mtotal').textContent=tot?`${lasted(tot)} this month`:'No practice this month';
   $('mnext').disabled=y==new Date().getFullYear()&&mo==new Date().getMonth();
   if(!some)return;
   // twelve weeks, oldest first, weeks start on Monday
   const mon=new Date();mon.setHours(12,0,0,0);mon.setDate(mon.getDate()-(mon.getDay()+6)%7);
   const weeks=[...Array(12)].map((_,i)=>{const s=new Date(mon);s.setDate(s.getDate()-7*(11-i));const e=new Date(s);e.setDate(e.getDate()+7);const w=rs.filter(r=>r.day>=dayKey(s)&&r.day<dayKey(e));return {s,m:sum(w),t:tally(w),b:beats3(w)}});
   const chart=(title,why,val,txt,max)=>{const vs=weeks.map(val), top=max||Math.max(...vs.map(v=>v||0),.001);
-    return `<figure><figcaption>${title}</figcaption><p>${why}</p><div class="cols">${vs.map((v,i)=>{const w=weeks[i].s.toLocaleDateString('da-DK',{day:'numeric',month:'short'});return `<div title="Ugen fra ${w}: ${v==null?'ingen tal':txt(v)}"><small>${v==null?'':txt(v)}</small><u style="height:${v==null?0:Math.max(2,v/top*100)}px"></u><small>${i%3==2?w:''}</small></div>`}).join('')}</div></figure>`};
-  $('charts').innerHTML=chart('Minutter øvet','Den samlede spilletid i ugen.',w=>w.m?w.m:null,v=>v<1?'<1':String(Math.round(v)))
-    +chart('Rigtig i første forsøg','Hvor stor en del af noderne du ramte uden fejl. Højere er bedre.',w=>pct(w.t[1],w.t[0]),v=>v+' %',100)
-    +(src=='sight'?'':chart('Sekunder til at finde en node','Hvor lang tid der i gennemsnit går, fra en node er den næste, til du trykker på den, i Nodestrøm. Lavere er bedre.',w=>w.t[3]?w.t[2]/w.t[3]/1000:null,v=>v.toFixed(1).replace('.',',')));
+    return `<figure><figcaption>${title}</figcaption><p>${why}</p><div class="cols">${vs.map((v,i)=>{const w=weeks[i].s.toLocaleDateString('en-GB',{day:'numeric',month:'short'});return `<div title="Week from ${w}: ${v==null?'no data':txt(v)}"><small>${v==null?'':txt(v)}</small><u style="height:${v==null?0:Math.max(2,v/top*100)}px"></u><small>${i%3==2?w:''}</small></div>`}).join('')}</div></figure>`};
+  $('charts').innerHTML=chart('Minutes practised','Total playing time in the week.',w=>w.m?w.m:null,v=>v<1?'<1':String(Math.round(v)))
+    +chart('Right first time','Share of notes you got without a mistake. Higher is better.',w=>pct(w.t[1],w.t[0]),v=>v+'%',100)
+    +(src=='sight'?'':chart('Seconds to find a note','Average time from a note is next until you press it, in Note stream. Lower is better.',w=>w.t[3]?w.t[2]/w.t[3]/1000:null,v=>v.toFixed(1)));
   // early, in time and late, as one bar in the order they happen
   {const p=$('period').value, b=beats3(rs.filter(r=>p=='all'||r.day>back(+p))), all=whole3(b), s=b.map(v=>pct(v,all)), lean=Math.abs(b[0]-b[2])/all;
-  $('beat').innerHTML=!all?`<p>${src=='stream'?'Nodestrøm har ingen takt. Vælg Det hele eller Spil fra bladet for at se din rytme.':'Her er ikke noget endnu. Spil et stykke i Spil fra bladet, hvor du følger takten, så kommer din rytme af sig selv.'}</p>`
-    :`<p class="big">${s[1]} % i takt. ${all<20?'Spil lidt mere for at se et mønster.':s[1]>=90?'Du holder takten godt.':lean<.08?'Du kommer lige så tit for tidligt som for sent.':b[0]>b[2]?'Når du ikke rammer slaget, kommer du oftest for tidligt.':'Når du ikke rammer slaget, kommer du oftest for sent.'}</p>
-    <div class="beatbar" role="img" aria-label="For tidligt ${s[0]} %, i takt ${s[1]} %, for sent ${s[2]} %">${b.map((v,i)=>v?`<u class="b${i}" style="flex-grow:${v}" title="${['For tidligt','I takt','For sent'][i]}: ${v} af ${all} noder"></u>`:'').join('')}</div>
-    <div class="beatkey"><span><b>${s[0]} %</b> for tidligt</span><span><b>${s[1]} %</b> i takt</span><span><b>${s[2]} %</b> for sent</span></div>
-    <p>${plural(all,'note')} spillet i takt med stykket.</p>`+chart('I takt, uge for uge','Hvor stor en del af dine rigtige noder der faldt i takten. Højere er bedre.',w=>whole3(w.b)?pct(w.b[1],whole3(w.b)):null,v=>v+' %',100)}
+  $('beat').innerHTML=!all?`<p>${src=='stream'?'Note stream has no beat. Choose Everything or Sight reading to see your rhythm.':'Nothing here yet. Play a piece in Sight reading with the beat, and your rhythm fills in by itself.'}</p>`
+    :`<p class="big">${s[1]}% in time. ${all<20?'Play a little more to see a pattern.':s[1]>=90?'You keep the beat well.':lean<.08?'You are early about as often as late.':b[0]>b[2]?'When you miss the beat, you are mostly early.':'When you miss the beat, you are mostly late.'}</p>
+    <div class="beatbar" role="img" aria-label="Early ${s[0]}%, in time ${s[1]}%, late ${s[2]}%">${b.map((v,i)=>v?`<u class="b${i}" style="flex-grow:${v}" title="${['Early','In time','Late'][i]}: ${v} of ${all} notes"></u>`:'').join('')}</div>
+    <div class="beatkey"><span><b>${s[0]}%</b> early</span><span><b>${s[1]}%</b> in time</span><span><b>${s[2]}%</b> late</span></div>
+    <p>${plural(all,'note')} played with the beat.</p>`+chart('In time, week by week','Share of your right notes that were in time. Higher is better.',w=>whole3(w.b)?pct(w.b[1],whole3(w.b)):null,v=>v+'%',100)}
   // how each note goes in the chosen period
   const p=$('period').value, from=p=='all'?'':back(+p), n={};
   for(const r of rs)if(r.day>from)for(const k in r.notes)n[k]=(n[k]||[0,0,0,0]).map((v,i)=>v+r.notes[k][i]);
-  const share=k=>pct(n[k][1],n[k][0]), many=k=>n[k]&&n[k][0]>=4, side=h=>h=='R'?'G':'F';
+  const share=k=>pct(n[k][1],n[k][0]), many=k=>n[k]&&n[k][0]>=4, side=h=>h=='R'?'treble':'bass';
   const level=(v,min=4)=>!v||v[0]<min?'new':v[1]/v[0]>=.9?'good':v[1]/v[0]>=.7?'mid':'bad';
   const ks=Object.keys(n), good=ks.filter(k=>level(n[k])=='good').sort((a,b)=>share(b)-share(a)||n[b][0]-n[a][0]), bad=ks.filter(k=>many(k)&&level(n[k])!='good').sort((a,b)=>share(a)-share(b)||n[b][0]-n[a][0]);
   const hand=h=>ks.filter(k=>k[0]==h).reduce((a,k)=>a.map((v,i)=>v+n[k][i]),[0,0,0,0]), R=hand('R'), L=hand('L');
-  const chip=k=>`<button type="button" class="k-${level(n[k])}" data-k="${k}"><span>${noteName(k)} i ${side(k[0])}‑nøglen, ${share(k)} %</span></button>`;
-  $('good').innerHTML=good.length?`<div class="chips">${good.slice(0,3).map(chip).join('')}</div>`:'<p>Ingen node er på 90 % endnu. En node skal prøves mindst fire gange.</p>';
-  $('weak').innerHTML=bad.length?`<div class="chips">${bad.slice(0,3).map(chip).join('')}</div>`:`<p>${good.length?'Ikke noget lige nu. Prøv hele nodesystemet eller et højere niveau.':'Spil hver node mindst fire gange for at se det her.'}</p>`;
+  const chip=k=>`<button type="button" class="k-${level(n[k])}" data-k="${k}"><span>${noteName(k)} ${side(k[0])}, ${share(k)}%</span></button>`;
+  $('good').innerHTML=good.length?`<div class="chips">${good.slice(0,3).map(chip).join('')}</div>`:'<p>No note is at 90% yet. It takes at least four tries at a note.</p>';
+  $('weak').innerHTML=bad.length?`<div class="chips">${bad.slice(0,3).map(chip).join('')}</div>`:`<p>${good.length?'Nothing right now. Try the whole staff or a higher stage.':'Play each note at least four times to see this.'}</p>`;
   const top3=bad.slice(0,3), white=top3.filter(k=>k.length==3), black=top3.find(k=>k.length>3);
-  report.drill=white;$('drill').hidden=!white.length;$('drill').textContent=black&&white.length?`Øv ${white.map(noteName).join(' og ')}`:'Øv dem';
+  report.drill=white;$('drill').hidden=!white.length;$('drill').textContent=black&&white.length?`Practise ${white.map(noteName).join(' and ')}`:'Practise these';
   report.black=black;$('inscale').hidden=!black;
-  if(black){const s=scaleWith(black);$('inscale').textContent=`Øv ${noteName(black)} i ${KEYS[s].name}`}
+  if(black){const s=scaleWith(black);$('inscale').textContent=`Practise ${noteName(black)} in ${KEYS[s].name}`}
   // one sentence that sums it up
   const rp=pct(R[1],R[0]), lp=pct(L[1],L[0]), both=R[0]>=8&&L[0]>=8, gap=both?Math.abs(rp-lp):0;
-  $('verdict').textContent=[bad.length?`Øv især ${noteName(bad[0])} i ${side(bad[0][0])}‑nøglen: ${share(bad[0])} % rigtige i første forsøg.`:good.length?'Du er stærk i alle de noder, du har spillet nok.':'Bliv ved med at spille. Efter fire forsøg på en node kan du se, hvor godt du kan den.',
-    gap>=8?`Du har sværere ved ${rp<lp?'G':'F'}‑nøglen end ${rp<lp?'F':'G'}‑nøglen.`:both?'Du er omtrent lige god til de to nøgler.':''].filter(Boolean).join(' ');
+  $('verdict').textContent=[bad.length?`${noteName(bad[0])} in the ${side(bad[0][0])} clef needs the most work: ${share(bad[0])}% right first time.`:good.length?'You are strong on every note you have played enough.':'Keep playing. After four tries at a note, you can see how well you know it.',
+    gap>=8?`The ${rp<lp?'treble':'bass'} clef is harder for you than the ${rp<lp?'bass':'treble'} clef.`:both?'The two clefs go about equally well.':''].filter(Boolean).join(' ');
   // the staff with every note coloured by how well it goes
   const W=$('map').clientWidth;
   if(W){
     const S=W<560?7:8, x1=2*S, x0=x1+5*S, rs=span(28,Math.max(39,...ks.filter(k=>k[0]=='R').map(k=>+k.slice(1,3)))), ls=span(Math.min(17,...ks.filter(k=>k[0]=='L').map(k=>+k.slice(1,3))),28), dx=(W-x0-4)/Math.max(rs.length,ls.length);
     const spot=(h,d,i)=>{const k=h+d, v=n[k], b=btm(h,S,true), y=b-(d-staffOf(h).bottom)*S/2, x=x0+(i+.5)*dx, st=d-staffOf(h).bottom, lv=level(v), w=1.18*S;
       let led='';for(const l of [-4,-2,10,12].filter(l=>l<0?st<=l:st>=l))led+=rule(x-.95*S,b-l*S/2,x+.95*S,b-l*S/2,1.5);
-      return `<g data-k="${k}" class="k-${lv}" role="button" tabindex="0" aria-pressed="${report.k==k}" aria-label="${noteName(k)}, ${side(h)}‑nøglen, ${v?pct(v[1],v[0])+' procent af '+v[0]:'ikke spillet'}"><title>${noteName(k)}: ${v?pct(v[1],v[0])+' %':'ikke spillet endnu'}</title><rect x="${x-dx/2+1}" y="${b-5.6*S}" width="${dx-2}" height="${9.2*S}" rx="5"/><g style="color:var(--ink)">${led}</g>${glyph(lv=='new'?G.half:G.black,x-w/2,y,S)}<text x="${x}" y="${b+(st<-2?4:3)*S}" fill="var(--ink)">${nameD(d)}</text></g>`};
-    $('map').innerHTML=`<svg height="${23.4*S}" role="group" aria-label="Dine noder på nodelinjerne">${staves(['R','L'],S,x1,W-2,0)}${rs.map((d,i)=>spot('R',d,i)).join('')}${ls.map((d,i)=>spot('L',d,i)).join('')}</svg>`;
+      return `<g data-k="${k}" class="k-${lv}" role="button" tabindex="0" aria-pressed="${report.k==k}" aria-label="${noteName(k)}, ${side(h)} clef, ${v?pct(v[1],v[0])+' percent of '+v[0]:'not played'}"><title>${noteName(k)}: ${v?pct(v[1],v[0])+'%':'not played yet'}</title><rect x="${x-dx/2+1}" y="${b-5.6*S}" width="${dx-2}" height="${9.2*S}" rx="5"/><g style="color:var(--ink)">${led}</g>${glyph(lv=='new'?G.half:G.black,x-w/2,y,S)}<text x="${x}" y="${b+(st<-2?4:3)*S}" fill="var(--ink)">${nameD(d)}</text></g>`};
+    $('map').innerHTML=`<svg height="${23.4*S}" role="group" aria-label="Your notes on the staff">${staves(['R','L'],S,x1,W-2,0)}${rs.map((d,i)=>spot('R',d,i)).join('')}${ls.map((d,i)=>spot('L',d,i)).join('')}</svg>`;
   }
   // a sharp or flat is shown at the place of its note on the staff
   if(report.k&&report.k.length>3){const g=$('map').querySelector(`[data-k="${report.k.slice(0,3)}"]`);if(g){g.classList.replace(g.classList[0],'k-'+level(n[report.k]));g.setAttribute('aria-pressed','true');g.querySelector('text').textContent=noteName(report.k).slice(0,2)}}
   const v=report.k&&n[report.k];
-  $('one').innerHTML=!report.k?'':v?`<b>${noteName(report.k)}, ${side(report.k[0])}‑nøglen:</b> ${v[1]} af ${v[0]} rigtige i første forsøg (${share(report.k)} %)${v[3]?`, fundet på ${(v[2]/v[3]/1000).toFixed(1).replace('.',',')} sekunder i gennemsnit`:''}. ${{good:'Den kan du.',mid:'Du er på vej.',bad:'Giv den lidt ekstra tid.',new:'For få forsøg til at sige noget endnu.'}[level(v)]}`:`<b>${noteName(report.k)}, ${side(report.k[0])}‑nøglen:</b> ikke spillet i denne periode.`;
+  $('one').innerHTML=!report.k?'':v?`<b>${noteName(report.k)}, ${side(report.k[0])} clef:</b> ${v[1]} of ${v[0]} right first time (${share(report.k)}%)${v[3]?`, found in ${(v[2]/v[3]/1000).toFixed(1)} seconds on average`:''}. ${{good:'You know this one.',mid:'You are on the way.',bad:'Give this one some extra time.',new:'Too few tries to say anything yet.'}[level(v)]}`:`<b>${noteName(report.k)}, ${side(report.k[0])} clef:</b> not played in this period.`;
   // the full list, weakest first, with rarely played notes last
-  const row=k=>{const v=n[k];return `<li class="k-${level(v)}"><b>${noteName(k)}</b><span class="track"><u style="width:${share(k)}%"></u></span><span>${share(k)} %</span><small>${v[1]} af ${v[0]}${v[3]?`, ${(v[2]/v[3]/1000).toFixed(1).replace('.',',')} s`:''}</small></li>`};
-  const list=h=>{const x=ks.filter(k=>k[0]==h).sort((a,b)=>many(b)-many(a)||share(a)-share(b));return x.length?`<ul>${x.map(row).join('')}</ul>`:'<p>Ingen noder her endnu.</p>'};
-  $('nlist').innerHTML=`<div><h3>G‑nøgle${rp==null?'':`, ${rp} %`}</h3>${list('R')}</div><div><h3>F‑nøgle${lp==null?'':`, ${lp} %`}</h3>${list('L')}</div>`;
+  const row=k=>{const v=n[k];return `<li class="k-${level(v)}" data-k="${k}" role="button" tabindex="0"><b>${noteName(k)}</b><span class="track"><u style="width:${share(k)}%"></u></span><span>${share(k)}%</span><small>${v[1]} of ${v[0]}${v[3]?`, ${(v[2]/v[3]/1000).toFixed(1)} s`:''}</small></li>`};
+  const list=h=>{const x=ks.filter(k=>k[0]==h).sort((a,b)=>many(b)-many(a)||share(a)-share(b));return x.length?`<ul>${x.map(row).join('')}</ul>`:'<p>No notes here yet.</p>'};
+  whereShut();$('nlist').innerHTML=`<div><h3>Treble clef${rp==null?'':`, ${rp}%`}</h3>${list('R')}</div><div><h3>Bass clef${lp==null?'':`, ${lp}%`}</h3>${list('L')}</div>`;
 }
 const turn=n=>{month=new Date(month.getFullYear(),month.getMonth()+n,1);report()};
 $('mprev').addEventListener('click',()=>turn(-1));$('mnext').addEventListener('click',()=>turn(1));
 $('period').addEventListener('change',report);
-for(const i of ['amore','tip'])$(i).addEventListener('toggle',()=>{$(i).querySelector('span').textContent=$(i).open?'Vis mindre':'Læs mere'});
+for(const i of ['amore','tip'])$(i).addEventListener('toggle',()=>{$(i).querySelector('span').textContent=$(i).open?'Show less':'Read more'});
 $('nav').addEventListener('change',()=>{report();document.querySelector('main').scrollTop=0});
+/* Where a note is on the piano: a small window over the page, for the note under the mouse, in focus or tapped. A press plays it. */
+const keyOf=k=>midiD(+k.slice(1,3))+({s:1,f:-1}[k[3]]||0);
+function strip(m){
+  const w=10, H=62;let x=0, a='', b='', at=0;
+  for(let i=21;i<=108;i++){
+    const on=i==m?'var(--data)':'';
+    if(SEMI.includes(i%12)){a+=`<rect x="${x+.5}" y="1" width="${w-1}" height="${H}" rx="1.5" fill="${on||'#fff'}" stroke="#8d8487" stroke-width=".7"/>`;if(i==60)a+=`<circle cx="${x+w/2}" cy="${H-7}" r="2.6" fill="${i==m?'#fff':'var(--red)'}"/>`;if(on)at=x+w/2;x+=w}
+    else{b+=`<rect x="${x-3}" y="1" width="6" height="${H*.62}" rx="1" fill="${on||'#221d1f'}"/>`;if(on)at=x}
+  }
+  return `<svg viewBox="0 0 ${x} ${H+13}" aria-hidden="true">${a}${b}<path d="M${at} ${H+4}l5 8h-10z" fill="var(--data)"/></svg>`;
+}
+let whereAt=null;
+function whereShut(){if(whereAt)whereAt.classList.remove('shown-at');whereAt=null;$('where').hidden=true}
+function whereShow(g){
+  if(whereAt==g)return;whereShut();whereAt=g;g.classList.add('shown-at');
+  const k=g.dataset.k, box=$('where');box.innerHTML=`<small>Middle C</small><b>${noteName(k)}</b>${strip(keyOf(k))}`;box.hidden=false;
+  const p=g.getBoundingClientRect(), W=box.offsetWidth, H=box.offsetHeight, row=g.tagName=='LI', right=p.right+14+W<=innerWidth-8, left=p.left-14-W>=8;
+  let x=p.left+p.width/2-W/2, y=p.top-H-10;
+  if(row&&(right||left)){x=right?p.right+14:p.left-14-W;y=p.top+p.height/2-H/2}else if(y<8)y=p.bottom+10;
+  box.style.left=Math.max(12,Math.min(x,innerWidth-W-12))+'px';box.style.top=Math.max(8,Math.min(y,innerHeight-H-8))+'px';
+}
+for(const i of ['nlist','map','sides']){
+  const of=e=>e.target.closest('[data-k]');
+  $(i).addEventListener('pointerover',e=>{if(e.pointerType=='mouse'){const g=of(e);if(g)whereShow(g);else whereShut()}});
+  $(i).addEventListener('pointerleave',e=>{if(e.pointerType=='mouse')whereShut()});
+  $(i).addEventListener('focusin',e=>{const g=of(e);if(g&&g.matches(':focus-visible'))whereShow(g)});
+  $(i).addEventListener('focusout',whereShut);
+}
+$('nlist').addEventListener('click',e=>{const g=e.target.closest('[data-k]');if(g){whereShow(g);tone(keyOf(g.dataset.k))}});
+$('nlist').addEventListener('keydown',e=>{const g=e.target.closest('[data-k]');if(g&&(e.key=='Enter'||e.key==' ')){e.preventDefault();whereShow(g);tone(keyOf(g.dataset.k))}});
+addEventListener('pointerdown',e=>{if(whereAt&&!whereAt.contains(e.target))whereShut()});addEventListener('keydown',e=>{if(e.key=='Escape')whereShut()});addEventListener('resize',whereShut);
+document.querySelector('main').addEventListener('scroll',whereShut,{passive:true});
 const choose=k=>{report.k=report.k==k?null:k;report();const g=$('map').querySelector(`[data-k="${k}"]`);if(g)g.focus({preventScroll:true})};
 $('map').addEventListener('click',e=>{const g=e.target.closest('[data-k]');if(g)choose(g.dataset.k)});
 // a note in the lists is shown on the staff in Overview
@@ -1099,47 +1142,47 @@ $('map').addEventListener('keydown',e=>{const g=e.target.closest('[data-k]');if(
 $('out').hidden=!!self.claude; // inside Claude the account keeps it
 $('out').addEventListener('click',()=>{
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({noteTrainer:1,days:delta})],{type:'application/json'}));
-  a.download=`nodetraener-oevelse-${dayKey()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  a.download=`note-trainer-practice-${dayKey()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 });
 $('in').addEventListener('change',async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   let days;try{days=JSON.parse(await f.text()).days}catch{}
-  if(!days||typeof days!='object')return status('Den fil er ikke en øvefil fra nodetræneren.');
-  if(account=='wait'||(home&&!confirmed))return status('Der oprettes stadig forbindelse til din konto. Prøv igen om lidt.');
+  if(!days||typeof days!='object')return status('That file is not a practice file from the note trainer.');
+  if(account=='wait'||(home&&!confirmed))return status('Still connecting to your account. Try again in a moment.');
   let n=0;
   for(const id in days){
     const r=clean(days[id]);if(!r||!/^\d{4}-\d\d-\d\d~\w+$/.test(id)||id.split('~')[1]==dev)continue;
     const big=x=>x?mins(x)+tally([x])[0]:0; // the same day again replaces the older copy, so nothing counts twice
     if(big(r)<=big(home?base[id]:delta[id]))continue;
-    if(home){try{await home.doc(id).set(r);base[id]=r;n++}catch{return status('Det kunne ikke gemmes på din konto lige nu. Prøv filen igen senere.')}}
+    if(home){try{await home.doc(id).set(r);base[id]=r;n++}catch{return status('Could not save to your account just now. Try the file again later.')}}
     else{delta[id]=r;n++}
   }
-  keep();report();status(n?`Tilføjede ${n} ${n==1?'dag':'dage'} med øvelse.`:'Alt i den fil var her allerede.');
+  keep();report();status(n?`Added ${n} ${n==1?'day':'days'} of practice.`:'Everything in that file was already here.');
 });
 signIn();
 
 /* ---------- Settings and modes ---------- */
-const SET=['ask','expr','scale','fing','tune','ahead','pool','rounds','pace','strict','lv','hands','meter','bars','bpm','metro','line','spd','fclef','range','reach','names','sound','look','piano','beatsound'];
+const SET=['ask','expr','scale','fing','tune','ahead','pool','rounds','pace','strict','lv','hands','meter','bars','bpm','metro','line','spd','fclef','range','flen','leap','reach','names','sound','look','piano','beatsound'];
 const radio=n=>document.querySelector(`[name=${n}]:checked`).value;
 // The menu: one card for each mode, with a small picture drawn from the same notes
 const CARDS=[
-  {m:'single',name:'Enkeltnoder',text:'Én node ad gangen i dit eget tempo. Lær navnene lidt ad gangen, eller øv afstanden fra node til node. Her tæller intet med i Fremgang.',notes:[['R',32,2,150]]},
-  {m:'stream',name:'Nodestrøm',text:'Noderne glider ind fra højre. Tryk på hver af dem, før den når den røde linje. Tæller med i Fremgang.',notes:[['L',24,2,120],['R',33,2,175],['L',19,2,230]],line:78},
-  {m:'sight',name:'Spil fra bladet',text:'Et nyt tilfældigt stykke hver gang, kun rytmen, eller en let melodi, du kender. Med metronom og for én eller begge hænder. Du kan høre hvert stykke først.',notes:[['R',28,2,95],['R',30,2,135],['R',32,4,175],['L',21,8,95],['R',31,2,230]],bar:215},
-  {m:'stats',name:'Fremgang',text:'Din øvekalender, hvor godt du kan hver node, og om du bliver bedre.',pic:`<g fill="var(--data)">${[22,34,30,48,44,62,76].map((v,i)=>`<path d="M${34+i*30} ${118-v}h20v${v}h-20z"/>`).join('')}</g>${rule(24,118,246,118,1.3)}`},
-  {m:'theory',name:'Teori',text:'Korte lektioner om noder, rytme, skalaer, tonearter og akkorder. Hver skala med fingre.',notes:[['R',28,2,95],['R',29,2,120],['R',30,2,145],['R',31,2,170],['R',32,2,195],['R',33,2,220]]}
+  {m:'single',name:'Single notes',text:'One note at a time, at your own pace. Learn the names step by step, or practise the distance from note to note. Nothing is counted here.',notes:[['R',32,2,150]]},
+  {m:'stream',name:'Note stream',text:'Notes slide in from the right. Press each one before it reaches the red line. Counts in Progress.',notes:[['L',24,2,120],['R',33,2,175],['L',19,2,230]],line:78},
+  {m:'sight',name:'Sight reading',text:'A new random piece each time, only the rhythm, or an easy tune you know. With a metronome, for one hand or both. You can hear each piece first.',notes:[['R',28,2,95],['R',30,2,135],['R',32,4,175],['L',21,8,95],['R',31,2,230]],bar:215},
+  {m:'stats',name:'Progress',text:'Your practice calendar, how well you know each note, and whether you are getting better.',pic:`<g fill="var(--data)">${[22,34,30,48,44,62,76].map((v,i)=>`<path d="M${34+i*30} ${118-v}h20v${v}h-20z"/>`).join('')}</g>${rule(24,118,246,118,1.3)}`},
+  {m:'theory',name:'Theory',text:'Short lessons on notes, rhythm, scales, keys and chords. Every scale with its fingers.',notes:[['R',28,2,95],['R',29,2,120],['R',30,2,145],['R',31,2,170],['R',32,2,195],['R',33,2,220]]}
 ];
 $('cards').innerHTML=CARDS.map(c=>`<button type="button" data-go="${c.m}"><svg viewBox="0 0 270 ${rowH(7,true)}" aria-hidden="true">${c.pic||staves(['R','L'],7,14,268,0)}${(c.notes||[]).map(([h,d,u,x])=>noteSvg({h,d,u,st:''},x,btm(h,7,true),7)).join('')}${c.bar?rule(c.bar,btm('R',7,true)-28,c.bar,btm('L',7,true),1.2):''}${c.line?`<path class="cur" d="M${c.line} 14V${rowH(7,true)-14}"/>`:''}</svg><strong>${c.name}</strong><span>${c.text}</span></button>`).join('');
 $('cards').addEventListener('click',e=>{const b=e.target.closest('button');if(b){show(b.dataset.go);save()}});
 /* Today's practice: three timed steps. It never cuts anyone off, it only says when it is time to move on. */
-const STEPS=[['Dine svage noder',180,'single'],['Nodestrøm',180,'stream'],['Ét stykke i Spil fra bladet',240,'sight']];
+const STEPS=[['Your weak notes',180,'single'],['Note stream',180,'stream'],['One piece in Sight reading',240,'sight']];
 let guide=null;
 function guiding(){
   if(!guide)return;
-  const [,sec]=STEPS[guide.i], name=guide.i==0&&$('pool').value=='grow'?'Nye noder':STEPS[guide.i][0], left=Math.ceil(sec-(now()-guide.t0)), last=guide.i==STEPS.length-1;
-  const text=left>0?`Trin ${guide.i+1} af ${STEPS.length}: ${name}. ${left>60?`${Math.ceil(left/60)} minutter`:left>15?'1 minut':'Et par sekunder'} tilbage.`:last?'Det var dagens øvelse. Godt gået!':`Så er det tid til trin ${guide.i+2}: ${STEPS[guide.i+1][0]}. Gør først færdig, hvad du er i gang med.`;
+  const [,sec]=STEPS[guide.i], name=guide.i==0&&$('pool').value=='grow'?'New notes':STEPS[guide.i][0], left=Math.ceil(sec-(now()-guide.t0)), last=guide.i==STEPS.length-1;
+  const text=left>0?`Step ${guide.i+1} of ${STEPS.length}: ${name}. ${left>60?`${Math.ceil(left/60)} minutes`:left>15?'1 minute':'A few seconds'} left.`:last?'That was today\'s practice. Well done!':`Time for step ${guide.i+2}: ${STEPS[guide.i+1][0]}. Finish what you are doing first.`;
   if($('gtext').textContent!=text)$('gtext').textContent=text;
-  $('gnext').textContent=last?'Se Fremgang':'Næste trin';
+  $('gnext').textContent=last?'See Progress':'Next step';
 }
 function guideTo(i){
   guide.i=i;guide.t0=now();$('guide').hidden=false;
@@ -1153,11 +1196,11 @@ function guideEnd(to){
 $('daily').addEventListener('click',()=>{if(!guide)guide={ask:$('ask').value,pool:$('pool').value,rounds:$('rounds').value,clef:radio('clef'),timer:setInterval(guiding,1000)};guideTo(0)});
 function plan(){
   const was=picked;picked=null;const weak=weakest(), o=lately();picked=was;
-  const [a,b]=reach(), names=weak.map(k=>`${noteName(k)} i ${k[0]=='R'?'G':'F'}‑nøglen (${pct(o[k][1],o[k][0])} %)`);
-  const say=[weak.length?`I dag: <b>${names.slice(0,-1).join(', ')}${names.length>1?' og ':''}${names[names.length-1]}</b>. Det er de noder, du oftest ikke har ramt i første forsøg de sidste 30 dage.`:'Der er ingen svage noder endnu, så du lærer noderne nogle få ad gangen. Når du har spillet Nodestrøm eller Spil fra bladet, finder dette trin selv dine svage noder.',
-    `Noder fra <b>${noteName('L'+a)}</b> til <b>${noteName('R'+b)}</b>, ${$('spd').value} noder i minuttet. Noder, du ikke når eller er længe om at finde, kommer oftere.`,
-    `<b>${$('open').textContent}</b>, ${$('bpm').value} slag i minuttet. Det er det, du sidst valgte i Spil fra bladet.`];
-  $('plan').innerHTML=`<ol>${STEPS.map(([n,s],i)=>`<li><strong>${i==0&&!weak.length?'Nye noder':n}</strong> <span>${s/60} minutter</span><p>${say[i]}</p></li>`).join('')}</ol><p>Du får besked, når det er tid til næste trin, men du bliver aldrig afbrudt.</p>`;
+  const [a,b]=reach(), names=weak.map(k=>`${noteName(k)} in the ${k[0]=='R'?'treble':'bass'} (${pct(o[k][1],o[k][0])}%)`);
+  const say=[weak.length?`Today: <b>${names.slice(0,-1).join(', ')}${names.length>1?' and ':''}${names[names.length-1]}</b>. These are the notes you got right first time least often in the last 30 days.`:'No weak notes found yet, so you learn the notes a few at a time. When you have played Note stream or Sight reading, this step finds your weak notes by itself.',
+    `Notes from <b>${noteName('L'+a)}</b> to <b>${noteName('R'+b)}</b>, at ${$('spd').value} notes a minute. Notes you miss or find slowly come more often.`,
+    `<b>${$('open').textContent}</b>, at ${$('bpm').value} beats a minute. This is what you chose last in Sight reading.`];
+  $('plan').innerHTML=`<ol>${STEPS.map(([n,s],i)=>`<li><strong>${i==0&&!weak.length?'New notes':n}</strong> <span>${s/60} minutes</span><p>${say[i]}</p></li>`).join('')}</ol><p>You are told when it is time for the next step, but you are never cut off.</p>`;
 }
 {const box=$('today'), p=$('plan'), i=$('inside');let wait;
   const open=on=>{clearTimeout(wait);if(on==!p.hidden)return;if(on)plan();p.hidden=!on;if(on)p.style.maxHeight=Math.max(200,document.querySelector('main').getBoundingClientRect().bottom-box.getBoundingClientRect().bottom-16)+'px';i.setAttribute('aria-expanded',on)};
@@ -1183,7 +1226,7 @@ function dock(){
   fold(roomy());
 }
 /* Each setting in the side menu is a row with its name and what is chosen. The real fields stay behind it and hold the value. */
-const NAMED={from:'Første takt',to:'Sidste takt'}, OPTS=[];
+const NAMED={from:'First bar',to:'Last bar'}, OPTS=[];
 for(const {el} of RAILS)for(const f of el.querySelectorAll('select,input')){
   const b=document.createElement('button'), lab=f.closest('label');b.type='button';b.className='opt';b.dataset.for=f.id;b.title=lab.title;
   b.innerHTML=`<span>${NAMED[f.id]||lab.firstChild.textContent.trim()||lab.textContent.trim()}</span><em></em>`;
@@ -1192,7 +1235,7 @@ for(const {el} of RAILS)for(const f of el.querySelectorAll('select,input')){
 }
 const USUAL={tune:'random',scale:'auto',meter:'4',strict:'medium',pace:'beat',again:false,fing:true,ahead:false,expr:true};
 $('more').addEventListener('click',()=>{const on=$('extra').hidden;$('extra').hidden=!on;$('more').setAttribute('aria-expanded',on);flyShut()});
-function rows(){const n=Object.keys(USUAL).filter(k=>($(k).type=='checkbox'?$(k).checked:$(k).value)!=USUAL[k]).length+(P&&($('from').value!=1||$('to').value!=P.bars)?1:0);$('more').lastChild.textContent=$('tune').value!='random'?$('tune').selectedOptions[0].textContent:n?n+' ændret':'';for(const [b,f] of OPTS){const on=f.checked, sel=f.tagName=='SELECT';b.disabled=f.disabled;b.lastChild.textContent=sel?(f.selectedOptions[0]||{}).textContent||'':on?'Til':'Fra';if(!sel){b.setAttribute('aria-pressed',on);b.classList.toggle('off',!on)}}}
+function rows(){const n=Object.keys(USUAL).filter(k=>($(k).type=='checkbox'?$(k).checked:$(k).value)!=USUAL[k]).length+(P&&($('from').value!=1||$('to').value!=P.bars)?1:0);$('more').lastChild.textContent=$('tune').value!='random'?$('tune').selectedOptions[0].textContent:n?n+' changed':'';for(const [b,f] of OPTS){const on=f.checked, sel=f.tagName=='SELECT';b.disabled=f.disabled;b.lastChild.textContent=sel?(f.selectedOptions[0]||{}).textContent||'':on?'On':'Off';if(!sel){b.setAttribute('aria-pressed',on);b.classList.toggle('off',!on)}}}
 let opened=null;
 function flyShut(back){if(!opened)return;$('fly').hidden=true;opened.setAttribute('aria-expanded',false);if(back)opened.focus();opened=null}
 function flyOpen(b,f){
@@ -1274,7 +1317,7 @@ function sheet(items,{hands=['R'],places,gap=58,sign,time,bars=[],id='',slur,dyn
   }
   if(slur){const [a,z]=slur.map(k=>items.find(x=>x.k==k)), y=n=>btm('R',S,both)-(n.d-staffOf('R').bottom)*S/2+.95*S, p=X(a.k)+.6*S, q=X(z.k)+.6*S, m=(p+q)/2, c=Math.max(y(a),y(z))+1.7*S;s+=`<path d="M${p} ${y(a)}Q${m} ${c} ${q} ${y(z)}Q${m} ${c+.45*S} ${p} ${y(a)}Z" fill="currentColor"/>`}
   if(dyn)s+=glyph(G[dyn],X(0),btm('R',S,both)+4.6*S,S);
-  return `<svg viewBox="0 0 ${W} ${H}" style="max-width:${W}px" role="img" aria-label="${items.filter(x=>!x.rest).map(nm).join(', ')} på nodelinjerne">${s}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" style="max-width:${W}px" role="img" aria-label="${items.filter(x=>!x.rest).map(nm).join(', ')} on the staff">${s}</svg>`;
 }
 // A piece of keyboard from lo to hi. marks: {midi: {t: text in the dot, n: name}}
 function board(lo,hi,marks={},names=false){
@@ -1284,7 +1327,7 @@ function board(lo,hi,marks={},names=false){
     if(white(m)){cx=x+w/2;a+=`<g data-m="${m}" class="tk"><rect x="${x+.8}" y="1" width="${w-1.6}" height="${H}" rx="3" fill="#fff" stroke="#8d8487"/>${names||k&&k.n?`<text x="${cx}" y="${H-7}" style="font-size:13px" fill="#151213">${k&&k.n||N[SEMI.indexOf(m%12)]}</text>`:''}</g>`;x+=w;if(k&&k.t!=null)dots+=`<g data-m="${m}" class="td"><circle cx="${cx}" cy="${H-34}" r="11"/><text x="${cx}" y="${H-29}">${k.t}</text></g>`}
     else{cx=x;b+=`<g data-m="${m}" class="tk"><rect x="${cx-10}" y="1" width="20" height="${H*.62}" rx="2" fill="#221d1f" stroke="#8d8487" stroke-width=".6"/>${k&&k.n?`<text x="${cx}" y="16" style="font-size:11px;fill:#fff">${k.n}</text>`:''}</g>`;if(k&&k.t!=null)dots+=`<g data-m="${m}" class="td"><circle cx="${cx}" cy="${H*.62-15}" r="9.5"/><text x="${cx}" y="${H*.62-10}">${k.t}</text></g>`}
   }
-  return `<svg class="board" viewBox="0 0 ${x} ${H+2}" style="max-width:${x*1.15}px" role="img" aria-label="Klaverets tangenter">${a}${b}${dots}</svg>`;
+  return `<svg class="board" viewBox="0 0 ${x} ${H+2}" style="max-width:${x*1.15}px" role="img" aria-label="Piano keys">${a}${b}${dots}</svg>`;
 }
 /* Playing an example: steps are {t (beats), m (keys), len, k (place in the music), click}. The notes and keys light up as they sound. */
 let demo=null;
@@ -1307,19 +1350,19 @@ function demoPlay(box,b,steps,bpm=84){
 // What each stage of Sight reading adds, shown when a stage is chosen
 const pic=(...a)=>a.map(([d,u,o],k)=>({h:'R',d,u,k,...o}));
 const STAGES={
-  1:['Kun trin til nabonoden.',pic([28,2],[29,2],[30,2],[31,2])],
-  2:['Melodien springer også over en node, fra linje til linje eller mellemrum til mellemrum.',pic([28,2],[30,2],[29,2],[31,2])],
-  3:['To ottendedele deles om ét slag, så de går dobbelt så hurtigt.',pic([32,2],[31,1,{pair:1}],[30,1,{pair:-1}],[29,2])],
-  4:['En prik gør en node halvanden gang så lang, og en pause er et stille slag.',pic([32,3],[31,1],[30,2],[30,2,{rest:1}])],
-  5:['Sorte tangenter: et kryds går op, et b går ned.',pic([31,2],[31,2,{alt:1}],[32,2],[34,2,{alt:-1}])],
-  6:['Flere tangenter trykket ned på samme tid.',[...pic([28,2],[30,2]),...[28,30,32].map(d=>({h:'R',d,u:4,k:2}))]]
+  1:['Only steps to the note next door.',pic([28,2],[29,2],[30,2],[31,2])],
+  2:['The tune also skips over a note, from line to line or space to space.',pic([28,2],[30,2],[29,2],[31,2])],
+  3:['Two eighth notes share one beat, so they go twice as fast.',pic([32,2],[31,1,{pair:1}],[30,1,{pair:-1}],[29,2])],
+  4:['A dot makes a note half as long again, and a rest is a silent beat.',pic([32,3],[31,1],[30,2],[30,2,{rest:1}])],
+  5:['Black keys: a sharp goes up, a flat goes down.',pic([31,2],[31,2,{alt:1}],[32,2],[34,2,{alt:-1}])],
+  6:['Several notes pressed at the same time.',[...pic([28,2],[30,2]),...[28,30,32].map(d=>({h:'R',d,u:4,k:2}))]]
 };
 const inRow=(ns,len=1)=>ns.map((n,i)=>({t:i*len,m:[midiN(n)],len,k:i}));
-const HEAR='▶ Hør det';
+const HEAR='▶ Hear it';
 const plays=new Map(); // button -> what it plays
 function hear(steps,text=HEAR,bpm){const id='h'+plays.size;plays.set(id,[steps,bpm]);return `<button type="button" class="hear" data-hear="${id}">${text}</button>`}
 const fig=(inside,cap='')=>`<figure class="demo music">${inside}${cap?`<figcaption>${cap}</figcaption>`:''}</figure>`;
-const pills=(name,list,now)=>`<div class="pick" role="group" aria-label="${{gap:'Interval',kind:'Slags',base:'Grundtone',root:'Grundtone',type:'Type'}[name]}">${list.map(([v,t])=>`<button type="button" data-pick="${name}" data-v="${v}" aria-pressed="${v==now}">${t}</button>`).join('')}</div>`;
+const pills=(name,list,now)=>`<div class="pick" role="group" aria-label="${name}">${list.map(([v,t])=>`<button type="button" data-pick="${name}" data-v="${v}" aria-pressed="${v==now}">${t}</button>`).join('')}</div>`;
 
 /* The scales. Fingers for one octave up, the usual ones taught; the way down is the same backwards. */
 const F1='12312345', F2='54321321';
@@ -1327,10 +1370,10 @@ const MAJ={C:[F1,F2],'D♭':['23123412','32143213'],D:[F1,F2],'E♭':['31234123'
 const MIN={C:[F1,F2],'C♯':['34123123','32143213'],D:[F1,F2],'E♭':['31234123','21432132'],E:[F1,F2],F:['12341234',F2],'F♯':['34123123','43213214'],G:[F1,F2],'G♯':['34123123','32143213'],A:[F1,F2],'B♭':['21231234','21321432'],B:[F1,'43214321']};
 const MIN1={...MIN,'G♯':['34123123','32132143']}; // without the raised 7th note
 const SCALES={
-  major:{name:'Dur',tab:MAJ,half:[0,2,4,5,7,9,11,12],steps:'hel, hel, halv, hel, hel, hel, halv',about:'Lys og rolig. Det er den skala, alle de andre bliver sammenlignet med.'},
-  minor:{name:'Naturlig mol',tab:MIN1,half:[0,2,3,5,7,8,10,12],steps:'hel, halv, hel, hel, halv, hel, hel',about:'Mørkere end dur, fordi 3., 6. og 7. tone ligger et halvt tonetrin lavere.'},
-  harmonic:{name:'Harmonisk mol',tab:MIN,half:[0,2,3,5,7,8,11,12],steps:'hel, halv, hel, hel, halv, halvanden, halv',about:'Naturlig mol, hvor 7. tone er hævet et halvt tonetrin, så den trækker mere mod grundtonen. Lyt efter det store trin nær toppen.'},
-  chromatic:{name:'Kromatisk',half:[...Array(13)].map((_,i)=>i),steps:'halve trin hele vejen',about:'Alle tangenter i rækkefølge, sorte og hvide. 3. finger tager de sorte tangenter og tommelfingeren de fleste af de hvide.'}
+  major:{name:'Major',tab:MAJ,half:[0,2,4,5,7,9,11,12],steps:'whole, whole, half, whole, whole, whole, half',about:'Bright and settled. This is the scale every other one is compared with.'},
+  minor:{name:'Natural minor',tab:MIN1,half:[0,2,3,5,7,8,10,12],steps:'whole, half, whole, whole, half, whole, whole',about:'Darker than major, because the 3rd, 6th and 7th notes are a half step lower.'},
+  harmonic:{name:'Harmonic minor',tab:MIN,half:[0,2,3,5,7,8,11,12],steps:'whole, half, whole, whole, half, one and a half, half',about:'Natural minor with the 7th note raised a half step, so it pulls harder towards home. Listen for the wide step near the top.'},
+  chromatic:{name:'Chromatic',half:[...Array(13)].map((_,i)=>i),steps:'half steps all the way',about:'Every key in order, black and white. The 3rd finger takes the black keys and the thumb most of the white ones.'}
 };
 const KEYOF={major:{C:'C',G:'G',F:'F',D:'D','B♭':'Bb'},minor:{A:'Am',E:'Em',D:'Dm'}};
 const scaleNow={type:'major',root:'C'};
@@ -1344,32 +1387,32 @@ function scaleOf(type,root,h){
 function crossing(ns){
   const out=[];
   ns.slice(1).forEach((n,i)=>{const p=ns[i];
-    if(n.h=='R'&&n.f=='1')out.push(`efter finger ${p.f} på ${nm(p)} går tommelfingeren under til ${nm(n)}`);
-    if(n.h=='L'&&p.f=='1')out.push(`efter tommelfingeren på ${nm(p)} går finger ${n.f} over til ${nm(n)}`)});
-  return out.join(', og ');
+    if(n.h=='R'&&n.f=='1')out.push(`after finger ${p.f} on ${nm(p)}, pass the thumb under to ${nm(n)}`);
+    if(n.h=='L'&&p.f=='1')out.push(`after the thumb on ${nm(p)}, cross finger ${n.f} over to ${nm(n)}`)});
+  return out.join(', then ');
 }
 let follow1=null; // playing along with the scale: how many notes are right so far
 function scaleView(){
   const {type}=scaleNow, s=SCALES[type];if(s.tab&&!s.tab[scaleNow.root])scaleNow.root={'D♭':'C♯','A♭':'G♯'}[scaleNow.root]||{'C♯':'D♭','G♯':'A♭'}[scaleNow.root]||'C';
   const root=type=='chromatic'?'C':scaleNow.root, R=scaleOf(type,root,'R'), L=scaleOf(type,root,'L');follow1={n:0,want:R.map(midiN)};
-  const full=type=='chromatic'?'Kromatisk skala fra C':`${root}${{major:'-dur',minor:'-mol, naturlig',harmonic:'-mol, harmonisk'}[type]}`, k=(KEYOF[type]||{})[root];
+  const full=type=='chromatic'?'Chromatic scale from C':`${root} ${s.name.toLowerCase()}`, k=(KEYOF[type]||{})[root];
   const keys=ns=>{const a=midiN(ns[0]), b=midiN(ns[ns.length-1]), m={};ns.forEach(n=>m[midiN(n)]={t:n.f});let lo=a, hi=b;while(!SEMI.includes(lo%12)||lo==a&&SEMI.includes(a%12)&&0)lo--;while(!SEMI.includes(hi%12))hi++;return board(lo,hi,m,true)};
   const line=[...R,...R.slice(0,-1).reverse()], both=line.map((n,i)=>({t:i*.5+(i>=R.length?0:0),m:[midiN(n)],len:.5,k:n.k}));
   const lh=[...L,...L.slice(0,-1).reverse()].map((n,i)=>({t:i*.5,m:[midiN(n)],len:.5,k:n.k}));
   return `${pills('type',Object.entries(SCALES).map(([v,x])=>[v,x.name]),type)}${s.tab?pills('root',Object.keys(s.tab).map(r=>[r,r]),root):''}
   <h3 class="big">${full}</h3><p>${s.about}</p>
-  ${fig(sheet([...R.map(n=>({...n,t:nm(n)})),...L],{hands:['R','L'],gap:type=='chromatic'?44:62}),'De blå tal er fingre, 1 er tommelfingeren. Øverst er højre hånd, nederst venstre.')}
-  <div class="row">${hear(both,'▶ Højre hånd',92)}${hear(lh,'▶ Venstre hånd',92)}${k?`<button type="button" class="hear" data-scale="${k}">Øv stykker i ${full}</button>`:''}</div>
-  <div class="two">${fig(keys(R),'Højre hånd')}${fig(keys(L),'Venstre hånd')}</div>
-  <dl><dt>Toner</dt><dd>${R.map(nm).join(' ')}</dd>${R.some(n=>n.alt>1)?'<dt>Tegnet x</dt><dd>Et dobbeltkryds: to halve tonetrin op, så F med dobbeltkryds er G-tangenten. 7. tone er allerede F♯, og den bliver hævet en gang til.</dd>':''}<dt>Tonetrin</dt><dd>${s.steps}</dd>${type=='chromatic'?'':`<dt>Højre hånd</dt><dd>På vej op: ${crossing(R)}.</dd><dt>Venstre hånd</dt><dd>På vej op: ${crossing(L)}.</dd>`}</dl>
-  <p id="along" aria-live="polite">Nu er det dig: Spil skalaen opad fra ${nm(R[0])} på dit klaver. Hver rigtig node bliver grøn.</p>`;
+  ${fig(sheet([...R.map(n=>({...n,t:nm(n)})),...L],{hands:['R','L'],gap:type=='chromatic'?44:62}),'Blue numbers are fingers, 1 is the thumb. Above for the right hand, below for the left.')}
+  <div class="row">${hear(both,'▶ Right hand',92)}${hear(lh,'▶ Left hand',92)}${k?`<button type="button" class="hear" data-scale="${k}">Practise pieces in ${full}</button>`:''}</div>
+  <div class="two">${fig(keys(R),'Right hand')}${fig(keys(L),'Left hand')}</div>
+  <dl><dt>Notes</dt><dd>${R.map(nm).join(' ')}</dd>${R.some(n=>n.alt>1)?'<dt>The x</dt><dd>A double sharp: two half steps up, so Fx is the G key. The 7th note is already F♯, and it is raised once more.</dd>':''}<dt>Steps</dt><dd>${s.steps}</dd>${type=='chromatic'?'':`<dt>Right hand</dt><dd>Going up, ${crossing(R)}.</dd><dt>Left hand</dt><dd>Going up, ${crossing(L)}.</dd>`}</dl>
+  <p id="along" aria-live="polite">Your turn: play the scale upwards from ${nm(R[0])} on your piano. Each right note turns green.</p>`;
 }
 function alongScale(m){
   if(!follow1||!$('along'))return;const w=follow1.want, box=$('tbody');
   if(follow1.n>=w.length||(m%12==w[0]%12&&follow1.n!=w.length-1&&m%12!=w[follow1.n]%12)){follow1.n=0;box.querySelectorAll('.tn.hit').forEach(e=>e.classList.remove('hit'))}
   const ok=m%12==w[follow1.n]%12, name=()=>nm(scaleOf(scaleNow.type,scaleNow.type=='chromatic'?'C':scaleNow.root,'R')[follow1.n]);
   if(ok){box.querySelectorAll(`.tn[data-k="${follow1.n}"]`).forEach(e=>e.classList.add('hit'));follow1.n++}
-  $('along').textContent=follow1.n==w.length?'Det var hele skalaen. Godt spillet! Spil den første node for at begynde forfra.':ok?`Godt. Den næste er ${name()}.`:`Ikke den. Den næste er ${name()}.`;
+  $('along').textContent=follow1.n==w.length?'That was the whole scale. Well played! Play the first note to go again.':ok?`Good. Next is ${name()}.`:`Not that one. Next is ${name()}.`;
   return ok;
 }
 
@@ -1379,85 +1422,85 @@ let ringNow=1;
 function ringView(){
   const [maj,min,n]=RING[ringNow], P0=(r,i)=>{const a=(i*30-90)*Math.PI/180;return [170+r*Math.cos(a),170+r*Math.sin(a)]}, seg=(r1,r2,i)=>{const a=P0(r2,i-.5),b=P0(r2,i+.5),c=P0(r1,i+.5),d=P0(r1,i-.5);return `M${a}A${r2} ${r2} 0 0 1 ${b}L${c}A${r1} ${r1} 0 0 0 ${d}Z`};
   const names=n>0?'FCGDAEB'.slice(0,n):'BEADGCF'.slice(0,-n), list=[...names].map(x=>x+(n>0?'♯':'♭'));
-  const svg=`<svg viewBox="0 0 340 340" style="max-width:340px" role="group" aria-label="Kvintcirklen">${RING.map(([a,b,c],i)=>{const p=P0(134,i),q=P0(84,i);return `<g class="ring" data-ring="${i}" role="button" tabindex="0" aria-pressed="${i==ringNow}" aria-label="${a}‑dur"><path d="${seg(108,164,i)}"/><path d="${seg(62,106,i)}"/><text x="${p[0]}" y="${p[1]+7}" style="font-size:21px">${a}</text><text x="${q[0]}" y="${q[1]+5}" style="font-size:14px;font-weight:400">${b}m</text></g>`}).join('')}<text x="170" y="166" style="font-size:15px">${n?Math.abs(n)+' '+(n>0?'kryds':Math.abs(n)>1?'b\'er':'b'):'Ingen fortegn'}</text><text x="170" y="186" style="font-size:13px;font-weight:400">${list.join(' ')||'kun hvide tangenter'}</text></svg>`;
+  const svg=`<svg viewBox="0 0 340 340" style="max-width:340px" role="group" aria-label="Circle of fifths">${RING.map(([a,b,c],i)=>{const p=P0(134,i),q=P0(84,i);return `<g class="ring" data-ring="${i}" role="button" tabindex="0" aria-pressed="${i==ringNow}" aria-label="${a} major"><path d="${seg(108,164,i)}"/><path d="${seg(62,106,i)}"/><text x="${p[0]}" y="${p[1]+7}" style="font-size:21px">${a}</text><text x="${q[0]}" y="${q[1]+5}" style="font-size:14px;font-weight:400">${b}m</text></g>`}).join('')}<text x="170" y="166" style="font-size:15px">${n?Math.abs(n)+' '+(n>0?'sharp':'flat')+(Math.abs(n)>1?'s':''):'No signs'}</text><text x="170" y="186" style="font-size:13px;font-weight:400">${list.join(' ')||'white keys only'}</text></svg>`;
   const sc=scaleOf('major',maj,'R').map(x=>({...x,f:null,t:nm(x)}));
-  return `<div class="two">${fig(svg,'Tryk på en toneart i cirklen.')}<div><h3 class="big">${maj}‑dur og ${min}‑mol</h3><p>${n?`${list.length>1?'Disse toner ændres':'Én tone ændres'}: <b>${list.join(', ')}</b>.`:'Ingen kryds og ingen b\'er.'} De to tonearter har de samme faste fortegn. ${min}‑mol begynder på 6. tone i ${maj}‑dur.</p>
+  return `<div class="two">${fig(svg,'Press a key in the circle.')}<div><h3 class="big">${maj} major and ${min} minor</h3><p>${n?`${list.length>1?'These notes change':'One note changes'}: <b>${list.join(', ')}</b>.`:'No sharps and no flats.'} Both keys use the same signature. ${min} minor starts on the 6th note of ${maj} major.</p>
   ${fig(sheet(sc,{sign:n?{n:Math.abs(n),sharp:n>0}:null,gap:42}))}${hear(inRow(sc,.5),HEAR,92)}</div></div>`;
 }
-const GAPS=[['Lille sekund',1,1,'To tangenter lige ved siden af hinanden. Spændt.'],['Stor sekund',1,2,'Trinnet mellem de fleste toner i en skala.'],['Lille terts',2,3,'Den triste nederst i en molakkord.'],['Stor terts',2,4,'Den glade nederst i en durakkord.'],['Ren kvart',3,5,'Åben og stærk.'],['Tritonus',3,6,'Præcis en halv oktav. Urolig.'],['Ren kvint',4,7,'Hul og solid. Rammen i de fleste akkorder.'],['Lille sekst',5,8,'Længselsfuld.'],['Stor sekst',5,9,'Varm og åben.'],['Lille septim',6,10,'Bluesagtig, vil gerne videre.'],['Stor septim',6,11,'Et halvt tonetrin fra oktaven.'],['Oktav',7,12,'Det samme nodenavn igen, bare lysere.']];
+const GAPS=[['Minor 2nd',1,1,'Two keys side by side. Tense.'],['Major 2nd',1,2,'The step between most notes of a scale.'],['Minor 3rd',2,3,'The sad one at the bottom of a minor chord.'],['Major 3rd',2,4,'The happy one at the bottom of a major chord.'],['Perfect 4th',3,5,'Open and strong.'],['Tritone',3,6,'Exactly half an octave. Restless.'],['Perfect 5th',4,7,'Hollow and solid. The frame of most chords.'],['Minor 6th',5,8,'Longing.'],['Major 6th',5,9,'Warm and open.'],['Minor 7th',6,10,'Bluesy, wants to move on.'],['Major 7th',6,11,'One half step short of home.'],['Octave',7,12,'The same note name again, twice as high in pitch.']];
 let gapNow=6;
 function gapView(){
   const [name,st,half,feel]=GAPS[gapNow], a=at('C'), b=up(a,st,half), A={h:'R',...a,u:2,k:0,t:'C'}, B={h:'R',...b,u:2,k:1,t:nm(b)};
-  return `${pills('gap',GAPS.map((g,i)=>[i,g[0]]),gapNow)}<h3 class="big">${name}: ${half}${half==1?' halvt tonetrin':' halve tonetrin'}</h3><p>${feel}</p>
-  <div class="two">${fig(sheet([A,B,{...A,k:2,u:4,t:''},{...B,k:2,u:4,t:'sammen'}],{gap:70}))}${fig(board(60,72,{60:{t:'C'},[midiN(b)]:{t:nm(b)}}))}</div>${hear([{t:0,m:[60],k:0},{t:1,m:[midiN(b)],k:1},{t:2,m:[60,midiN(b)],len:2,k:2}])}`;
+  return `${pills('gap',GAPS.map((g,i)=>[i,g[0]]),gapNow)}<h3 class="big">${name}: ${half} half step${half==1?'':'s'}</h3><p>${feel}</p>
+  <div class="two">${fig(sheet([A,B,{...A,k:2,u:4,t:''},{...B,k:2,u:4,t:'together'}],{gap:70}))}${fig(board(60,72,{60:{t:'C'},[midiN(b)]:{t:nm(b)}}))}</div>${hear([{t:0,m:[60],k:0},{t:1,m:[midiN(b)],k:1},{t:2,m:[60,midiN(b)],len:2,k:2}])}`;
 }
-const CHORDS={major:{name:'Dur',half:[4,7],roots:['C','D♭','D','E♭','E','F','F♯','G','A♭','A','B♭','B'],sign:'',say:'4 halve tonetrin og så 3. Lyder lyst.'},minor:{name:'Mol',half:[3,7],roots:['C','C♯','D','E♭','E','F','F♯','G','G♯','A','B♭','B'],sign:'m',say:'3 halve tonetrin og så 4. Lyder mørkere.'},dim:{name:'Formindsket',half:[3,6],roots:['C','C♯','D','D♯','E','F','F♯','G','G♯','A','B♭','B'],sign:'dim',say:'3 halve tonetrin og så 3 igen. Lyder spændt og vil videre.'}};
+const CHORDS={major:{name:'Major',half:[4,7],roots:['C','D♭','D','E♭','E','F','F♯','G','A♭','A','B♭','B'],sign:'',say:'4 half steps, then 3. Sounds bright.'},minor:{name:'Minor',half:[3,7],roots:['C','C♯','D','E♭','E','F','F♯','G','G♯','A','B♭','B'],sign:'m',say:'3 half steps, then 4. Sounds darker.'},dim:{name:'Diminished',half:[3,6],roots:['C','C♯','D','D♯','E','F','F♯','G','G♯','A','B♭','B'],sign:'dim',say:'3 half steps, then 3 again. Sounds tense and wants to move.'}};
 const chordNow={kind:'major',base:'C'};
 function chordView(){
   const c=CHORDS[chordNow.kind];if(!c.roots.includes(chordNow.base))chordNow.base=c.roots[[['C'],['C♯','D♭'],['D'],['D♯','E♭'],['E'],['F'],['F♯'],['G'],['G♯','A♭'],['A'],['B♭'],['B']].findIndex(x=>x.includes(chordNow.base))];
   const r=at(chordNow.base), ns=[r,up(r,2,c.half[0]),up(r,4,c.half[1])], ms=ns.map(midiN), hi=Math.max(72,ms[2]+(SEMI.includes(ms[2]%12)?0:1));
   return `${pills('kind',Object.entries(CHORDS).map(([v,x])=>[v,x.name]),chordNow.kind)}${pills('base',c.roots.map(x=>[x,x]),chordNow.base)}<h3 class="big">${chordNow.base}${c.sign}: ${ns.map(nm).join(', ')}</h3><p>${c.say}</p>
-  <div class="two">${fig(sheet([...ns.map((n,i)=>({h:'R',...n,u:2,k:i,t:nm(n)})),...ns.map(n=>({h:'R',...n,u:4,k:3}))],{gap:52}))}${fig(board(60,hi,Object.fromEntries(ms.map((m,i)=>[m,{t:'135'[i]}]))),'Højre hånd bruger finger 1, 3 og 5. Venstre hånd bruger 5, 3 og 1.')}</div>${hear([...ms.map((m,i)=>({t:i*.75,m:[m],len:.75,k:i})),{t:2.25,m:ms,len:3,k:3}])}`;
+  <div class="two">${fig(sheet([...ns.map((n,i)=>({h:'R',...n,u:2,k:i,t:nm(n)})),...ns.map(n=>({h:'R',...n,u:4,k:3}))],{gap:52}))}${fig(board(60,hi,Object.fromEntries(ms.map((m,i)=>[m,{t:'135'[i]}]))),'Right hand fingers 1, 3 and 5. The left hand uses 5, 3 and 1.')}</div>${hear([...ms.map((m,i)=>({t:i*.75,m:[m],len:.75,k:i})),{t:2.25,m:ms,len:3,k:3}])}`;
 }
-const LENS=[['Helnode',8,4],['Halvnode',4,2],['Fjerdedelsnode',2,1],['Ottendedelsnode',1,.5]];
+const LENS=[['Whole note',8,4],['Half note',4,2],['Quarter note',2,1],['Eighth note',1,.5]];
 function lensView(){
   return LENS.map(([name,u,b])=>{const n=4/b, it=[...Array(n)].map((_,i)=>({h:'R',d:32,u,k:i*(8/n),pair:u==1?(i%2?-1:1):0}));
-    return `<div class="len"><div><b>${name}</b><span>${b==.5?'et halvt slag':b==1?'1 slag':b+' slag'}</span></div>${fig(sheet(it,{places:8,gap:38,time:4}))}${hear([...[0,1,2,3].map(t=>({t,click:t?0:1})),...it.map((x,i)=>({t:i*b,m:[67],len:b*.95,k:x.k}))])}</div>`}).join('');
+    return `<div class="len"><div><b>${name}</b><span>${b==.5?'half a beat':b==1?'1 beat':b+' beats'}</span></div>${fig(sheet(it,{places:8,gap:38,time:4}))}${hear([...[0,1,2,3].map(t=>({t,click:t?0:1})),...it.map((x,i)=>({t:i*b,m:[67],len:b*.95,k:x.k}))])}</div>`}).join('');
 }
 const beats=(per,bars)=>{const it=[...Array(per*bars)].map((_,i)=>({h:'R',d:i%per?32:28,u:2,k:i,t:i%per+1}));return fig(sheet(it,{time:per,gap:44,bars:[...Array(bars-1)].map((_,i)=>per*(i+1))}))+hear(it.map((x,i)=>({t:i,m:[midiD(x.d)],len:.9,k:i,click:i%per?0:1})),HEAR,per==3?126:100)};
 const wh=(a,b,o={})=>span(a,b).map((d,i)=>({h:'R',d,u:2,k:i,...o}));
 const TOPICS={
-  keys:['Noder og tangenter','Læs noder','Musik bruger kun syv bogstaver. Lær ét mønster på klaveret, så kan du navngive hver tangent.',()=>`
-    <h3>Syv bogstaver, igen og igen</h3><p>De hvide tangenter hedder A, B, C, D, E, F og G. Efter G kommer A igen. Fra ét C til det næste er der en <b>oktav</b>: den samme tone, bare lysere. På dansk hedder tonen B normalt H, og B♭ hedder B. Her bruger vi de engelske navne, B og B♭.</p>
-    ${fig(board(48,71,{},true),'Tryk på tangenterne, og lyt.')}
-    <h3>Lad de sorte tangenter vise vej</h3><p>De sorte tangenter ligger i grupper på to og tre. C er altid den hvide tangent lige til venstre for en gruppe på to. F ligger altid lige til venstre for en gruppe på tre. Find de to, så er resten naboer.</p>
+  keys:['Notes and keys','Reading music','Music uses only seven letters. Learn one pattern on the piano and you can name every key.',()=>`
+    <h3>Seven letters, again and again</h3><p>The white keys are named A, B, C, D, E, F and G. After G comes A again. From one C to the next is an <b>octave</b>: the same note, only higher.</p>
+    ${fig(board(48,71,{},true),'Press the keys and listen.')}
+    <h3>Let the black keys show the way</h3><p>Black keys come in groups of two and three. C is always the white key just left of a group of two. F is always just left of a group of three. Find those two, and the rest are neighbours.</p>
     ${fig(board(48,71,{48:{t:'C'},53:{t:'F'},60:{t:'C'},65:{t:'F'}}))}`,
-    ['Der er syv bogstaver, og så begynder de forfra.','C ligger til venstre for to sorte tangenter, F til venstre for tre.','Til venstre er dybere, til højre er lysere.'],['Øv i Enkeltnoder','single']],
-  staff:['Nodelinjer og nøgler','Læs noder','Nodelinjerne er en stige. Hver linje og hvert mellemrum er ét trin, og nøglen fortæller, hvor stigen står.',()=>{const a=wh(28,35).map(x=>({...x,t:nameD(x.d)})), l=[...[28,32].map((d,i)=>({h:'R',d,u:2,k:i+2,t:''})),{h:'L',d:24,u:2,k:1},{h:'L',d:28,u:2,k:0}];return `
-    <h3>Ét trin ad gangen</h3><p>Gå fra en linje til mellemrummet over den, så er du på den næste hvide tangent. Gå fra en linje til den næste linje, så springer du én over. Derfor kan du læse på <b>afstand</b> og behøver ikke at navngive hver node.</p>
+    ['There are seven letters, then they start over.','C sits left of two black keys, F left of three.','Left is lower, right is higher.'],['Practise in Single notes','single']],
+  staff:['Staff and clefs','Reading music','The staff is a ladder. Every line and every space is one step, and the clef tells you where the ladder stands.',()=>{const a=wh(28,35).map(x=>({...x,t:nameD(x.d)})), l=[...[28,32].map((d,i)=>({h:'R',d,u:2,k:i+2,t:''})),{h:'L',d:24,u:2,k:1},{h:'L',d:28,u:2,k:0}];return `
+    <h3>One step at a time</h3><p>Go from a line to the space above it, and you move to the next white key. Go from a line to the next line, and you skip one. So you can read by <b>distance</b>, and do not need to name every note.</p>
     ${fig(sheet(a,{gap:54}))}${hear(inRow(a,.75))}
-    <h3>To nøgler, ét klaver</h3><p>G‑nøglen er mest til højre hånd og snor sig om linjen for G. F‑nøglen er mest til venstre hånd, og dens to prikker sidder om linjen for F. Midter-C ligger mellem dem på sin egen lille linje.</p>
-    ${fig(sheet(l.map(x=>({...x,f:x.h=='L'&&x.d==28?'':null})),{hands:['R','L'],gap:80}),'Midter-C i F‑nøglen, F i F‑nøglen, midter-C i G‑nøglen, G i G‑nøglen.')}${hear([[0,60],[1,53],[2,60],[3,67]].map(([k,m])=>({t:k,m:[m],k})))}
-    <h3>Pejlemærker slår remser</h3><p>Med en remse skal du tælle nedefra hver gang. Lær i stedet midter-C, G i G‑nøglen og F i F‑nøglen udenad, og tæl de få trin fra den nærmeste.</p>`},
-    ['Linje til mellemrum er et trin, linje til linje er et spring.','G‑nøglen viser G, F‑nøglen viser F.','Læs fra det nærmeste pejlemærke.'],['Øv pejlemærkerne','landmarks']],
-  rhythm:['Rytme','Læs noder','Pladsen på nodelinjerne siger, hvilken tangent det er. Nodens form siger, hvor længe den varer.',()=>`
-    <h3>Hver er halvt så lang som den før</h3><p>I 4/4 fylder en helnode hele takten. To halvnoder, fire fjerdedelsnoder eller otte ottendedelsnoder fylder lige så meget. Lyt til dem mod slaget.</p>${lensView()}
-    <h3>Prikker og pauser</h3><p>En prik efter en node gør den halvanden gang så lang: En halvnode er 2 slag, så en punkteret halvnode er 2 + 1 = 3 slag. En pause er stilhed med en længde. Du tæller den lige så omhyggeligt som en node.</p>
+    <h3>Two clefs, one keyboard</h3><p>The treble clef is mostly for the right hand and curls around the line for G. The bass clef is mostly for the left hand, and its two dots sit around the line for F. Middle C lies between them, on its own short line.</p>
+    ${fig(sheet(l.map(x=>({...x,f:x.h=='L'&&x.d==28?'':null})),{hands:['R','L'],gap:80}),'Middle C in the bass, F in the bass, middle C in the treble, G in the treble.')}${hear([[0,60],[1,53],[2,60],[3,67]].map(([k,m])=>({t:k,m:[m],k})))}
+    <h3>Landmarks beat rhymes</h3><p>A rhyme makes you count up from the bottom every time. Learn middle C, treble G and bass F by heart instead, and count the few steps from the nearest one.</p>`},
+    ['Line to space is a step, line to line is a skip.','Treble clef shows G, bass clef shows F.','Read from the nearest landmark.'],['Practise the landmarks','landmarks']],
+  rhythm:['Rhythm','Reading music','The place on the staff says which key. The shape of the note says how long.',()=>`
+    <h3>Each one is half the one before</h3><p>In 4/4, a whole note fills the bar. Two half notes, four quarter notes or eight eighth notes fill the same time. Listen to them against the beat.</p>${lensView()}
+    <h3>Dots and rests</h3><p>A dot after a note makes it half as long again: a half note is 2 beats, so a dotted half note is 2 + 1 = 3 beats. A rest is silence with a length. You count it just as carefully as a note.</p>
     ${(()=>{const it=[{h:'R',d:32,u:6,k:0,t:'1 2 3'},{h:'R',d:32,u:2,k:3,t:'4'},{h:'R',d:32,u:2,k:4,t:'1'},{h:'R',rest:1,k:5},{h:'R',d:32,u:4,k:6,t:'3 4'}];return fig(sheet(it,{places:8,gap:46,time:4,bars:[4]}))+hear([...[0,1,2,3,4,5,6,7].map(t=>({t,click:t%4?0:1})),{t:0,m:[67],len:2.9,k:0},{t:3,m:[67],len:.9,k:3},{t:4,m:[67],len:.9,k:4},{t:6,m:[67],len:1.9,k:6}])})()}`,
-    ['Helnode 4, halvnode 2, fjerdedel 1, ottendedel en halv.','En prik lægger halvdelen af nodens egen længde til.','Bliv ved med at tælle gennem pauserne.'],['Øv kun rytme','rhythm']],
-  touch:['Udtryk','Læs noder','Noderne siger, hvad du skal spille og hvornår. Nogle få små tegn siger, hvordan det skal lyde.',()=>{
+    ['Whole 4, half 2, quarter 1, eighth a half.','A dot adds half of the note\'s own length.','Keep counting through the rests.'],['Practise rhythm only','rhythm']],
+  touch:['Expression','Reading music','Notes say what to play and when. A few small signs say how it should sound.',()=>{
     const line=(o={})=>[28,29,30,31,32].map((d,k)=>({h:'R',d,u:2,k,...o})), play=(len,v)=>line().map((n,i)=>({t:i,m:[midiN(n)],len:i==4?Math.max(len,len>1?1.6:len):len,k:i,v}));return `
-    <h3>Kraftigt og svagt</h3><p><i>f</i> står for forte, som betyder kraftigt. <i>p</i> står for piano, som betyder svagt. Tegnet gælder, indtil der kommer et nyt. Det bliver kraftigt, når du trykker tangenten hurtigere ned, ikke når du presser, efter at den er nede.</p>
+    <h3>Loud and soft</h3><p><i>f</i> stands for forte, which is loud. <i>p</i> stands for piano, which is soft. The sign counts until the next one. Loud comes from pressing the key faster, not from pushing harder once it is down.</p>
     <div class="two">${fig(sheet(line(),{gap:44,dyn:'f'}),hear(play(1,1.15)))}${fig(sheet(line(),{gap:44,dyn:'p'}),hear(play(1,.4)))}</div>
-    <h3>Kort og sammenhængende</h3><p>En prik over eller under en node betyder <b>staccato</b>: Slip tidligt, så der er en lille stilhed før den næste node. En bue over eller under flere noder er en <b>legatobue</b>, og de spilles <b>legato</b>: Hold hver tangent, til den næste er trykket ned.</p>
+    <h3>Short and smooth</h3><p>A dot over or under a note means <b>staccato</b>: let go early, so there is a little silence before the next note. A curve over or under several notes is a <b>slur</b>, and they are played <b>legato</b>: hold each key until the next one goes down.</p>
     <div class="two">${fig(sheet(line({dot:1}),{gap:44}),hear(play(.35)))}${fig(sheet(line(),{gap:44,slur:[0,4]}),hear(play(1.08)))}</div>
-    <p>En prik ved siden af en node er noget andet. Den gør noden længere.</p>`},
-    ['<i>f</i> er kraftigt, <i>p</i> er svagt.','En prik over eller under betyder kort.','En bue betyder sammenhængende, uden huller.'],['Spil et stykke med de tegn','touch']],
-  time:['Taktarter','Læs noder','To tal i begyndelsen fortæller, hvordan du tæller.',()=>`
-    <h3>Øverst: hvor mange. Nederst: af hvad.</h3><p>Det øverste tal siger, hvor mange slag der er i hver takt. Det nederste siger, hvilken node der er ét slag: 4 betyder en fjerdedelsnode. Det første slag i hver takt er det stærkeste.</p>
-    <h3>4/4 er som at gå</h3>${beats(4,2)}<h3>3/4 er en vals</h3><p>Ét stærkt slag og to lette.</p>${beats(3,3)}`,
-    ['Det øverste tal tæller slagene i en takt.','Et 4-tal nederst betyder fjerdedelsnoder.','Læg lidt vægt på slag 1.'],['Spil et stykke i 3/4','waltz']],
-  signs:['Kryds og b\'er','Byggesten','Det mindste trin på klaveret er til den allernærmeste tangent, sort eller hvid. Det er et halvt tonetrin.',()=>{const a=[at('F'),at('F♯'),at('G')].map((n,i)=>({h:'R',...n,u:2,k:i,t:nm(n)})), b=[at('B'),at('B♭'),at('A')].map((n,i)=>({h:'R',...n,u:2,k:i,t:nm(n)}));return `
-    <h3>Halve og hele tonetrin</h3><p>Fra C til C♯ er der et halvt tonetrin. Fra C til D er der to halve, altså et <b>helt tonetrin</b>. Se godt efter: Der er ingen sort tangent mellem E og F eller mellem B og C, så der er kun et halvt tonetrin mellem dem.</p>
-    <h3>Kryds går op, b går ned</h3><p>Et kryds (♯) hæver en node et halvt tonetrin. Et b (♭) sænker den et halvt tonetrin. Et opløsningstegn (♮) sætter den tilbage til den hvide tangent. Tegnet gælder resten af takten.</p>
+    <p>A dot beside a note is something else. It makes the note longer.</p>`},
+    ['<i>f</i> is loud, <i>p</i> is soft.','A dot over or under means short.','A curve means smooth, with no gaps.'],['Play a piece with these signs','touch']],
+  time:['Time signatures','Reading music','Two numbers at the start tell you how to count.',()=>`
+    <h3>Top: how many. Bottom: of what.</h3><p>The top number says how many beats there are in each bar. The bottom number says which note is one beat: 4 means a quarter note. The first beat of each bar is the strongest.</p>
+    <h3>4/4 is a walk</h3>${beats(4,2)}<h3>3/4 is a waltz</h3><p>One strong beat and two light ones.</p>${beats(3,3)}`,
+    ['The top number counts the beats in a bar.','A 4 at the bottom means quarter notes.','Lean a little on beat 1.'],['Play a piece in 3/4','waltz']],
+  signs:['Sharps and flats','Building blocks','The smallest step on the piano is to the very next key, black or white. That is a half step.',()=>{const a=[at('F'),at('F♯'),at('G')].map((n,i)=>({h:'R',...n,u:2,k:i,t:nm(n)})), b=[at('B'),at('B♭'),at('A')].map((n,i)=>({h:'R',...n,u:2,k:i,t:nm(n)}));return `
+    <h3>Half steps and whole steps</h3><p>From C to C♯ is a half step. From C to D is two half steps, which is a <b>whole step</b>. Look closely: there is no black key between E and F or between B and C, so those are only a half step apart.</p>
+    <h3>Sharp goes up, flat goes down</h3><p>A sharp (♯) raises a note by a half step. A flat (♭) lowers it by a half step. A natural sign (♮) takes it back to the white key. The sign lasts to the end of the bar.</p>
     <div class="two">${fig(sheet(a,{gap:60}),hear(inRow(a)))}${fig(sheet(b,{gap:60}),hear(inRow(b)))}</div>
-    <h3>Én tangent, to navne</h3><p>Den sorte tangent mellem F og G hedder F♯, når du kommer op fra F, og G♭, når du kommer ned fra G. Samme tangent, samme lyd. Musikken vælger det navn, der passer til skalaen. På dansk hedder de også fis og ges.</p>
-    ${fig(board(60,71,{61:{n:'C♯'},63:{n:'D♯'},66:{n:'F♯'},68:{n:'G♯'},70:{n:'A♯'}},true),'Med kryds')}${fig(board(60,71,{61:{n:'D♭'},63:{n:'E♭'},66:{n:'G♭'},68:{n:'A♭'},70:{n:'B♭'}},true),'Med b\'er')}`},
-    ['Et halvt tonetrin er til den allernærmeste tangent.','♯ op, ♭ ned, ♮ tilbage igen.','Der er ingen sort tangent mellem E og F eller mellem B og C.'],['Spil stykker med kryds og b\'er','signs']],
-  scales:['Skalaer','Byggesten','En skala er en stige af toner fra én tone til den samme en oktav højere. Vælg en for at se den, høre den og spille den.',scaleView,
-    ['En durskala har halve tonetrin efter 3. og 7. tone.','Hvert bogstav bruges én gang, så navnene kommer altid i rækkefølge.','Lær fingrene langsomt. De er de samme i alle tempoer.']],
-  circle:['Tonearter og cirklen','Byggesten','Hvis et stykke bruger tonerne fra G‑dur, står det i tonearten G‑dur. De faste fortegn i begyndelsen af hver linje siger det én gang for alle.',()=>`
-    <h3>Kvintcirklen</h3><p>Gå én plads med uret, så begynder du en kvint højere og får ét kryds mere. Gå den anden vej, så får du ét b mere. Tryk dig rundt, og hold øje med nodelinjerne.</p>${ringView()}
-    <h3>Læs det hurtigt</h3><p>Med kryds går du et halvt tonetrin op fra det sidste kryds, så har du dur-tonearten. Med b'er er det næstsidste b tonearten. Ét b er F‑dur, den skal du bare huske.</p>`,
-    ['De faste fortegn gælder hele stykket.','Kryds kommer i rækkefølgen F C G D A E B, b\'er i den modsatte rækkefølge.','Hver dur-toneart deler faste fortegn med en mol-toneart.'],['Øv i denne toneart','ring']],
-  gaps:['Intervaller','Byggesten','Et interval er afstanden mellem to toner. Melodier og akkorder er bygget af dem.',()=>`
-    <h3>Tæl først bogstaver, så halve tonetrin</h3><p>Tæl bogstaverne, og tag begge ender med: C til G er C, D, E, F, G, altså fem, så det er en kvint. Antallet af halve tonetrin fortæller, hvilken slags det er, for eksempel stor eller lille.</p>${gapView()}`,
-    ['Tæl begge ender med: C til E er en terts.','Lille er et halvt tonetrin mindre end stor.','Kvarter, kvinter og oktaver kaldes rene.']],
-  chords:['Akkorder','Byggesten','Spil hver anden tone i en skala, tre i alt, så har du en treklang: den grundlæggende akkord.',()=>`
-    <h3>Grundtone, terts og kvint</h3><p>Akkorden er opkaldt efter sin nederste tone, grundtonen. Den midterste tone bestemmer stemningen: Flyt den et halvt tonetrin ned, så bliver en durakkord til mol.</p>${chordView()}
-    <h3>Samme toner, ny rækkefølge</h3><p>C, E, G er stadig en C-akkord, hvis du lægger C øverst: E, G, C. Det hedder en <b>omvending</b>. Så slipper hånden for at springe, når akkorderne skifter.</p>
-    ${(()=>{const v=[[28,30,32],[30,32,35],[32,35,37]], w=['Grundtonen nederst','Tertsen nederst','Kvinten nederst'];return fig(sheet(v.flatMap((c,k)=>c.map(d=>({h:'R',d,u:4,k}))),{gap:86}),w.slice(0,2).join(', ')+' og '+w[2].toLowerCase().replace(/^./,c=>c.toUpperCase())+'.')+hear(v.map((c,k)=>({t:k*2,m:c.map(midiD),len:2,k})))})()}`,
-    ['En treklang er hver anden tone: 1, 3 og 5.','Tertsen gør den til dur eller mol.','Omvendinger er de samme toner i en ny rækkefølge.'],['Spil stykker med akkorder','chords']]
+    <h3>One key, two names</h3><p>The black key between F and G is F♯ when you come up from F, and G♭ when you come down from G. Same key, same sound. The music picks the name that fits the scale.</p>
+    ${fig(board(60,71,{61:{n:'C♯'},63:{n:'D♯'},66:{n:'F♯'},68:{n:'G♯'},70:{n:'A♯'}},true),'With sharps')}${fig(board(60,71,{61:{n:'D♭'},63:{n:'E♭'},66:{n:'G♭'},68:{n:'A♭'},70:{n:'B♭'}},true),'With flats')}`},
+    ['A half step is to the very next key.','♯ up, ♭ down, ♮ back again.','E to F and B to C have no black key between them.'],['Play pieces with sharps and flats','signs']],
+  scales:['Scales','Building blocks','A scale is a ladder of notes from one note to the same note an octave higher. Pick one to see it, hear it and play it.',scaleView,
+    ['A major scale has half steps after the 3rd and 7th notes.','Every letter is used once, so the names always run in order.','Learn the fingers slowly. They stay the same at any speed.']],
+  circle:['Keys and the circle','Building blocks','If a piece uses the notes of G major, it is in the key of G major. The signs at the start of each line say so once and for all.',()=>`
+    <h3>The circle of fifths</h3><p>Go one place clockwise, and you start five notes higher and get one more sharp. Go the other way, and you get one more flat. Press around it and watch the staff.</p>${ringView()}
+    <h3>Reading it fast</h3><p>With sharps, go a half step up from the last sharp, and you have the major key. With flats, the last flat but one is the key. One flat is F major, that one you just know.</p>`,
+    ['The signature counts for the whole piece.','Sharps come in the order F C G D A E B, flats in the opposite order.','Every major key shares its signature with a minor key.'],['Practise in this key','ring']],
+  gaps:['Intervals','Building blocks','An interval is the distance between two notes. Melodies and chords are made of them.',()=>`
+    <h3>First count letters, then half steps</h3><p>Count the letters, with both ends included: C to G is C, D, E, F, G, so it is a 5th. Then the number of half steps tells you which kind it is, for example major or minor.</p>${gapView()}`,
+    ['Count both ends: C to E is a 3rd.','Minor is a half step smaller than major.','4ths, 5ths and octaves are called perfect.']],
+  chords:['Chords','Building blocks','Play every other note of a scale, three in all, and you have a triad: the basic chord.',()=>`
+    <h3>Root, third and fifth</h3><p>The chord is named after its lowest note, the root. The middle note decides the mood: move it a half step down, and a major chord turns minor.</p>${chordView()}
+    <h3>Same notes, new order</h3><p>C, E, G is still a C chord if you put C on top: E, G, C. That is an <b>inversion</b>. It saves your hand from jumping when the chords change.</p>
+    ${(()=>{const v=[[28,30,32],[30,32,35],[32,35,37]], w=['Root at the bottom','Third at the bottom','Fifth at the bottom'];return fig(sheet(v.flatMap((c,k)=>c.map(d=>({h:'R',d,u:4,k}))),{gap:86}),w.join(', then ').toLowerCase().replace(/^./,c=>c.toUpperCase())+'.')+hear(v.map((c,k)=>({t:k*2,m:c.map(midiD),len:2,k})))})()}`,
+    ['A triad is every other note: 1, 3 and 5.','The third makes it major or minor.','Inversions are the same notes in a new order.'],['Play pieces with chords','chords']]
 };
 const topicIds=Object.keys(TOPICS);
 {const groups=[...new Set(topicIds.map(k=>TOPICS[k][1]))];
@@ -1465,8 +1508,8 @@ $('tnav').innerHTML=groups.map(g=>`<fieldset data-cap="${g}"><legend>${g}</legen
 function lesson(){
   demoStop();plays.clear();follow1=null;
   const id=radio('topic'), [name,,lead,body,short,go]=TOPICS[id], next=topicIds[topicIds.indexOf(id)+1];
-  $('tbody').innerHTML=`<h2>${name}</h2><p class="lead">${lead}</p>${body()}<div class="short"><h3>Kort sagt</h3><ul>${short.map(x=>`<li>${x}</li>`).join('')}</ul></div>
-  <div class="row">${!go||go[1]=='ring'&&!ringKey()?'':`<button type="button" class="hear" data-try="${go[1]}">${go[1]=='ring'?`Øv i ${KEYS[ringKey()].name}`:go[0]}</button>`}${next?`<button type="button" class="hear dark" data-next="${next}">Næste: ${TOPICS[next][0]}</button>`:''}</div>`;
+  $('tbody').innerHTML=`<h2>${name}</h2><p class="lead">${lead}</p>${body()}<div class="short"><h3>In short</h3><ul>${short.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+  <div class="row">${!go||go[1]=='ring'&&!ringKey()?'':`<button type="button" class="hear" data-try="${go[1]}">${go[1]=='ring'?`Practise in ${KEYS[ringKey()].name}`:go[0]}</button>`}${next?`<button type="button" class="hear dark" data-next="${next}">Next: ${TOPICS[next][0]}</button>`:''}</div>`;
 }
 $('tnav').addEventListener('change',()=>{lesson();document.querySelector('main').scrollTop=0;save()});
 // Changing a choice inside a lesson keeps the reader's place on the page.
@@ -1488,7 +1531,7 @@ $('tbody').addEventListener('click',e=>{
 $('tbody').addEventListener('keydown',e=>{const g=e.target.closest('[data-ring]');if(g&&(e.key=='Enter'||e.key==' ')){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 // A key pressed on the piano while reading: it lights up, and in Scales it is checked against the scale.
 function theoryKey(m){demoStop();const ok=radio('topic')=='scales'?alongScale(m):true;flash(m,ok!==false)}
-const LONG={R:'højre hånd',L:'venstre hånd',B:'begge hænder'};
+const LONG={R:'right hand',L:'left hand',B:'both hands'};
 // On a phone 88 keys are too thin to hit, so the keyboard zooms in on the notes in use. The rest is a swipe away.
 function fit(){
   const ks=$('keys');if(innerWidth>640){ks.style.width='';return}
@@ -1500,9 +1543,9 @@ function fit(){
   const n=Math.min(17,Math.max(12,hi-lo+2));
   ks.style.width=52/n*100+'%';$('kb').scrollLeft=((lo+hi)/2+.5-n/2-5)/52*ks.offsetWidth;
 }
-const labels=()=>{$('bpmo').value=$('bpm').value+' BPM';$('spdo').value=$('spd').value+' noder/min';const k=$('tune').value, tune=TUNES[k], hand=LONG[$('hands').value];{const [why,items]=STAGES[$('lv').value];$('lvpic').innerHTML=`<i>${sheet(items,{gap:44})}</i><small>${why}</small>`}$('lvpic').hidden=!!tune;
+const labels=()=>{$('bpmo').value=$('bpm').value+' BPM';$('spdo').value=$('spd').value+' notes/min';const k=$('tune').value, tune=TUNES[k], hand=LONG[$('hands').value];{const [why,items]=STAGES[$('lv').value];$('lvpic').innerHTML=`<i>${sheet(items,{gap:44})}</i><small>${why}</small>`}$('lvpic').hidden=!!tune;
   for(const i of ['lv','meter','bars'])$(i).disabled=!!tune;$('hands').disabled=k=='rhythm';$('scale').disabled=!!tune||k=='rhythm';$('pace').disabled=k=='rhythm';$('fresh').disabled=!!tune;
-  $('open').textContent=tune?`${tune.name}, ${hand}`:k=='rhythm'?`Rytme, niveau ${$('lv').value}, ${$('bars').value} takter`:`Niveau ${$('lv').value}, ${hand}, ${$('bars').value} takter${KEYS[$('scale').value]?', '+KEYS[$('scale').value].name:''}`;rows()};
+  $('open').textContent=tune?`${tune.name}, ${hand}`:k=='rhythm'?`Rhythm, stage ${$('lv').value}, ${$('bars').value} bars`:`Stage ${$('lv').value}, ${hand}, ${$('bars').value} bars${KEYS[$('scale').value]?', '+KEYS[$('scale').value].name:''}`;rows()};
 function show(m){
   halt();if(F)cancelAnimationFrame(F.raf);F=null;document.body.classList.remove('flowing');clearTimeout(timer);clear();mode=m;fade();for(const k of document.querySelectorAll('#keys .from'))k.classList.remove('from');railShow(false);
   demoStop();document.body.classList.toggle('intheory',m=='theory');
@@ -1536,14 +1579,14 @@ for(const i of ['tune','lv','scale','hands','meter','bars','expr'])$(i).addEvent
 const idle=()=>{save();rows();if(!P)return;halt();P.notes.forEach(n=>{n.st='';n.tag=null});engrave();$('report').innerHTML=about();tell('smsg',ready())};
 for(const i of ['strict','pace','ahead','fing'])$(i).addEventListener('change',idle);
 for(const i of ['from','to'])$(i).addEventListener('change',()=>{if(+$('from').value>+$('to').value)$(i=='from'?'to':'from').value=$(i).value;idle()});
-for(const i of ['fclef','range'])$(i).addEventListener('change',()=>{const p=PRESET[$('range').value];if(i=='range'&&p)$('reach').value=p.join();save();fit();if(i=='range'&&!p)ownRange();if(F)tell('fmsg','Dit valg gælder fra næste runde.');else flowStop()});
+for(const i of ['fclef','range','flen','leap'])$(i).addEventListener('change',()=>{const p=PRESET[$('range').value];if(i=='range'&&p)$('reach').value=p.join();save();fit();if(i=='range'&&!p)ownRange();if(F)tell('fmsg','Your choice counts from the next round.');else flowStop()});
 $('bpm').addEventListener('input',()=>{labels();save();if(run){run.b0=beat();run.t0=now();run.bpm=+$('bpm').value}});
 $('spd').addEventListener('input',()=>{labels();save()});
 $('fresh').addEventListener('click',newPiece);$('open').addEventListener('click',()=>fold($('piece').hidden));
 for(const [i,k] of [['play','play'],['listen','listen']])$(i).addEventListener('click',()=>{const same=run&&(run.kind=='wait'?'play':run.kind)==k;halt();if(same){P.notes.forEach(n=>{n.st='';n.tag=null});engrave();$('report').innerHTML=about();tell('smsg',ready())}else begin(k)});
 $('smaller').addEventListener('click',()=>step(-1));$('bigger').addEventListener('click',()=>step(1));
-$('fgo').addEventListener('click',()=>F?flowStop():flowStart());
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&run){halt();tell('smsg','Stoppet. Tryk på Start for at spille igen.')}});
+$('fgo').addEventListener('click',()=>!F?flowStart():F.size==Infinity&&F.used&&F.hit+F.missed.length?flowResult():flowStop());
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&run){halt();tell('smsg','Stopped. Press Start to play again.')}});
 let wide=0, high=0;
 const ro=new ResizeObserver(()=>{const m=document.querySelector('main'), w=m.clientWidth, h=m.clientHeight, same=w==wide;m.style.setProperty('--mh',h-20+'px');document.body.style.setProperty('--mtop',Math.round(m.getBoundingClientRect().top)+'px');if(same&&h==high)return;wide=w;high=h;if(same){if(mode=='single'||mode=='stream')resize(zoom);return}fit();if(mode=='single'&&q)redraw();if(mode=='sight')engrave();if(mode=='stream')resize(zoom);if(mode=='stats')report()});
 ro.observe(document.querySelector('main'));
