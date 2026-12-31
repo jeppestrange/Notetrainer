@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A practice page for learning to read piano notes, with a practice calendar, statistics for each note and three modes: naming single notes, sight reading a randomly generated piece at one of six stages with an adjustable metronome, and a note stream where notes slide in on the grand staff. You answer on an on-screen piano or a digital piano over MIDI. White or dark page with sheet music above an 88-key piano. Sight-reading trainer, note flashcards.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:wght@700&family=Source+Sans+3:wght@400;600&display=swap">
-<link rel="stylesheet" href="style-663c58.css">
+<link rel="stylesheet" href="style-f1cf6d.css">
 </head>
 <body>
 <header>
@@ -64,8 +64,6 @@
 <button id="open" type="button" aria-expanded="false" aria-controls="piece">Piece</button>
 <button id="fresh" type="button">New piece</button>
 <button id="listen" type="button" title="Plays the piece for you at the chosen tempo">▶ Hear the piece</button>
-<label><input type="checkbox" id="metro" checked>Metronome</label>
-<label title="The red line that shows where you are in the music"><input type="checkbox" id="line" checked>Beat line</label>
 <label for="bpm">Tempo <input type="range" id="bpm" min="40" max="160" value="60"><output id="bpmo" for="bpm">60 BPM</output></label>
 </div>
 <div class="tools" id="piece">
@@ -79,17 +77,20 @@
 <label>Scale <select id="scale"><option value="auto">Follows the stage</option><option value="C">C major</option><option value="G">G major</option><option value="F">F major</option><option value="D">D major</option><option value="Bb">B♭ major</option><option value="Am">A minor</option><option value="Em">E minor</option><option value="Dm">D minor</option></select></label>
 <label>Time <select id="meter"><option value="4">4/4</option><option value="3">3/4</option></select></label>
 <h3>How you play it</h3>
+<label><input type="checkbox" id="metro" checked>Metronome</label>
+<label title="The red line that shows where you are in the music"><input type="checkbox" id="line" checked>Beat line</label>
 <label>Checking <select id="strict"><option value="loose">Loose</option><option value="medium" selected>Medium</option><option value="strict">Strict</option></select></label>
 <label>Pace <select id="pace"><option value="beat">With the beat</option><option value="wait">Wait for me</option></select></label>
 <label>Bars <select id="from" aria-label="First bar"></select> to <select id="to" aria-label="Last bar"></select></label>
 <label><input type="checkbox" id="again">Repeat</label>
 <label title="Shows which finger to start with. 1 is the thumb, 5 is the little finger"><input type="checkbox" id="fing" checked>Starting finger</label>
 <label title="The bar you are playing fades out, so your eyes move on to the next one"><input type="checkbox" id="ahead">Read ahead</label>
+<label title="From stage 4, random pieces show how to play the notes: loud or soft, short or smooth"><input type="checkbox" id="expr" checked>Loud, soft, slurs</label>
 </div>
 </div>
 <p id="smsg" class="msg" aria-live="polite"></p>
 </div>
-<p id="report" aria-live="polite"></p>
+<details id="tip"><summary><span>Read more</span></summary><p id="report" aria-live="polite"></p></details>
 <div id="next" hidden><p aria-live="polite"></p><button type="button"></button></div>
 <div class="music" id="score"></div>
 </div>
@@ -110,12 +111,12 @@
 </div>
 </section>
 <section id="stats" hidden>
-<div id="nav" class="nav"><fieldset id="from-mode"><legend>Show practice from</legend>
+<div id="nav" class="nav"><fieldset id="from-mode" data-cap="Practice from"><legend>Show practice from</legend>
 <label><input type="radio" name="src" id="src-all" value="all" checked><span>Everything</span></label>
 <label><input type="radio" name="src" id="src-stream" value="stream"><span>Note stream</span></label>
 <label><input type="radio" name="src" id="src-sight" value="sight"><span>Sight reading</span></label>
 </fieldset>
-<fieldset id="views"><legend>Part of Progress</legend>
+<fieldset id="views" data-cap="Show"><legend>Part of Progress</legend>
 <label><input type="radio" name="view" id="v-now" value="now" checked><span>Overview</span></label>
 <label><input type="radio" name="view" id="v-sides" value="sides"><span>Strong and weak</span></label>
 <label><input type="radio" name="view" id="v-notes" value="notes"><span>Every note</span></label>
@@ -168,7 +169,7 @@
 <script>
 /* Kept apart from the app, so it works even when the app does not. If the app did not start: load once more, then open the last version that worked, then say so. */
 (()=>{
-  const app='app-663c58.js', file='app-663c58.js', spare=/last-good/.test(location.pathname), S=sessionStorage, get=k=>{try{return S.getItem('nodetraener-'+k)}catch{return null}}, put=(k,v)=>{try{S.setItem('nodetraener-'+k,v)}catch{}};
+  const app='app-f1cf6d.js', file='app-f1cf6d.js', spare=/last-good/.test(location.pathname), S=sessionStorage, get=k=>{try{return S.getItem('nodetraener-'+k)}catch{return null}}, put=(k,v)=>{try{S.setItem('nodetraener-'+k,v)}catch{}};
   const bar=(html,css)=>{const d=document.createElement('div');d.id='rescue';d.setAttribute('role','status');d.style.cssText='position:relative;z-index:99;padding:12px 20px;background:#fff4d6;color:#151213;font:17px/1.45 "Source Sans 3",system-ui,sans-serif;'+(css||'');d.innerHTML=html;document.body.prepend(d);return d};
   if(spare&&!get('failed')){location.replace('./');return}
   addEventListener('load',()=>setTimeout(async()=>{
@@ -189,6 +190,6 @@
   },400));
 })();
 </script>
-<script src="app-663c58.js"></script>
+<script src="app-f1cf6d.js"></script>
 </body>
 </html>
