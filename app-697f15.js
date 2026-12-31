@@ -25,9 +25,11 @@ function draw(){
   $('staff').style.height=Math.min(room,Math.max(60,(wideRoom-34)/W*tall))+'px';
   $('staff').setAttribute('viewBox',`0 0 ${W} ${tall}`);
   $('staff').innerHTML=staves(hands,S,x1,W-2,0)+rule(W-2,btm(hands[0],S,both)-4*S,W-2,btm(hands[hands.length-1],S,both),2)
-    +`<g class="n">${noteSvg({h,d:staffOf(h).bottom+q.step,u:2,st:''},draw.x=W*.56,btm(h,S,both),S)}</g>`;
+    +(q.from==null?'':`<g class="from">${noteSvg({h,d:q.from,u:2,st:''},W*.4,btm(h,S,both),S)}</g>`)
+    +`<g class="n">${noteSvg({h,d:staffOf(h).bottom+q.step,u:2,st:''},draw.x=W*(q.from==null?.56:.6),btm(h,S,both),S)}</g>`;
   $('staff').setAttribute('class','');
-  $('staff').setAttribute('aria-label',`${CLEFS[q.clef].name}, note ${place(q.step)}`);
+  for(const k of document.querySelectorAll('#keys .from'))k.classList.remove('from');if(q.from!=null&&key(midiD(q.from)))key(midiD(q.from)).classList.add('from');
+  $('staff').setAttribute('aria-label',`${CLEFS[q.clef].name}, ${q.from==null?'':`first note ${place(q.from-staffOf(h).bottom)}, `}${q.from==null?'':'next '}note ${place(q.step)}`);
 }
 // How each note went over the last 30 days: [asked, right first time, answer ms, answers timed]
 function lately(){
@@ -45,12 +47,13 @@ function weakest(){
 // Any note can come, but the ones missed often or found slowly come up to about six times as often.
 function pickNote(list,avoid){
   const o=lately(), c=list.length>1?list.filter(x=>x.h+x.d!=avoid):list;
-  const w=c.map(x=>{const a=o[x.h+x.d];return a?1+4*(a[0]-a[1])/a[0]*Math.min(1,a[0]/4)+(a[3]?Math.min(1,Math.max(0,a[2]/a[3]/1000-2)/4):0):1});
+  const w=c.map(x=>{if(growing())return 5-(learnt[x.h+x.d]||0);const a=o[x.h+x.d];return a?1+4*(a[0]-a[1])/a[0]*Math.min(1,a[0]/4)+(a[3]?Math.min(1,Math.max(0,a[2]/a[3]/1000-2)/4):0):1});
   let z=Math.random()*w.reduce((a,b)=>a+b,0), i=0;while(i<c.length-1&&(z-=w[i])>0)i++;
   return c[i];
 }
 const span=(a,b)=>[...Array(b-a+1)].map((_,i)=>a+i);
 function choices(){
+  if($('pool').value=='grow')return inPlay();
   const clef=radio('clef'), hs=clef=='both'?['R','L']:[clef=='treble'?'R':'L'], p=$('pool').value;
   const full=hs.flatMap(h=>(h=='R'?span(28,39):span(17,28)).map(d=>({h,d})));
   if(p=='weak'){const k=weakest(), some=full.filter(x=>k.includes(x.h+x.d));return some.length?some:full}
@@ -84,9 +87,35 @@ function resize(z){
 const step=n=>{const at=sized();resize(n>0?SIZES.find(z=>z>zoom)||zoom:SIZES.filter(z=>z<at-.01).pop()||SIZES[0]);save()};
 
 const bests=()=>store.read('nodetraener-best')||{};
-function newRound(){rows();round={size:+$('rounds').value,done:0,ok:0,t0:now(),over:0};next()}
+/* Step by step: three notes to begin with. A note is learned after three right first tries, and there are never more than about two new ones at a time.
+   The name on the keys fades as the note is learned, and comes back a little after a mistake. */
+const LEARN='nodetraener-learn', SURE=3;
+let learnt={};
+function inPlay(){
+  const c=radio('clef'), out=[];let open=0;
+  const order=c=='treble'?span(28,39).map(d=>({h:'R',d})):c=='bass'?span(17,28).reverse().map(d=>({h:'L',d})):span(0,11).flatMap(i=>[{h:'R',d:28+i},{h:'L',d:28-i}]);
+  for(const x of order){out.push(x);if(!((learnt[x.h+x.d]||0)>=SURE))open++;if(open>=2&&out.length>=3)break}
+  return out;
+}
+const growing=()=>mode=='single'&&$('ask').value=='name'&&$('pool').value=='grow';
+function fade(){
+  const low={};if(growing())for(const x of inPlay()){const n=nameD(x.d);low[n]=Math.min(low[n]==null?SURE:low[n],learnt[x.h+x.d]||0)}
+  for(const b of document.querySelectorAll('#keys b'))b.style.setProperty('--seen',[1,.6,.3,0][low[b.textContent]||0]);
+}
+/* Distance between notes: each new note is found from the one before, by counting lines and spaces. */
+const DIST=['','a step','a skip','a 4th','a 5th'], far=k=>k?`${DIST[Math.abs(k)]} ${k>0?'up':'down'}`:'the same note';
+let trail=0; // how many notes in this hand so far
+function nextFrom(){
+  const hs={both:['R','L'],treble:['R'],bass:['L']}[radio('clef')];
+  let h=q&&q.clef=='bass'?'L':'R', d=q&&staffOf(h).bottom+q.step;
+  const [lo,hi]=h=='R'?[28,39]:[17,28];
+  if(!hs.includes(h)||d==null||q.from==null||d<lo||d>hi||trail>=8){trail=0;h=hs.length<2?hs[0]:q&&q.from!=null&&h=='R'?'L':'R';d=h=='R'?30+Math.floor(Math.random()*7):20+Math.floor(Math.random()*7)}
+  const [a,b]=h=='R'?[28,39]:[17,28], can=[1,-1,1,-1,2,-2,2,-2,3,-3,4,-4].filter(k=>d+k>=a&&d+k<=b), k=can[Math.floor(Math.random()*can.length)];
+  trail++;return {h,d:d+k,from:d};
+}
+function newRound(){trail=0;if(q)q.from=null;$('pool').disabled=$('ask').value=='dist';rows();fade();round={size:+$('rounds').value,done:0,ok:0,t0:now(),over:0};next()}
 function endRound(){
-  const sec=Math.round(now()-round.t0), id=[radio('clef'),$('pool').value,round.size].join('-'), b=bests(), was=b[id], top=!was||round.ok>was.ok||round.ok==was.ok&&sec<was.sec;
+  const sec=Math.round(now()-round.t0), id=[radio('clef'),$('ask').value=='dist'?'dist':$('pool').value,round.size].join('-'), b=bests(), was=b[id], top=!was||round.ok>was.ok||round.ok==was.ok&&sec<was.sec;
   if(top){b[id]={ok:round.ok,sec};store.write('nodetraener-best',b)}
   round.over=now();locked=true;
   say(`${round.ok} of ${round.size} right first time in ${sec} seconds. ${top?(was?'New personal best!':'That is your first result.'):`Your best is ${was.ok} in ${was.sec} seconds.`} Press any key for a new round.`,top?'yes':'');
@@ -104,11 +133,14 @@ function next(was){
   clearTimeout(timer);
   if(mode!='single')return;
   if(round.size&&round.done>=round.size)return endRound();
-  const n=pickNote(choices(),q&&(q.clef=='treble'?'R':'L')+(staffOf(q.clef=='treble'?'R':'L').bottom+q.step));
-  q={clef:n.h=='R'?'treble':'bass',step:n.d-staffOf(n.h).bottom};
+  const dist=$('ask').value=='dist', n=dist?nextFrom():pickNote(choices(),q&&(q.clef=='treble'?'R':'L')+(staffOf(q.clef=='treble'?'R':'L').bottom+q.step));
+  q={clef:n.h=='R'?'treble':'bass',step:n.d-staffOf(n.h).bottom,from:dist?n.from:null};
+  const fresh=growing()&&learnt[n.h+n.d]==null;fade();
   locked=false;clear();draw();shown=now();first=true;
   const nr=round.size?` Note ${round.done+1} of ${round.size}.`:'';
-  if(typeof was=='string')say(`${was} was right.${nr||' Next note?'}`,'yes');
+  if(fresh)say(`New note: ${nameOf(q)}, ${place(q.step)}. Find it on the piano.${nr}`);
+  else if(dist)say(`${trail<2?`Start from ${nameD(n.from)}, the note on the left.`:`Now from ${nameD(n.from)}.`} How far is it to the next note? Press that key.${nr}`);
+  else if(typeof was=='string')say(`${was} was right.${nr||' Next note?'}`,'yes');
   else say(!round.done&&$('pool').value=='weak'&&!weakest().length?'No weak notes found yet, so all notes are in play.':`Which note is this? Press the key.${nr}`);
 }
 // Every way of playing ends here: m is the MIDI number of the key, and the octave has to match.
@@ -119,15 +151,17 @@ function played(m,v){
   if(mode=='menu'||mode=='stats')return flash(m,true);
   if(round.over&&now()-round.over>1)return newRound();
   if(locked)return;
-  const n=N[SEMI.indexOf(m%12)], want=midiOf(q), r=nameOf(q);
+  const n=N[SEMI.indexOf(m%12)], want=midiOf(q), r=nameOf(q), hand0=q.clef=='treble'?'R':'L';
   clear();light(m,m==want);
   const hand=q.clef=='treble'?'R':'L';
   if(m!=want)first=false;
   if(m==want){
     locked=true;round.done++;if(first)round.ok++;$('staff').querySelectorAll('.ghost').forEach(e=>e.remove());$('staff').setAttribute('class','right');
+    if(growing()){const k=hand0+(staffOf(hand0).bottom+q.step), was=learnt[k]||0;learnt[k]=first?Math.min(SURE,was+1):Math.max(0,was-1);store.write(LEARN,learnt);fade()}
+    if(q.from!=null){const k=staffOf(hand0).bottom+q.step-q.from;say(`Correct! ${nameD(q.from)} to ${r} is ${far(k)}${Math.abs(k)<3?`, also called a ${Math.abs(k)==1?'2nd':'3rd'}`:''}.`,'yes')}else
     say(`Correct! ${r} is ${place(q.step)}.`,'yes');
-    timer=setTimeout(()=>next(r),250); // just long enough to see the green
-  }else say(!n?'That is a black key. Try a white one.':n==r?`${n} is the right note in the wrong octave. Play it ${m>want?'lower':'higher'}.`:`Not ${n}. Try again.`,'no');
+    timer=setTimeout(()=>next(r),q.from==null?250:700); // just long enough to see the green
+  }else say(!n?'That is a black key. Try a white one.':n==r?`${n} is the right note in the wrong octave. Play it ${m>want?'lower':'higher'}.`:q.from!=null?`Not ${n}. The note is ${far(staffOf(hand0).bottom+q.step-q.from)} from ${nameD(q.from)}.`:`Not ${n}. Try again.`,'no');
   if(m!=want){const both=radio('clef')=='both', S=both?18:26;ghost($('staff'),hand,m,draw.x+3.4*S,btm(hand,S,both),S)};
 }
 let access=null;
@@ -350,6 +384,41 @@ const TUNES={
   star:{name:'Twinkle, Twinkle',top:'0:2 0:2 4:2 4:2|5:2 5:2 4:4|3:2 3:2 2:2 2:2|1:2 1:2 0:4|4:2 4:2 3:2 3:2|2:2 2:2 1:4|4:2 4:2 3:2 3:2|2:2 2:2 1:4|0:2 0:2 4:2 4:2|5:2 5:2 4:4|3:2 3:2 2:2 2:2|1:2 1:2 0:4',low:'0|3 0|3 0|4 0|0 3|0 4|0 3|0 4|0|3 0|3 0|4 0'},
   bells:{name:'Jingle Bells',top:'2:2 2:2 2:4|2:2 2:2 2:4|2:2 4:2 0:3 1:1|2:8|3:2 3:2 3:3 3:1|3:2 2:2 2:2 2:1 2:1|2:2 1:2 1:2 2:2|1:4 4:4|2:2 2:2 2:4|2:2 2:2 2:4|2:2 4:2 0:3 1:1|2:8|3:2 3:2 3:3 3:1|3:2 2:2 2:2 2:1 2:1|4:2 4:2 3:2 1:2|0:8',low:'0|0|0|0|3|0|4|4|0|0|0|0|3|0|4|0'}
 };
+/* How a random piece is built. A pattern of one bar comes again, often moved up or down (a sequence). Four bars make a phrase.
+   A phrase ends open, like a question, or at home, like an answer, and whole phrases come back. ! means it ends at home. */
+const FORM={4:'A!',8:'A A!',12:'A B A!',16:'A A! B A!',20:'A A! B C A!',24:'A A! B C! D A!'};
+function motif(len,lv,size){
+  const beat=rhythm(len,lv), n=beat.filter(x=>x>0).length, dir=pick([1,-1]), turn=pick([n,n,Math.ceil(n/2)]), steps=[];
+  for(let i=1;i<n;i++)steps.push(i<turn?dir:-dir);
+  if(lv>1&&steps.length){const i=Math.floor(Math.random()*steps.length);steps[i]*=lv>3&&Math.random()<.3?3:2}
+  if(steps.length>2&&Math.random()<.25)steps[0]=0; // a note said twice
+  const shape=[0];for(const s of steps)shape.push(shape[shape.length-1]+s);
+  return Math.max(...shape)-Math.min(...shape)<=size?{beat,shape}:null;
+}
+function tuneful(h,lv,key,bars,len){
+  const [lo,hi]=rangeOf(h,lv), all=span(lo,hi), leap=[,1,2,2,4,4,4][lv], deg=d=>((d-key.tonic)%7+7)%7, homes=all.filter(d=>!deg(d)), fits=(m,d)=>m.shape.every(s=>d+s>=lo&&d+s<=hi), last=a=>a[a.length-1];
+  const go=(n,p,home)=>{const out=[];for(let i=0;i<n;i++){const c=all.filter(d=>Math.abs(d-p)<=leap&&Math.abs(d-home)<=leap*(n-i)), mv=c.filter(d=>d!=p&&(i<n-1||d!=home)), st=mv.filter(d=>Math.abs(d-p)==1);if(!c.length)return null;out.push(p=pick(st.length&&Math.random()<.7?st:mv.length?mv:c))}return out};
+  const phrase=home=>{ // three bars that can be followed by either ending
+    const a=motif(len,lv,hi-lo), c=Math.random()<.5?motif(len,lv,hi-lo):a;if(!a||!c)return null;
+    const s0=pick(all.filter(d=>[0,2,4].includes(deg(d))&&fits(a,d))||[]);if(s0==null)return null;
+    const one=a.shape.map(s=>s0+s), next=all.filter(d=>fits(a,d)&&Math.abs(d-s0)<=3&&Math.abs(d-last(one))<=leap);if(!next.length)return null;
+    const moved=next.filter(d=>d!=s0), s1=pick(moved.length&&Math.random()<.75?moved:next), two=a.shape.map(s=>s1+s);
+    const s2=pick(all.filter(d=>fits(c,d)&&Math.abs(d-last(two))<=leap));if(s2==null)return null;
+    const three=c.shape.map(s=>s2+s), open=pick(all.filter(d=>[1,4].includes(deg(d))&&Math.abs(d-last(three))<=leap&&Math.abs(d-home)<6)), close=Math.abs(last(three)-home)<=leap&&last(three)!=home?three:go(three.length,last(two),home);
+    if(open==null||!close)return null;
+    return {beats:[a.beat,a.beat,c.beat],one,two,three,open,close,shift:s1-s0,home};
+  };
+  for(let tries=0;tries<5000;tries++){
+    const home=pick(homes), made={}, out=[];let p=null, ok=true;
+    for(const f of FORM[bars].split(' ')){
+      const x=made[f[0]]=made[f[0]]||phrase(home);if(!x||p!=null&&Math.abs(x.one[0]-p)>leap){ok=false;break}
+      const end=f[1]=='!';[x.one,x.two,end?x.close:x.three].forEach((d,i)=>out.push({beat:x.beats[i],d}));
+      p=end?home:x.open;out.push({beat:lv>3&&out.length<bars-1&&Math.random()<.4?[len-2,-2]:[len],d:[p]});
+    }
+    if(ok)return {bars:out,shift:made.A.shift,again:bars>4?FORM[bars].split(' ').lastIndexOf('A!')*4:0};
+  }
+  return null;
+}
 function setTune(k){
   const T=TUNES[k], hands=$('hands').value=='B'?['R','L']:[$('hands').value], notes=[];
   const lay=(h,rows)=>rows.forEach((row,bar)=>{let u=0;for(const [d,len] of row){notes.push({h,bar,at:u,t:bar*4+u/2,u:len,rest:false,st:'',alt:0,d:(h=='R'?28:21)+d});u+=len}});
@@ -369,23 +438,31 @@ const clash=()=>P.real.some(a=>a.h=='R'&&P.real.some(b=>b.h=='L'&&b.d==a.d&&a.t<
 function compose(){const k=$('tune').value;if(k=='rhythm')return setRhythm();if(TUNES[k])return setTune(k);let i=0;do write();while(clash()&&++i<200)}
 function write(){
   const lv=+$('lv').value, hands=$('hands').value=='B'?['R','L']:[$('hands').value], per=+$('meter').value, bars=+$('bars').value, len=per*2, notes=[], key=KEYS[$('scale').value]||KEYS[lv<5?'C':lv==5?pick(['G','F']):pick(['C','G','F','D','Bb'])];
-  const lay=(h,f)=>{const v=[];for(let b=0;b<bars;b++){let u=0;for(const x of b==bars-1?[len]:f(len,lv)){v.push({h,bar:b,at:u,t:b*per+u/2,u:Math.abs(x),rest:x<0,st:''});u+=Math.abs(x)}}notes.push(...v);return v.filter(n=>!n.rest)};
-  const lead=lay(hands[0],rhythm), line=melody(lead.length,hands[0],lv,key.tonic), stack=(n,...up)=>{for(const i of up)notes.push({...n,d:n.d+i,extra:1})};
+  const lay=(h,f)=>{const v=[];for(let b=0;b<bars;b++){let u=0;for(const x of b==bars-1?[len]:f(len,lv,b)){v.push({h,bar:b,at:u,t:b*per+u/2,u:Math.abs(x),rest:x<0,st:''});u+=Math.abs(x)}}notes.push(...v);return v.filter(n=>!n.rest)};
+  const made=tuneful(hands[0],lv,key,bars,len), beats=made&&made.bars.map(b=>b.beat), pats=[backing(len,lv),backing(len,lv)];
+  const lead=made?lay(hands[0],(l,v,b)=>beats[b]):lay(hands[0],rhythm), line=made?made.bars.flatMap(b=>b.d):melody(lead.length,hands[0],lv,key.tonic), stack=(n,...up)=>{for(const i of up)notes.push({...n,d:n.d+i,extra:1})};
   lead.forEach((n,i)=>n.d=line[i]);
   if(hands[1]){
-    const low=lay('L',backing), [lo,hi]=lv==6?[17,24]:rangeOf('L',lv);
+    const low=lay('L',(l,v,b)=>pats[b%2]), twin=(n,i)=>{const same=(a,b)=>{const x=lead.filter(m=>m.bar==a), y=lead.filter(m=>m.bar==b);return x.length==y.length&&x.every((m,j)=>m.d==y[j].d&&m.at==y[j].at)};return low.slice(0,i).find(x=>x.at==n.at&&x.u==n.u&&x.bar<n.bar&&same(x.bar,n.bar))}, [lo,hi]=lv==6?[17,24]:rangeOf('L',lv);
     let end=lo;for(let d=lo;d<=hi;d++)if(d%7==key.tonic&&(end%7!=key.tonic||Math.abs(d-21)<Math.abs(end-21)))end=d;
     let p=end;
     low.forEach((n,i)=>{
       const m=lead.filter(x=>x.t<=n.t).pop()||lead[0], c=[];
       for(let d=lo;d<=hi;d++)if((lv==6||Math.abs(d-p)<=4)&&(lv==6?[0,2,4]:[0,2,4,5]).includes((m.d-d+70)%7))if(!lead.some(x=>x.t<n.t+n.u/2&&n.t<x.t+x.u/2&&(lv==6?[0,2,4]:[0]).includes(x.d-d)))c.push(d);
-      p=n.d=i==low.length-1||!c.length?end:pick(c.filter(d=>d!=p).length?c.filter(d=>d!=p):c);
+      const tw=twin(n,i);p=n.d=i==low.length-1||!c.length?end:tw&&c.includes(tw.d)?tw.d:pick(c.filter(d=>d!=p).length?c.filter(d=>d!=p):c);
     });
     if(lv==6)low.forEach(n=>stack(n,2,4)); // triads
   }else if(lv==6)lead.forEach(n=>{if(n.u>3&&n.d-2>=RANGE[n.h][lv][0])stack(n,-2)}); // thirds on long notes
   for(const n of notes)n.alt=key.on.includes(n.d%7)?key.sign:0;
   notes.sort((a,b)=>a.t-b.t);
-  P={key,hands,per,bars,len,notes,real:notes.filter(n=>!n.rest)};
+  P={key,hands,per,bars,len,notes,real:notes.filter(n=>!n.rest),made};
+}
+// What to look for before playing
+// The first two stages say it. After that it is a question, and the answer comes after the piece.
+function pattern(after){
+  const m=P&&P.made;if(!m)return '';const s=m.shift, a=Math.abs(s);
+  if(!after&&+$('lv').value>2)return '<span><b>Look for a pattern:</b> what happens in bar 2? You get the answer after the piece.</span>';
+  return `<span><b>${after?'The pattern':'Spot the pattern'}:</b> bar 2 is bar 1 ${s?`moved ${a} ${a>1?'steps':'step'} ${s>0?'up':'down'}`:'again'}${m.again?`, and bars ${m.again+1} and ${m.again+2} are bars 1 and 2 again`:''}.</span>`;
 }
 // Every bar is equally wide, and the last one in a row has GAP extra, so the beat line keeps one speed from note to note and ends on the bar line.
 const GAP=1.2;
@@ -459,8 +536,48 @@ function mark(n,st){n.st=st;if(st=='miss'){if(run.used)run.gone.push(n)}else{tou
 const ready=()=>P.tap?'Rhythm only. Tap any key in time with the notes. Press Start for one bar of count-in.':`${P.title||P.key.name}${signText()}. ${$('fing').checked?(innerWidth<700?'Blue numbers are fingers, 1 is the thumb.':fingerText())+' Press':'Look through the piece, then press'} Start${$('pace').value=='wait'?'. It waits for you at every note.':' for one bar of count-in.'}`;
 function newPiece(){halt();$('report').textContent='';compose();
   for(const i of ['from','to'])$(i).innerHTML=span(1,P.bars).map(b=>`<option>${b}</option>`).join('');
-  $('from').value=1;$('to').value=P.bars;engrave();tell('smsg',ready());rows()}
+  $('from').value=1;$('to').value=P.bars;engrave();tell('smsg',ready());$('report').innerHTML=pattern();rows()}
+/* After a whole piece: ready for more, once again, or slower. Two good pieces out of the last three at a stage open the next one. */
+const PATH='nodetraener-path';
+let nextStep=null;
+// On a small screen the page may be scrolled down when the piece ends
+function toResult(){
+  const m=document.querySelector('main').getBoundingClientRect(), a=$('smsg').getBoundingClientRect(), z=($('next').hidden?$('report'):$('next')).getBoundingClientRect();
+  if(a.top<m.top||z.bottom>m.bottom)$('smsg').scrollIntoView({block:'start',behavior:still.matches?'auto':'smooth'});
+}
+function advise(k,hit,off){
+  const all=P.seg, box=$('next'), lv=+$('lv').value, bpm=+$('bpm').value, set=(id,v)=>{$(id).value=v;$(id).dispatchEvent(new Event(id=='bpm'?'input':'change'))};
+  if(k.kind!='play'||!k.used||$('again').checked||all.length<P.real.length)return;
+  const right=all.filter(n=>n.st=='hit'&&!n.slip).length/all.length, neat=hit?1-off/hit:0, good=right>=.9&&neat>=.8, weak=right<.7||neat<.5, free=!P.title||P.tap, id=(P.tap?'T':P.hands.join(''))+lv;
+  const fresh=!P.known;P.known=true; // only the first try at a piece shows how well you read
+  let past={};try{past=JSON.parse(localStorage.getItem(PATH))||{}}catch{}
+  const say=(text,label,f)=>{box.firstElementChild.textContent=text;box.lastElementChild.textContent=label;nextStep=f;box.hidden=false};
+  const tempo=v=>()=>{set('bpm',v);idle()}, again=()=>$('play').click(), stage=v=>()=>set('lv',v), name=v=>$('lv').options[v-1].textContent.replace('. ',': ');
+  if(free&&fresh){past[id]=[...(Array.isArray(past[id])?past[id]:[]),good&&bpm>=60?1:0].slice(-3);try{localStorage.setItem(PATH,JSON.stringify(past))}catch{}}
+  const slow=Math.max(40,Math.round(bpm*.8/2)*2);
+  if(weak){
+    const why=right<.7?'Many notes slipped by.':'You found the notes, but the timing is not there yet.';
+    if(slow<bpm)return say(`${why} Take the same piece slower.`,`Set ${slow} BPM`,tempo(slow));
+    if(free&&lv>1)return say(`${why} The stage before is good practice right now.`,`Go to stage ${name(lv-1)}`,stage(lv-1));
+    return say(`${why} Hear the piece first, then try again.`,'Hear the piece',()=>$('listen').click());
+  }
+  if(!good)return say(right<.9?'Nearly there. The same piece once more will help.':'The notes are right. Play it once more and listen for the beat.','Play it again',again);
+  if(bpm<60)return say('Well read! Now the same piece a little faster.',`Set ${Math.min(60,bpm+10)} BPM`,tempo(Math.min(60,bpm+10)));
+  if(!free)return say(P.hands.length<2?'Well played! Try the tune with both hands.':'Well played! Try it a little faster.',P.hands.length<2?'Both hands':`Set ${Math.min(+$('bpm').max,bpm+10)} BPM`,P.hands.length<2?()=>set('hands','B'):tempo(Math.min(+$('bpm').max,bpm+10)));
+  if(!fresh)return say('Well played! Only the first try at a piece shows your reading, so take a new one.','New piece',()=>newPiece());
+  const winsOf=k=>(Array.isArray(past[k])?past[k]:[]).reduce((a,b)=>a+b,0), wins=winsOf(id);
+  if(wins<2)return say(lv<6?`Well read! One more like that${P.tap||P.hands.length>1?`, and you are ready for stage ${lv+1}`:', and you are ready to move on'}.`:'Well read! Once more with new notes.','New piece',()=>newPiece());
+  if(!P.tap&&P.hands.length<2){ // one hand is won: the other one, then both, before the next stage
+    const o=P.hands[0]=='R'?'L':'R';
+    if(winsOf(o+lv)<2&&winsOf('RL'+lv)<2)return say(`You read this stage well with the ${o=='L'?'right':'left'} hand. Now the ${o=='L'?'left':'right'} hand.`,o=='L'?'Left hand':'Right hand',()=>set('hands',o));
+    if(winsOf('RL'+lv)<2)return say('You read this stage well with each hand. Now both together.','Both hands',()=>set('hands','B'));
+  }
+  if(lv<6)return say(`You are ready for stage ${name(lv+1)}.`,`Go to stage ${lv+1}`,stage(lv+1));
+  say('You read the highest stage well. Try it faster.',`Set ${Math.min(+$('bpm').max,bpm+10)} BPM`,tempo(Math.min(+$('bpm').max,bpm+10)));
+}
+$('next').lastElementChild.addEventListener('click',()=>{const f=nextStep;$('next').hidden=true;if(f)f()});
 function buttons(){
+  $('next').hidden=true;
   $('play').textContent=run&&run.kind!='listen'?'Stop':'Start';
   $('listen').textContent=run&&run.kind=='listen'?'■ Stop':'▶ Hear the piece';
 }
@@ -474,6 +591,7 @@ function sounding(b){
 function halt(){if(run)cancelAnimationFrame(run.raf);if(run&&run.kind=='listen'){if(P&&beat()<run.Z-.1)hush();clear();document.querySelectorAll('#score .sounds').forEach(g=>g.classList.remove('sounds'))}run=null;for(const g of document.querySelectorAll('#score [data-b]'))g.style.opacity='';document.body.classList.remove('playing');$('piece').inert=false;buttons();if($('cursor'))$('cursor').setAttribute('d','')}
 function begin(kind,keep){
   audio();if(kind=='play'&&$('pace').value=='wait'&&!P.tap)kind='wait';
+  if(kind!='play')P.known=true;
   const A=(+$('from').value-1)*P.per, Z=+$('to').value*P.per;P.seg=P.real.filter(n=>n.t>=A&&n.t<Z);
   P.notes.forEach(n=>{n.st='';n.tag=null});engrave();document.querySelector('main').scrollTop=0;
   for(const n of P.notes)n.slip=0,n.tag=n.on=n.len=n.vel=null;if(!keep)$('report').textContent='';
@@ -552,7 +670,8 @@ function sightFrame(){
         `<span><b>In time</b> ${hit-q['◂']-q['▸']} of ${hit}${q['◂']||q['▸']?` (${[q['◂']&&q['◂']+' early',q['▸']&&q['▸']+' late'].filter(Boolean).join(', ')})`:''}</span>`,
         `<span><b>Held long enough</b> ${hit-q.S} of ${hit}</span>`,
         k.force?`<span><b>Pressed firmly</b> ${hit-q.Q} of ${hit}</span>`:'',
-        used.length?`<small>${used.map(x=>`${x} = ${TAGS[x]}`).join(', ')}</small>`:''].join('');
+        used.length?`<small>${used.map(x=>`${x} = ${TAGS[x]}`).join(', ')}</small>`:'',+$('lv').value>2?pattern(true):''].join('');
+      advise(k,hit,q['◂']+q['▸']);if(!$('again').checked)toResult();
     }
     if($('again').checked){
       const alone=k.kind=='play'&&!k.used?(k.alone||0)+now()-k.t0:0; // rounds in a row that nobody played
@@ -595,7 +714,7 @@ function pressSight(m,v){
   if(!fit){ // it counts against the note it was meant for: the next one due within a second
     run.wrong++;touch();const aim=P.seg.find(x=>!x.st&&(x.t-b)*spb<=1);if(aim)aim.slip=1;return}
   const off=(b-fit.t)*spb, k=rules();if(off>k.neat){run.late++;fit.tag='▸'}else if(off<-k.neat){run.early++;fit.tag='◂'}
-  fit.on=b;run.held[m]=fit;if(v!=null){fit.vel=v;run.force=true}
+  logBeat(off);fit.on=b;run.held[m]=fit;if(v!=null){fit.vel=v;run.force=true}
   mark(fit,'hit');
 }
 
@@ -665,6 +784,7 @@ function flowFrame(){
   if(!F)return;
   const t=now(), dt=Math.min(.1,t-F.last), {W,gap,line,S}=flowStage;F.last=t; // a hidden tab simply pauses
   if(F.idle>=5)return flowStop('Stopped, because no keys were played for a while. Press Start to try again.');
+  if(innerWidth<=640){const a=F.items.find(x=>!x.st);if(a&&a!=F.eye){F.eye=a;const k=key(midiD(a.d)), kb=$('kb');if(k){const x=k.getBoundingClientRect(), y=kb.getBoundingClientRect();if(x.left<y.left+30||x.right>y.right-30)kb.scrollBy({left:x.left+x.width/2-y.left-y.width/2,behavior:'smooth'})}}}
   const last=F.items[F.items.length-1];
   if(F.made<ROUND&&(!last||last.x<=W-gap))spawn();
   for(const n of F.items){
@@ -708,6 +828,7 @@ const num=x=>typeof x=='number'&&isFinite(x)&&x>=0?x:0;
 function clean(r){
   if(!r||typeof r!='object'||!/^\d{4}-\d\d-\d\d$/.test(r.day))return null;
   const o={day:r.day,ms:{},notes:{},by:{},last:typeof r.last=='string'?r.last:''};
+  if(Array.isArray(r.beat))o.beat=[0,1,2].map(i=>num(r.beat[i])); // early, in time, late
   for(const m of ['single','sight','stream'])if(num(r.ms&&r.ms[m]))o.ms[m]=r.ms[m];
   const tidy=(from,to)=>{for(const k in from||{})if(/^[RL]\d\d[sf]?$/.test(k)&&Array.isArray(from[k]))to[k]=[0,1,2,3].map(i=>num(from[k][i]));return to};
   tidy(r.notes,o.notes);
@@ -719,6 +840,7 @@ function clean(r){
 function add(a,b){
   if(!a)return clean(b);if(!b)return a;
   const o=clean(a);o.last=b.last||o.last;
+  if(b.beat)o.beat=(o.beat||[0,0,0]).map((v,i)=>v+b.beat[i]);
   for(const m in b.ms)o.ms[m]=(o.ms[m]||0)+b.ms[m];
   const sum=(x,y)=>{for(const k in y)x[k]=(x[k]||[0,0,0,0]).map((v,i)=>v+y[k][i])};
   sum(o.notes,b.notes);for(const m in b.by||{})sum(o.by[m]=o.by[m]||{},b.by[m]);
@@ -747,6 +869,9 @@ function log(h,d,alt,right,sec){
   for(const o of [r.notes,by]){const n=o[k]=o[k]||[0,0,0,0];n[0]++;if(right){n[1]++;if(sec!=null&&sec<60){n[2]+=Math.round(sec*1000);n[3]++}}}
   later();
 }
+// Saved with one fixed limit, so the numbers can be compared whatever Checking is set to.
+const NEAT=.12;
+function logBeat(off){const r=today(), b=r.beat=r.beat||[0,0,0];b[off<-NEAT?0:off>NEAT?2:1]++;later()}
 function later(){keep();clearTimeout(saveTimer);saveTimer=setTimeout(sync,5000)}
 async function sync(){
   if(!home||!confirmed||writing)return;
@@ -793,11 +918,12 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)sync()});
 // Older records can hold time from Single notes. It is left out here, and so are notes from days with nothing else.
 const all=()=>{const o=Object.values(base).slice();for(const id in delta)o.push(delta[id]);if(flight)o.push(flight.rec);
   return o.map(x=>{if(!x.ms.single)return x;const {single,...ms}=x.ms;return {...x,ms,notes:Object.keys(ms).length?x.notes:{}}})};
-const only=(rs,m)=>rs.map(x=>({...x,ms:x.ms[m]?{[m]:x.ms[m]}:{},notes:(x.by||{})[m]||{}}));
+const only=(rs,m)=>rs.map(x=>({...x,beat:m=='sight'?x.beat:null,ms:x.ms[m]?{[m]:x.ms[m]}:{},notes:(x.by||{})[m]||{}}));
 const mins=r=>Object.values(r.ms).reduce((a,b)=>a+b,0)/60000;
 const lasted=m=>m<1&&m>0?'<1 min':m<60?`${Math.round(m)} min`:`${Math.floor(m/60)} h ${Math.round(m%60)} min`;
 const back=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);return dayKey(d)};
 const tally=rs=>{const t=[0,0,0,0];for(const r of rs)for(const k in r.notes)r.notes[k].forEach((v,i)=>t[i]+=v);return t};
+const beats3=rs=>rs.reduce((a,r)=>a.map((v,i)=>v+((r.beat||[])[i]||0)),[0,0,0]), whole3=b=>b[0]+b[1]+b[2];
 const pct=(a,b)=>b?Math.round(a/b*100):null;
 /* What each page of Progress says about itself: title, what it shows, what the numbers are made of. */
 const RIGHT='"Right first time" means you pressed the right key in time, without a wrong key first. A note you missed counts as not right.';
@@ -808,6 +934,8 @@ const ABOUT={
     ()=>'The buttons take you straight to practising: white keys in Single notes, sharps and flats in Sight reading. A few minutes on only these notes helps more than playing everything once more. When a weak note reaches 90%, it moves over to the strong side by itself.'],
   notes:['Every note',()=>'All the notes you have played, with the weakest at the top.',(p,s)=>`${RIGHT} "8 of 10" means right first time in 8 of 10 tries.${s=='sight'?'':' The seconds are your average time to find the note, measured in Note stream.'}`,
     (p,s)=>`${s=='sight'?'':'A note can have a high percentage and still be slow. Then you know it, but have to think or count lines first. Fluent reading is both right and quick. '}The period you choose here also counts for Overview and Strong and weak.`],
+  beat:['Rhythm',()=>'Whether you play with the beat, or a little before or after it.',p=>`Every right note you play with the beat in Sight reading counts, also in Rhythm only. In time means within ${NEAT} seconds of the beat, the same as Medium checking. The numbers cover ${p}.`,
+    ()=>'Mostly early? You are rushing, often because the next notes look easy. Listen for the click, and wait for it. Mostly late? You are still looking for the key when the beat comes. Take the tempo down, and let your eyes move to the next note while you hold this one. The rhythm has been saved since this page was added, so older practice is not in it.'],
   facts:['Key figures',()=>'This week beside last week.',(p,s)=>`The time counts only while you play, and breaks of more than a minute are left out. A week runs from Monday to Sunday, so this week is still filling up.${s=='sight'?'':' Time to find a note comes from Note stream.'}`,
     ()=>'Look at days practised first: ten minutes on most days teaches you more than one long session. "Right first time" can drop when you move on to harder notes or a higher stage. That is normal, and it comes back up.'],
   when:['Calendar',()=>'How long you practised each day. The darker the day, the longer you played.',()=>'The time counts only while you play, and breaks of more than a minute are left out.',
@@ -826,7 +954,7 @@ function report(){
   $('mixed').hidden=src=='all'||!every.some(x=>tally([x])[0]>Object.values(x.by||{}).reduce((a,n)=>a+tally([{notes:n}])[0],0));
   for(const r of rs)byDay[r.day]=(byDay[r.day]||0)+mins(r);
   const some=rs.some(r=>mins(r)>0||Object.keys(r.notes).length);
-  $('empty').hidden=some;$('empty').textContent=src=='all'?EMPTY:`Nothing from ${src=='stream'?'Note stream':'Sight reading'} here yet. Play a round and it fills in by itself.`;const view=radio('view');for(const v of ['now','sides','facts','notes','trend'])$(v).hidden=!some||v!=view;
+  $('empty').hidden=some;$('empty').textContent=src=='all'?EMPTY:`Nothing from ${src=='stream'?'Note stream':'Sight reading'} here yet. Play a round and it fills in by itself.`;const view=radio('view');for(const v of ['now','sides','beat','facts','notes','trend'])$(v).hidden=!some||v!=view;
   $('when').hidden=view!='when';$('keepbox').hidden=view!='when';
   {const [title,text,made,deep]=ABOUT[view], span={7:'the last 7 days',30:'the last 30 days',all:'all your practice'}[$('period').value];
   $('atitle').textContent=title;$('atext').textContent=text();$('amade').textContent=`${FROM[src]} ${made(span,src)}`;$('adeep').textContent=deep(span,src);if(report.view!=view)$('amore').open=false;report.view=view}
@@ -836,9 +964,9 @@ function report(){
   let run=0;for(let i=byDay[back(0)]?0:1;byDay[back(i)];i++)run++;
   const sum=x=>x.reduce((s,r)=>s+mins(r),0), none='<span class="none">–</span>';
   const date=k=>{const [y,m,d]=k.split('-');return new Date(y,m-1,d).toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
-  const figures=x=>{const a=tally(x);return [sum(x)?lasted(sum(x)):none,`${new Set(x.filter(r=>byDay[r.day]>0).map(r=>r.day)).size} of 7`,a[0]?pct(a[1],a[0])+'%':none,a[3]?(a[2]/a[3]/1000).toFixed(1)+' s':none]};
-  const A=figures(wk), B=figures(pw), what=['Practice time','Days practised','Right first time','Time to find a note'].slice(0,src=='sight'?3:4);
-  $('facts').innerHTML=`<table><thead><tr><td></td><th scope="col">This week<small>${date(back(dow))} to today</small></th><th scope="col">Last week<small>${date(back(dow+7))} to ${date(back(dow+1))}</small></th></tr></thead><tbody>${what.map((w,i)=>`<tr><th scope="row">${w}</th><td>${A[i]}</td><td>${B[i]}</td></tr>`).join('')}</tbody></table>
+  const figures=x=>{const a=tally(x);return [sum(x)?lasted(sum(x)):none,`${new Set(x.filter(r=>byDay[r.day]>0).map(r=>r.day)).size} of 7`,a[0]?pct(a[1],a[0])+'%':none,a[3]?(a[2]/a[3]/1000).toFixed(1)+' s':none,whole3(beats3(x))?pct(beats3(x)[1],whole3(beats3(x)))+'%':none]};
+  const A=figures(wk), B=figures(pw), what=['Practice time','Days practised','Right first time','Time to find a note','In time with the beat'], rowsOf={all:[0,1,2,3,4],stream:[0,1,2,3],sight:[0,1,2,4]}[src];
+  $('facts').innerHTML=`<table><thead><tr><td></td><th scope="col">This week<small>${date(back(dow))} to today</small></th><th scope="col">Last week<small>${date(back(dow+7))} to ${date(back(dow+1))}</small></th></tr></thead><tbody>${rowsOf.map(i=>`<tr><th scope="row">${what[i]}</th><td>${A[i]}</td><td>${B[i]}</td></tr>`).join('')}</tbody></table>
     <p>In total you have practised for <b>${lasted(sum(rs))}</b> on <b>${plural(Object.keys(byDay).filter(d=>byDay[d]>0).length,'day')}</b>. ${run?`You are on a run of <b>${plural(run,'day')}</b> in a row.`:'Practise today to start a run of days in a row.'}</p>`;
   // calendar
   const m=month||(month=new Date(new Date().getFullYear(),new Date().getMonth(),1)), y=m.getFullYear(), mo=m.getMonth(), lead=(m.getDay()+6)%7, len=new Date(y,mo+1,0).getDate();
@@ -853,12 +981,19 @@ function report(){
   if(!some)return;
   // twelve weeks, oldest first, weeks start on Monday
   const mon=new Date();mon.setHours(12,0,0,0);mon.setDate(mon.getDate()-(mon.getDay()+6)%7);
-  const weeks=[...Array(12)].map((_,i)=>{const s=new Date(mon);s.setDate(s.getDate()-7*(11-i));const e=new Date(s);e.setDate(e.getDate()+7);const w=rs.filter(r=>r.day>=dayKey(s)&&r.day<dayKey(e));return {s,m:sum(w),t:tally(w)}});
+  const weeks=[...Array(12)].map((_,i)=>{const s=new Date(mon);s.setDate(s.getDate()-7*(11-i));const e=new Date(s);e.setDate(e.getDate()+7);const w=rs.filter(r=>r.day>=dayKey(s)&&r.day<dayKey(e));return {s,m:sum(w),t:tally(w),b:beats3(w)}});
   const chart=(title,why,val,txt,max)=>{const vs=weeks.map(val), top=max||Math.max(...vs.map(v=>v||0),.001);
     return `<figure><figcaption>${title}</figcaption><p>${why}</p><div class="cols">${vs.map((v,i)=>{const w=weeks[i].s.toLocaleDateString('en-GB',{day:'numeric',month:'short'});return `<div title="Week from ${w}: ${v==null?'no data':txt(v)}"><small>${v==null?'':txt(v)}</small><u style="height:${v==null?0:Math.max(2,v/top*100)}px"></u><small>${i%3==2?w:''}</small></div>`}).join('')}</div></figure>`};
   $('charts').innerHTML=chart('Minutes practised','Total playing time in the week.',w=>w.m?w.m:null,v=>v<1?'<1':String(Math.round(v)))
     +chart('Right first time','Share of notes you got without a mistake. Higher is better.',w=>pct(w.t[1],w.t[0]),v=>v+'%',100)
     +(src=='sight'?'':chart('Seconds to find a note','Average time from a note is next until you press it, in Note stream. Lower is better.',w=>w.t[3]?w.t[2]/w.t[3]/1000:null,v=>v.toFixed(1)));
+  // early, in time and late, as one bar in the order they happen
+  {const p=$('period').value, b=beats3(rs.filter(r=>p=='all'||r.day>back(+p))), all=whole3(b), s=b.map(v=>pct(v,all)), lean=Math.abs(b[0]-b[2])/all;
+  $('beat').innerHTML=!all?`<p>${src=='stream'?'Note stream has no beat. Choose Everything or Sight reading to see your rhythm.':'Nothing here yet. Play a piece in Sight reading with the beat, and your rhythm fills in by itself.'}</p>`
+    :`<p class="big">${s[1]}% in time. ${all<20?'Play a little more to see a pattern.':s[1]>=90?'You keep the beat well.':lean<.08?'You are early about as often as late.':b[0]>b[2]?'When you miss the beat, you are mostly early.':'When you miss the beat, you are mostly late.'}</p>
+    <div class="beatbar" role="img" aria-label="Early ${s[0]}%, in time ${s[1]}%, late ${s[2]}%">${b.map((v,i)=>v?`<u class="b${i}" style="flex-grow:${v}" title="${['Early','In time','Late'][i]}: ${v} of ${all} notes"></u>`:'').join('')}</div>
+    <div class="beatkey"><span><b>${s[0]}%</b> early</span><span><b>${s[1]}%</b> in time</span><span><b>${s[2]}%</b> late</span></div>
+    <p>${plural(all,'note')} played with the beat.</p>`+chart('In time, week by week','Share of your right notes that were in time. Higher is better.',w=>whole3(w.b)?pct(w.b[1],whole3(w.b)):null,v=>v+'%',100)}
   // how each note goes in the chosen period
   const p=$('period').value, from=p=='all'?'':back(+p), n={};
   for(const r of rs)if(r.day>from)for(const k in r.notes)n[k]=(n[k]||[0,0,0,0]).map((v,i)=>v+r.notes[k][i]);
@@ -929,11 +1064,11 @@ $('in').addEventListener('change',async e=>{
 signIn();
 
 /* ---------- Settings and modes ---------- */
-const SET=['scale','fing','tune','ahead','pool','rounds','pace','strict','lv','hands','meter','bars','bpm','metro','line','spd','fclef','range','reach','names','sound','look','piano','beatsound'];
+const SET=['ask','scale','fing','tune','ahead','pool','rounds','pace','strict','lv','hands','meter','bars','bpm','metro','line','spd','fclef','range','reach','names','sound','look','piano','beatsound'];
 const radio=n=>document.querySelector(`[name=${n}]:checked`).value;
 // The menu: one card for each mode, with a small picture drawn from the same notes
 const CARDS=[
-  {m:'single',name:'Single notes',text:'One note at a time, at your own pace. Nothing is counted here.',notes:[['R',32,2,150]]},
+  {m:'single',name:'Single notes',text:'One note at a time, at your own pace. Learn the names step by step, or practise the distance from note to note. Nothing is counted here.',notes:[['R',32,2,150]]},
   {m:'stream',name:'Note stream',text:'Notes slide in from the right. Press each one before it reaches the red line. Counts in Progress.',notes:[['L',24,2,120],['R',33,2,175],['L',19,2,230]],line:78},
   {m:'sight',name:'Sight reading',text:'A new random piece each time, only the rhythm, or an easy tune you know. With a metronome, for one hand or both. You can hear each piece first.',notes:[['R',28,2,95],['R',30,2,135],['R',32,4,175],['L',21,8,95],['R',31,2,230]],bar:215},
   {m:'stats',name:'Progress',text:'Your practice calendar, how well you know each note, and whether you are getting better.',pic:`<g fill="var(--data)">${[22,34,30,48,44,62,76].map((v,i)=>`<path d="M${34+i*30} ${118-v}h20v${v}h-20z"/>`).join('')}</g>${rule(24,118,246,118,1.3)}`},
@@ -953,14 +1088,14 @@ function guiding(){
 }
 function guideTo(i){
   guide.i=i;guide.t0=now();$('guide').hidden=false;
-  if(i==0){picked=null;$('pool').value='weak';$('rounds').value='0';$('c-both').checked=true}
+  if(i==0){picked=null;$('ask').value='name';$('pool').value='weak';$('rounds').value='0';$('c-both').checked=true}
   guiding();show(STEPS[i][2]);
 }
 function guideEnd(to){
-  $('pool').value=guide.pool;$('rounds').value=guide.rounds;$('c-'+guide.clef).checked=true;
+  $('ask').value=guide.ask;$('pool').value=guide.pool;$('rounds').value=guide.rounds;$('c-'+guide.clef).checked=true;
   clearInterval(guide.timer);guide=null;$('guide').hidden=true;show(to);save();
 }
-$('daily').addEventListener('click',()=>{if(!guide)guide={pool:$('pool').value,rounds:$('rounds').value,clef:radio('clef'),timer:setInterval(guiding,1000)};guideTo(0)});
+$('daily').addEventListener('click',()=>{if(!guide)guide={ask:$('ask').value,pool:$('pool').value,rounds:$('rounds').value,clef:radio('clef'),timer:setInterval(guiding,1000)};guideTo(0)});
 function plan(){
   const was=picked;picked=null;const weak=weakest(), o=lately();picked=was;
   const [a,b]=reach(), names=weak.map(k=>`${noteName(k)} in the ${k[0]=='R'?'treble':'bass'} (${pct(o[k][1],o[k][0])}%)`);
@@ -998,9 +1133,11 @@ for(const {el} of RAILS)for(const f of el.querySelectorAll('select,input')){
   const b=document.createElement('button'), lab=f.closest('label');b.type='button';b.className='opt';b.dataset.for=f.id;b.title=lab.title;
   b.innerHTML=`<span>${NAMED[f.id]||lab.firstChild.textContent.trim()||lab.textContent.trim()}</span><em></em>`;
   if(f.tagName=='SELECT'){b.setAttribute('aria-haspopup','listbox');b.setAttribute('aria-expanded',false)}
-  el.insertBefore(b,f.id=='to'?lab.nextSibling.nextSibling:lab);OPTS.push([b,f]);
+  lab.parentNode.insertBefore(b,f.id=='to'?lab.nextSibling.nextSibling:lab);OPTS.push([b,f]);
 }
-function rows(){for(const [b,f] of OPTS){const on=f.checked, sel=f.tagName=='SELECT';b.disabled=f.disabled;b.lastChild.textContent=sel?(f.selectedOptions[0]||{}).textContent||'':on?'On':'Off';if(!sel){b.setAttribute('aria-pressed',on);b.classList.toggle('off',!on)}}}
+const USUAL={tune:'random',scale:'auto',meter:'4',strict:'medium',pace:'beat',again:false,fing:true,ahead:false};
+$('more').addEventListener('click',()=>{const on=$('extra').hidden;$('extra').hidden=!on;$('more').setAttribute('aria-expanded',on);flyShut()});
+function rows(){const n=Object.keys(USUAL).filter(k=>($(k).type=='checkbox'?$(k).checked:$(k).value)!=USUAL[k]).length+(P&&($('from').value!=1||$('to').value!=P.bars)?1:0);$('more').lastChild.textContent=$('tune').value!='random'?$('tune').selectedOptions[0].textContent:n?n+' changed':'';for(const [b,f] of OPTS){const on=f.checked, sel=f.tagName=='SELECT';b.disabled=f.disabled;b.lastChild.textContent=sel?(f.selectedOptions[0]||{}).textContent||'':on?'On':'Off';if(!sel){b.setAttribute('aria-pressed',on);b.classList.toggle('off',!on)}}}
 let opened=null;
 function flyShut(back){if(!opened)return;$('fly').hidden=true;opened.setAttribute('aria-expanded',false);if(back)opened.focus();opened=null}
 function flyOpen(b,f){
@@ -1123,9 +1260,10 @@ const pills=(name,list,now)=>`<div class="pick" role="group" aria-label="${name}
 const F1='12312345', F2='54321321';
 const MAJ={C:[F1,F2],'D♭':['23123412','32143213'],D:[F1,F2],'E♭':['31234123','32143213'],E:[F1,F2],F:['12341234',F2],'F♯':['23412312','43213214'],G:[F1,F2],'A♭':['34123123','32143213'],A:[F1,F2],'B♭':['21231234','32143213'],B:[F1,'43214321']};
 const MIN={C:[F1,F2],'C♯':['34123123','32143213'],D:[F1,F2],'E♭':['31234123','21432132'],E:[F1,F2],F:['12341234',F2],'F♯':['34123123','43213214'],G:[F1,F2],'G♯':['34123123','32143213'],A:[F1,F2],'B♭':['21231234','21321432'],B:[F1,'43214321']};
+const MIN1={...MIN,'G♯':['34123123','32132143']}; // without the raised 7th note
 const SCALES={
   major:{name:'Major',tab:MAJ,half:[0,2,4,5,7,9,11,12],steps:'whole, whole, half, whole, whole, whole, half',about:'Bright and settled. This is the scale every other one is compared with.'},
-  minor:{name:'Natural minor',tab:MIN,half:[0,2,3,5,7,8,10,12],steps:'whole, half, whole, whole, half, whole, whole',about:'Darker than major, because the 3rd, 6th and 7th notes are a half step lower.'},
+  minor:{name:'Natural minor',tab:MIN1,half:[0,2,3,5,7,8,10,12],steps:'whole, half, whole, whole, half, whole, whole',about:'Darker than major, because the 3rd, 6th and 7th notes are a half step lower.'},
   harmonic:{name:'Harmonic minor',tab:MIN,half:[0,2,3,5,7,8,11,12],steps:'whole, half, whole, whole, half, one and a half, half',about:'Natural minor with the 7th note raised a half step, so it pulls harder towards home. Listen for the wide step near the top.'},
   chromatic:{name:'Chromatic',half:[...Array(13)].map((_,i)=>i),steps:'half steps all the way',about:'Every key in order, black and white. The 3rd finger takes the black keys and the thumb most of the white ones.'}
 };
@@ -1262,7 +1400,7 @@ $('tnav').addEventListener('change',()=>{lesson();document.querySelector('main')
 const again=sel=>{const m=document.querySelector('main'), y=m.scrollTop;lesson();m.scrollTop=y;const e=$('tbody').querySelector(sel);if(e)e.focus({preventScroll:true})};
 function toPiece(set){for(const k in set){const e=$(k);if(e.type=='checkbox')e.checked=set[k];else e.value=set[k]}labels();show('sight');newPiece();save()}
 const ringKey=()=>{const [a,b]=RING[ringNow];return KEYOF.major[a]||KEYOF.minor[b]};
-const TRY={single:()=>{show('single');save()},landmarks:()=>{picked=null;$('pool').value='near';$('c-both').checked=true;show('single');save()},rhythm:()=>toPiece({tune:'rhythm'}),waltz:()=>toPiece({tune:'random',meter:'3'}),signs:()=>toPiece({tune:'random',scale:'auto',lv:'5'}),chords:()=>toPiece({tune:'random',scale:'auto',lv:'6',hands:'B'}),
+const TRY={single:()=>{show('single');save()},landmarks:()=>{picked=null;$('ask').value='name';$('pool').value='near';$('c-both').checked=true;show('single');save()},rhythm:()=>toPiece({tune:'rhythm'}),waltz:()=>toPiece({tune:'random',meter:'3'}),signs:()=>toPiece({tune:'random',scale:'auto',lv:'5'}),chords:()=>toPiece({tune:'random',scale:'auto',lv:'6',hands:'B'}),
   ring:()=>{const k=ringKey();toPiece({tune:'random',scale:k||'auto',lv:k&&+$('lv').value>2?$('lv').value:k?'3':'5'})}};
 $('tbody').addEventListener('click',e=>{
   const q=s=>e.target.closest(s);let b;
@@ -1286,14 +1424,14 @@ function fit(){
   const [lo,hi]=mode=='sight'&&TUNES[$('tune').value]?[h=='R'?28:21,h=='L'?26:33]:mode=='sight'?span(h=='B'?['R','L']:[h],x=>x=='L'&&lv==6?[17,28]:rangeOf(x,lv))
     :mode=='stream'?reach().slice(0,2)
     :c=='treble'?[28,39]:c=='bass'?[17,28]:[17,39];
-  const n=Math.max(12,hi-lo+2);
+  const n=Math.min(17,Math.max(12,hi-lo+2));
   ks.style.width=52/n*100+'%';$('kb').scrollLeft=((lo+hi)/2+.5-n/2-5)/52*ks.offsetWidth;
 }
 const labels=()=>{$('bpmo').value=$('bpm').value+' BPM';$('spdo').value=$('spd').value+' notes/min';const k=$('tune').value, tune=TUNES[k], hand=LONG[$('hands').value];{const [why,items]=STAGES[$('lv').value];$('lvpic').innerHTML=`<i>${sheet(items,{gap:44})}</i><small>${why}</small>`}$('lvpic').hidden=!!tune;
   for(const i of ['lv','meter','bars'])$(i).disabled=!!tune;$('hands').disabled=k=='rhythm';$('scale').disabled=!!tune||k=='rhythm';$('pace').disabled=k=='rhythm';$('fresh').disabled=!!tune;
   $('open').textContent=tune?`${tune.name}, ${hand}`:k=='rhythm'?`Rhythm, stage ${$('lv').value}, ${$('bars').value} bars`:`Stage ${$('lv').value}, ${hand}, ${$('bars').value} bars${KEYS[$('scale').value]?', '+KEYS[$('scale').value].name:''}`;rows()};
 function show(m){
-  halt();if(F)cancelAnimationFrame(F.raf);F=null;document.body.classList.remove('flowing');clearTimeout(timer);clear();mode=m;railShow(false);
+  halt();if(F)cancelAnimationFrame(F.raf);F=null;document.body.classList.remove('flowing');clearTimeout(timer);clear();mode=m;fade();for(const k of document.querySelectorAll('#keys .from'))k.classList.remove('from');railShow(false);
   demoStop();document.body.classList.toggle('intheory',m=='theory');
   for(const s of ['menu','single','sight','stream','stats','theory'])$(s).hidden=s!=m;
   document.body.classList.toggle('reading',m=='stats');document.body.classList.toggle('atmenu',m=='menu');seenMode='';
@@ -1313,13 +1451,13 @@ $('modes').addEventListener('change',()=>{show(radio('mode'));save()});
 for(const i of ['look','piano'])$(i).addEventListener('change',()=>{save();paper()});
 $('beatsound').addEventListener('change',()=>{save();tryBeat()});$('trybeat').addEventListener('click',()=>tryBeat());
 $('clefs').addEventListener('change',()=>{save();fit();newRound()});
-for(const i of ['pool','rounds'])$(i).addEventListener('change',()=>{if(i=='pool')picked=null;save();newRound()});
+for(const i of ['ask','pool','rounds'])$(i).addEventListener('change',()=>{if(i=='pool')picked=null;save();newRound()});
 $('inscale').addEventListener('click',()=>{const k=report.black;$('tune').value='random';$('scale').value=scaleWith(k);if($('hands').value!='B')$('hands').value=k[0];{const d=+k.slice(1,3),[lo,hi]=RANGE[k[0]][3];$('lv').value=Math.max(+$('lv').value,d>=lo&&d<=hi?3:4)}labels();show('sight');for(let i=0;i<60;i++){newPiece();if(P.real.some(n=>n.h==k[0]&&n.d==+k.slice(1,3)&&n.alt))break}save()});
-$('drill').addEventListener('click',()=>{picked=report.drill.slice();$('pool').value='weak';$('c-both').checked=true;show('single');save()});
+$('drill').addEventListener('click',()=>{picked=report.drill.slice();$('ask').value='name';$('pool').value='weak';$('c-both').checked=true;show('single');save()});
 $('names').addEventListener('change',()=>{save();names()});
 for(const i of ['metro','sound'])$(i).addEventListener('change',save);
 for(const i of ['tune','lv','scale','hands','meter','bars'])$(i).addEventListener('change',()=>{save();labels();fit();newPiece()});
-const idle=()=>{save();rows();if(!P)return;halt();P.notes.forEach(n=>{n.st='';n.tag=null});engrave();$('report').textContent='';tell('smsg',ready())};
+const idle=()=>{save();rows();if(!P)return;halt();P.notes.forEach(n=>{n.st='';n.tag=null});engrave();$('report').innerHTML=pattern();tell('smsg',ready())};
 for(const i of ['strict','pace','ahead','fing'])$(i).addEventListener('change',idle);
 for(const i of ['from','to'])$(i).addEventListener('change',()=>{if(+$('from').value>+$('to').value)$(i=='from'?'to':'from').value=$(i).value;idle()});
 for(const i of ['fclef','range'])$(i).addEventListener('change',()=>{const p=PRESET[$('range').value];if(i=='range'&&p)$('reach').value=p.join();save();fit();if(F)tell('fmsg','Your choice counts from the next round.');else flowStop()});
@@ -1333,10 +1471,12 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&run){halt(
 let wide=0, high=0;
 const ro=new ResizeObserver(()=>{const m=document.querySelector('main'), w=m.clientWidth, h=m.clientHeight, same=w==wide;m.style.setProperty('--mh',h-20+'px');document.body.style.setProperty('--mtop',Math.round(m.getBoundingClientRect().top)+'px');if(same&&h==high)return;wide=w;high=h;if(same){if(mode=='single'||mode=='stream')resize(zoom);return}fit();if(mode=='single'&&q)redraw();if(mode=='sight')engrave();if(mode=='stream')resize(zoom);if(mode=='stats')report()});
 ro.observe(document.querySelector('main'));
+{const s=store.read(LEARN);if(s&&typeof s=='object')for(const k in s)if(/^[RL]\d\d$/.test(k)&&s[k]>=0&&s[k]<=SURE)learnt[k]=Math.floor(s[k])}
 try{const s=JSON.parse(localStorage.getItem('nodetraener'));if(s){
   if($('c-'+s.clef))$('c-'+s.clef).checked=true;
   for(const i of SET)if(s[i]!=null){if($(i).type=='checkbox')$(i).checked=s[i];else{const was=$(i).value;$(i).value=s[i];if(!$(i).value)$(i).value=was}}
   if(SIZES.includes(s.zoom))zoom=s.zoom;
+  if(s.pool==null)$('pool').value='all'; // the easy start is for new players, not for those who already chose
   if($('m-'+s.mode))mode=s.mode;if($('t-'+s.topic))$('t-'+s.topic).checked=true;
 }}catch{}
 // On its own web address the page looks for a newer version each minute and switches when it does not disturb.
