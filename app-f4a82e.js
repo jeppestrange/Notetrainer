@@ -37,17 +37,17 @@ function lately(){
   for(const x of all())if(x.day>from)for(const k in x.notes){const a=o[k]=o[k]||[0,0,0,0];x.notes[k].forEach((v,i)=>a[i]+=v)}
   return o;
 }
-// The notes missed most, worst first. Only white keys, since Single notes has no sharps or flats.
+// The notes missed most, worst first, by the same limit as in Progress: under 90% right first time. Only white keys, since Single notes has no sharps or flats.
 let picked=null; // the notes chosen with Practise these
 function weakest(){
   if(picked)return picked;
   const o=lately();
-  return Object.keys(o).filter(k=>k.length==3&&o[k][0]>=3&&o[k][1]<o[k][0]).sort((a,b)=>o[a][1]/o[a][0]-o[b][1]/o[b][0]).slice(0,6);
+  return Object.keys(o).filter(k=>k.length==3&&o[k][0]>=4&&o[k][1]/o[k][0]<.9).sort((a,b)=>o[a][1]/o[a][0]-o[b][1]/o[b][0]).slice(0,6);
 }
 // Any note can come, but the ones missed often or found slowly come up to about six times as often.
 function pickNote(list,avoid){
   const o=lately(), c=list.length>1?list.filter(x=>x.h+x.d!=avoid):list;
-  const w=c.map(x=>{if(growing())return 5-(learnt[x.h+x.d]||0);const a=o[x.h+x.d];return a?1+4*(a[0]-a[1])/a[0]*Math.min(1,a[0]/4)+(a[3]?Math.min(1,Math.max(0,a[2]/a[3]/1000-2)/4):0):1});
+  const w=c.map(x=>{if(x.by)return .5;if(growing())return 5-(learnt[x.h+x.d]||0);const a=o[x.h+x.d];return a?1+4*(a[0]-a[1])/a[0]*Math.min(1,a[0]/4)+(a[3]?Math.min(1,Math.max(0,a[2]/a[3]/1000-2)/4):0):1});
   let z=Math.random()*w.reduce((a,b)=>a+b,0), i=0;while(i<c.length-1&&(z-=w[i])>0)i++;
   return c[i];
 }
@@ -56,7 +56,10 @@ function choices(){
   if($('pool').value=='grow')return inPlay();
   const clef=radio('clef'), hs=clef=='both'?['R','L']:[clef=='treble'?'R':'L'], p=$('pool').value;
   const full=hs.flatMap(h=>(h=='R'?span(28,39):span(17,28)).map(d=>({h,d})));
-  if(p=='weak'){const k=weakest(), some=full.filter(x=>k.includes(x.h+x.d));return some.length?some:full}
+  if(p=='weak'){const k=weakest(), some=full.filter(x=>k.includes(x.h+x.d));if(!some.length)return full;
+    if(picked&&some.length>2)return some;
+    const off=x=>Math.min(...some.map(y=>y.h==x.h?Math.abs(y.d-x.d):99)), by=full.filter(x=>!some.includes(x)).sort((a,b)=>off(a)-off(b));
+    return some.concat(by.slice(0,Math.max(0,6-some.length)).map(x=>({...x,by:1})))} // a few notes near them, so it still takes reading
   if(p=='marks'||p=='near'){const w=p=='near'?1:0;return full.filter(x=>[28,x.h=='R'?32:24].some(d=>Math.abs(d-x.d)<=w))} // middle C, the G the treble clef curls around, the F between the dots of the bass clef
   return p=='all'?full:full.filter(x=>Math.abs(x.d-28)<+p); // counted from middle C
 }
@@ -146,7 +149,7 @@ function next(was){
   if(fresh)say(`New note: ${nameOf(q)}, ${place(q.step)}. Find it on the piano.${nr}`);
   else if(dist)say(`${trail<2?`Start from ${nameD(n.from)}, the note on the left.`:`Now from ${nameD(n.from)}.`} How far is it to the next note? Press that key.${nr}`);
   else if(typeof was=='string')say(`${was} was right.${nr||' Next note?'}`,'yes');
-  else say(!round.done&&$('pool').value=='weak'&&!weakest().length?'No weak notes found yet, so all notes are in play.':`Which note is this? Press the key.${nr}`);
+  else say(!round.done&&$('pool').value=='weak'&&!weakest().length?'No weak notes right now, so all notes are in play.':`Which note is this? Press the key.${nr}`);
 }
 // Every way of playing ends here: m is the MIDI number of the key, and the octave has to match.
 function played(m,v){
@@ -196,7 +199,7 @@ function command(m){
 }
 function letGo(m){if(armed&&armed.m==m&&!armed.wait){if(now()-armed.t>.6)armed=null;else armed.wait=setTimeout(doIt,350)}}
 function doIt(){
-  const a=armed;armed=null;if(!a||mode!='sight'||run||!$('mbox').hidden||$(DOES[a.m]).disabled)return;
+  const a=armed;armed=null;if(!a||mode!='sight'||run||!$('mbox').hidden||$(DOES[a.m]).disabled||!$('pkeys').checked)return;
   $(DOES[a.m]).click();quiet=now();lastDone=a.m;
   if(a.m!=62&&navigator.userActivation&&!navigator.userActivation.hasBeenActive)tell('smsg','Click on the page once, so the browser lets it play sound','no');
 }
@@ -611,9 +614,10 @@ const about=()=>`<span>${P.tap?'Rhythm only. Tap any key in time with the notes.
 function newPiece(){halt();$('report').textContent='';for(let k=0;k<25;k++){compose();const lead=P.notes.filter(n=>n.h==P.hands[0]);if(!P.made||lead.reduce((a,n)=>a+(n.rest?n.u:0),0)<=P.len*P.bars*.25)break}
   for(const i of ['from','to'])$(i).innerHTML=span(1,P.bars).map(b=>`<option>${b}</option>`).join('');
   $('from').value=1;$('to').value=P.bars;engrave();tell('smsg',ready());$('report').innerHTML=about();rows()}
-/* After a whole piece: ready for more, once again, or slower. Two good pieces out of the last three at a stage open the next one. */
+/* After a whole piece: ready for more, once again, or slower. Three good pieces out of the last five at a stage open the next one. */
 const PATH='nodetraener-path';
 let nextStep=null;
+const GOOD=3;
 // On a small screen the page may be scrolled down when the piece ends
 function toResult(){
   const m=document.querySelector('main').getBoundingClientRect(), a=$('smsg').getBoundingClientRect(), z=($('next').hidden?$('tip'):$('next')).getBoundingClientRect();
@@ -628,12 +632,12 @@ function advise(k,hit,off){
   let past={};try{past=JSON.parse(localStorage.getItem(PATH))||{}}catch{}
   const say=(text,label,f)=>{box.firstElementChild.textContent=text;box.lastElementChild.textContent=label;nextStep=f;box.hidden=false};
   const tempo=v=>()=>{set('bpm',v);idle()}, again=()=>$('play').click(), stage=v=>()=>set('lv',v), name=v=>$('lv').options[v-1].textContent.replace('. ',': ');
-  if(free&&fresh){past[id]=[...(Array.isArray(past[id])?past[id]:[]),good&&bpm>=60?1:0].slice(-3);try{localStorage.setItem(PATH,JSON.stringify(past))}catch{}}
+  if(free&&fresh){past[id]=[...(Array.isArray(past[id])?past[id]:[]),good&&bpm>=60?1:0].slice(-5);try{localStorage.setItem(PATH,JSON.stringify(past))}catch{}}
   const slow=Math.max(40,Math.round(bpm*.8/2)*2);
   if(weak){
     const why=right<.7?'Many notes slipped by.':'You found the notes, but the timing is not there yet.';
     if(slow<bpm)return say(`${why} Take the same piece slower.`,`Set ${slow} BPM`,tempo(slow));
-    if(free&&lv>1)return say(`${why} The stage before is good practice right now.`,`Go to stage ${name(lv-1)}`,stage(lv-1));
+    if(free&&lv>1)return say(`${why} The stage before is good practice right now.`,`Go to stage ${name(lv-1)}`,()=>{delete past[id.slice(0,-1)+(lv-1)];store.write(PATH,past);set('lv',lv-1)});
     return say(`${why} Hear the piece first, then try again.`,'Hear the piece',()=>$('listen').click());
   }
   const top=bpm>=+$('bpm').max, faster=(text)=>top?say('Well played, and at the highest speed! Take a new piece.','New piece',()=>newPiece()):say(text,`Set ${Math.min(+$('bpm').max,bpm+10)} BPM`,tempo(Math.min(+$('bpm').max,bpm+10)));
@@ -642,14 +646,15 @@ function advise(k,hit,off){
   if(!free)return !both?say('Well played! Try the tune with both hands.','Both hands',()=>set('hands','B')):faster('Well played! Try it a little faster.');
   if(!fresh)return say('Well played! Only the first try at a piece shows your reading, so take a new one.','New piece',()=>newPiece());
   const winsOf=k=>(Array.isArray(past[k])?past[k]:[]).reduce((a,b)=>a+b,0), wins=winsOf(id);
-  if(wins<2)return say(lv<6?`Well read! One more like that${P.tap||both?`, and you are ready for stage ${lv+1}`:', and you are ready to move on'}.`:'Well read! Once more with new notes.','New piece',()=>newPiece());
+  if(wins<GOOD-1)return say('Well read! Two more like that, and you can move on.','New piece',()=>newPiece());
+  if(wins<GOOD)return say(lv<6?`Well read! One more like that${P.tap||both?`, and you are ready for stage ${lv+1}`:', and you are ready to move on'}.`:'Well read! Once more with new notes.','New piece',()=>newPiece());
   if(!P.tap&&!both){ // one hand is won: the other one, then taking turns, then both, before the next stage
     const o=P.hands[0]=='R'?'L':'R';
-    if(!P.turns&&winsOf(o+lv)<2&&winsOf('turns'+lv)<2&&winsOf('RL'+lv)<2)return say(`You read this stage well with the ${o=='L'?'right':'left'} hand. Now the ${o=='L'?'left':'right'} hand.`,o=='L'?'Left hand':'Right hand',()=>set('hands',o));
-    if(!P.turns&&winsOf('turns'+lv)<2&&winsOf('RL'+lv)<2)return say('You read this stage well with each hand. Now let the hands take turns.','Take turns',()=>set('hands','T'));
-    if(winsOf('RL'+lv)<2)return say('You read this stage well with each hand. Now both together.','Both hands',()=>set('hands','B'));
+    if(!P.turns&&winsOf(o+lv)<GOOD&&winsOf('turns'+lv)<GOOD&&winsOf('RL'+lv)<GOOD)return say(`You read this stage well with the ${o=='L'?'right':'left'} hand. Now the ${o=='L'?'left':'right'} hand.`,o=='L'?'Left hand':'Right hand',()=>set('hands',o));
+    if(!P.turns&&winsOf('turns'+lv)<GOOD&&winsOf('RL'+lv)<GOOD)return say('You read this stage well with each hand. Now let the hands take turns.','Take turns',()=>set('hands','T'));
+    if(winsOf('RL'+lv)<GOOD)return say('You read this stage well with each hand. Now both together.','Both hands',()=>set('hands','B'));
   }
-  if(lv<6)return say(`You are ready for stage ${name(lv+1)}.`,`Go to stage ${lv+1}`,stage(lv+1));
+  if(lv<6){const turn=!P.tap&&winsOf('RL'+(lv+1))<GOOD;return say(`You are ready for stage ${name(lv+1)}.`+(turn?' Start with the hands taking turns.':''),`Go to stage ${lv+1}`,()=>{if(turn)$('hands').value='T';set('lv',lv+1)})}
   faster('You read the highest stage well. Try it faster.');
 }
 $('next').lastElementChild.addEventListener('click',()=>{const f=nextStep;$('next').hidden=true;if(f)f()});
@@ -855,9 +860,9 @@ function paint(n){
   if(n.el.parentNode!=$('moving'))$('moving').append(n.el);
   n.el.setAttribute('transform',`translate(${n.x} 0)`);
 }
-function flowStop(msg='Press Start, then play each note as it comes.',c=''){if(F)cancelAnimationFrame(F.raf);F=null;document.body.classList.remove('flowing');$('fgo').textContent='Start';tell('fmsg',msg,c);flowStage()}
+function flowStop(msg='Press Start, then play each note as it comes.',c=''){$('fnext').hidden=true;if(F)cancelAnimationFrame(F.raf);F=null;document.body.classList.remove('flowing');$('fgo').textContent='Start';tell('fmsg',msg,c);flowStage()}
 function flowStart(){
-  railShow(false);audio();F={size:+$('flen').value||Infinity,hands:fhands(),notes:inReach(),used:0,hold:null,held:0,items:[],made:0,hit:0,wrong:0,missed:[],last:now(),since:now()};flowStage();
+  railShow(false);audio();$('fnext').hidden=true;F={clean:0,size:+$('flen').value||Infinity,hands:fhands(),notes:inReach(),used:0,hold:null,held:0,items:[],made:0,hit:0,wrong:0,missed:[],last:now(),since:now()};flowStage();
   spawn();F.items[0].first=1; // from the far right, so there is time to get ready
 
   seen=now();seenMode=mode;$('fgo').textContent='Stop';document.body.classList.add('flowing');tell('fmsg',F.size<Infinity?`${F.size} notes to catch`:'Press Stop when you are done');resize(zoom);F.raf=requestAnimationFrame(flowFrame);
@@ -892,7 +897,29 @@ function flowResult(first=''){
   const k=F, all=k.hit+k.missed.length, good=k.hit==all&&!k.wrong, often={};for(const n of k.missed){const s=`${n.h=='R'?'treble':'bass'} ${noteName(n.h+n.d)}`;often[s]=(often[s]||0)+1}
   const miss=Object.keys(often).sort((a,b)=>often[b]-often[a]);
   flowStop(first+`${good?'Perfect! ':''}${k.hit} of ${all} caught${k.wrong?`, ${plural(k.wrong,'wrong key')}`:''}.${miss.length?` Practise ${miss.slice(0,4).join(', ')}.`:''}`,good?'yes':'');
+  if(!first&&all>=15)flowAdvice(k.clean/all);
 }
+/* What to do after a round: one thing at a time. First a little faster, then the whole staff or bigger jumps, then faster again. */
+let flowNext=null;
+function flowAdvice(part){
+  const spd=+$('spd').value, near=$('range').value=='near', leap=+$('leap').value, box=$('fnext');
+  const say=(text,label,f)=>{box.firstElementChild.textContent=text;box.lastElementChild.textContent=label;flowNext=f;box.hidden=false};
+  const set=(id,v)=>()=>{$(id).value=v;$(id).dispatchEvent(new Event(id=='spd'?'input':'change'));save();flowStop()}, again=()=>$('fgo').click();
+  const path=store.read(PATH)||{}, pace=(text,v)=>say(text,`Set ${v} notes/min`,set('spd',v));
+  if(part>=.9){
+    if(near&&path.near){store.write(PATH,{...path,near:path.near-1})} // sent back from the whole staff: three good rounds first
+    const [a,b]=reach(), stay=near&&path.near||0, out=!stay&&weakest().some(k=>k.slice(1)<a||k.slice(1)>b);
+    if(near&&(spd>=30||out))return say(out?'Well caught! Some of your weak notes are further out, so try the whole staff.':'Well caught! Now try the whole staff.','Whole staff',set('range','all'));
+    if(leap&&spd>=30){const o=[...$('leap').options], n=o[o.findIndex(x=>x.value==leap)+1];return say('Well caught! Now try bigger jumps.',n.textContent,set('leap',n.value))}
+    return spd<80?pace('Well caught! Now a little faster.',Math.min(80,spd+4)):say('Well caught, and at the highest speed!','Play again',again);
+  }
+  if(part>=.7)return say('Nearly there. One more round at the same speed will help.','Play again',again);
+  if(spd>14)return pace('Many notes were hard to find. Take it slower.',Math.max(10,spd-4));
+  if($('range').value=='all')return say('Many notes were hard to find. Stay closer to middle C for now.','Around middle C',()=>{store.write(PATH,{...path,near:3});set('range','near')()});
+  if(!leap||leap>3)return say('Many notes were hard to find. Smaller jumps make it easier.','3 steps',set('leap','3'));
+  say('Many notes were hard to find. Take your time and try again.','Play again',again);
+}
+$('fnext').lastElementChild.addEventListener('click',()=>{const f=flowNext;$('fnext').hidden=true;if(f)f()});
 function pressFlow(m){
   const f=F&&F.items.find(x=>!x.st);if(!f)return;
   const want=midiD(f.d), n=N[SEMI.indexOf(m%12)], ok=m==want;
@@ -900,7 +927,7 @@ function pressFlow(m){
   const late=F.hold==f;F.used=1;F.held=0;touch();
   if(late&&!f.told){f.told=1;F.missed.push({h:f.h,d:f.d});log(f.h,f.d,0,false)} // one miss; the late presses count for nothing
   if(ok){
-    if(!late){log(f.h,f.d,0,!f.bad,f.first?null:now()-Math.max(f.born,F.since));F.hit++}
+    if(!late){log(f.h,f.d,0,!f.bad,f.first?null:now()-Math.max(f.born,F.since));F.hit++;if(!f.bad)F.clean++}
     f.st='hit';f.left=.5;F.since=now();F.hold=null;paint(f);tell('fmsg',late?'Found it. On we go.':`${F.hit} caught`,'yes');
   }else{
     if(!late)F.wrong++;else f.tries=(f.tries||0)+1;f.bad=1;
@@ -1215,14 +1242,17 @@ const STEPS=[['Your weak notes',180,'single'],['Note stream',180,'stream'],['One
 let guide=null;
 function guiding(){
   if(!guide)return;
-  const [,sec]=STEPS[guide.i], name=guide.i==0&&$('pool').value=='grow'?'New notes':STEPS[guide.i][0], left=Math.ceil(sec-(now()-guide.t0)), last=guide.i==STEPS.length-1;
+  const [,sec]=STEPS[guide.i], name=guide.i==0&&FIRST[$('pool').value]||STEPS[guide.i][0], left=Math.ceil(sec-(now()-guide.t0)), last=guide.i==STEPS.length-1;
   const text=left>0?`Step ${guide.i+1} of ${STEPS.length}: ${name}. ${left>60?`${Math.ceil(left/60)} minutes`:left>15?'1 minute':'A few seconds'} left.`:last?'That was today\'s practice. Well done!':`Time for step ${guide.i+2}: ${STEPS[guide.i+1][0]}. Finish what you are doing first.`;
   if($('gtext').textContent!=text)$('gtext').textContent=text;
   $('gnext').textContent=last?'See Progress':'Next step';
 }
+// What the first step is about. Nobody starts from C again after doing well on many notes.
+function firstStep(){if(weakest().length)return 'weak';const o=lately();return Object.keys(o).filter(k=>k.length==3&&o[k][0]>=4).length>=12||Object.keys(learnt).filter(k=>learnt[k]>=SURE).length>=24?'all':'grow'}
+const FIRST={weak:'Your weak notes',all:'All notes',grow:'New notes'};
 function guideTo(i){
   guide.i=i;guide.t0=now();$('guide').hidden=false;
-  if(i==0){picked=null;$('ask').value='name';$('pool').value=weakest().length?'weak':'grow';$('rounds').value='0';$('c-both').checked=true}
+  if(i==0){picked=null;$('ask').value='name';$('pool').value=firstStep();$('rounds').value='0';$('c-both').checked=true}
   guiding();show(STEPS[i][2]);
 }
 function guideEnd(to){
@@ -1231,12 +1261,12 @@ function guideEnd(to){
 }
 $('daily').addEventListener('click',()=>{if(!guide)guide={ask:$('ask').value,pool:$('pool').value,rounds:$('rounds').value,clef:radio('clef'),timer:setInterval(guiding,1000)};guideTo(0)});
 function plan(){
-  const was=picked;picked=null;const weak=weakest(), o=lately();picked=was;
+  const was=picked;picked=null;const weak=weakest(), o=lately(), kind=firstStep();picked=was;
   const [a,b]=reach(), names=weak.map(k=>`${noteName(k)} in the ${k[0]=='R'?'treble':'bass'} (${pct(o[k][1],o[k][0])}%)`);
-  const say=[weak.length?`Today: <b>${names.slice(0,-1).join(', ')}${names.length>1?' and ':''}${names[names.length-1]}</b>. These are the notes you got right first time least often in the last 30 days.`:'No weak notes found yet, so you learn the notes a few at a time. When you have played Note stream or Sight reading, this step finds your weak notes by itself.',
+  const say=[weak.length?`Today: <b>${names.slice(0,-1).join(', ')}${names.length>1?' and ':''}${names[names.length-1]}</b>. These are the notes you got right first time least often in the last 30 days.${weak.length<6?' Some notes near them are mixed in.':''}`:kind=='all'?'You have no weak notes right now, so all notes are in play. The ones you find slowly come more often.':'No weak notes found yet, so you learn the notes a few at a time. When you have played Note stream or Sight reading, this step finds your weak notes by itself.',
     `Notes from <b>${noteName('L'+a)}</b> to <b>${noteName('R'+b)}</b>, at ${$('spd').value} notes a minute. Notes you miss or find slowly come more often.`,
     `<b>${$('open').textContent}</b>, at ${$('bpm').value} beats a minute. This is what you chose last in Sight reading.`];
-  $('plan').innerHTML=`<ol>${STEPS.map(([n,s],i)=>`<li><strong>${i==0&&!weak.length?'New notes':n}</strong> <span>${s/60} minutes</span><p>${say[i]}</p></li>`).join('')}</ol><p>You are told when it is time for the next step, but you are never cut off.</p>`;
+  $('plan').innerHTML=`<ol>${STEPS.map(([n,s],i)=>`<li><strong>${i==0?FIRST[kind]:n}</strong> <span>${s/60} minutes</span><p>${say[i]}</p></li>`).join('')}</ol><p>You are told when it is time for the next step, but you are never cut off.</p>`;
 }
 {const box=$('today'), p=$('plan'), i=$('inside');let wait;
   const open=on=>{clearTimeout(wait);if(on==!p.hidden)return;if(on)plan();p.hidden=!on;if(on)p.style.maxHeight=Math.max(200,document.querySelector('main').getBoundingClientRect().bottom-box.getBoundingClientRect().bottom-16)+'px';i.setAttribute('aria-expanded',on)};
