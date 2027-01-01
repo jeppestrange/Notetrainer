@@ -393,7 +393,26 @@ function rhythm(len,lv){
   }
   return out;
 }
-function backing(len,lv){return lv==1?[len]:lv<4?(len==8?[4,4]:[6]):lv==6?pick(len==8?[[4,4],[8]]:[[6]]):pick(len==8?[[4,4],[4,2,2],[2,2,4]]:[[2,2,2],[4,2]])}
+// The rhythm of the left hand. Four quarter notes are an Alberti bass: low, high, middle, high.
+function backing(len,lv){return lv==1?[len]:lv<4?(len==8?[4,4]:[6]):lv==6?pick(len==8?[[4,4],[8]]:[[6],[2,4]]):pick(len==8?[[2,2,2,2],[2,2,2,2],[4,4],[4,2,2],[2,2,4]]:[[2,2,2],[2,2,2],[4,2]])}
+/* Which keys the left hand presses. Up to stage 3 the lowest note of the chord and its fifth or third. From stage 4 a broken
+   chord under a hand that hardly moves, and at stage 6 whole chords, or a low note first and the rest of the chord after it. */
+function comping(lv,way,tonic,lo,hi){
+  const has=(d,c)=>[0,2,4].includes(((d-tonic-c)%7+7)%7), root=(d,c)=>!(((d-tonic-c)%7+7)%7), base=span(17,23).find(d=>root(d,0)), split=way.length>1&&(way[0]==2||Math.random()<.4);
+  const home=span(lo,hi).filter(d=>root(d,0)).sort((a,b)=>Math.abs(a-21)-Math.abs(b-21))[0]??lo;
+  let p=null; // the key pressed last, so the early stages never leap far
+  return (c,k,n,long,end)=>{
+    if(lv<4){
+      if(end)return [home];
+      const a=span(lo,hi).filter(d=>has(d,c)).sort((x,y)=>root(y,c)-root(x,c)||Math.abs(x-home)-Math.abs(y-home)), first=k?p:a.find(d=>p==null||Math.abs(d-p)<=4)??a[0];
+      return [p=k?a.filter(d=>d!=first&&Math.abs(d-first)<=4).sort((x,y)=>Math.abs(y-first)-Math.abs(x-first))[0]??first:first];
+    }
+    if(lv==6){const d=span(17,23).find(d=>root(d,c));return long||!split?[d,d+2,d+4]:k?[d+2,d+4]:[d]}
+    if(end)return [base];
+    const low=span(17,22).filter(d=>has(d,c)).sort((x,y)=>Math.abs(x-base)-Math.abs(y-base)||root(y,c)-root(x,c))[0], v=span(low,low+5).filter(d=>has(d,c));
+    return [long?v[0]:v[n==4?[0,2,1,2][k]:n==3?k:k?2:0]];
+  };
+}
 // A wandering line that is always able to get home to the key note by the last note.
 function melody(n,h,lv,tonic){
   const [lo,hi]=rangeOf(h,lv), leap=[,1,2,2,4,4,4][lv], all=[...Array(hi-lo+1)].map((_,i)=>lo+i);
@@ -426,10 +445,23 @@ function motif(len,lv,size){
   const shape=[0];for(const s of steps)shape.push(shape[shape.length-1]+s);
   return Math.max(...shape)-Math.min(...shape)<=size?{beat,shape}:null;
 }
+/* The chords under a phrase, one for each bar, as steps of the scale: 0 is the home chord, 3 and 4 the fourth and fifth.
+   first = bars 1 to 3 of the main phrase, other = the same for the phrases in between, half = bar 4 when the phrase
+   ends open, close = bar 3 when it ends at home. */
+const PROG={major:{first:[[0,3,0],[0,5,3],[0,0,3],[0,4,0],[0,5,1],[0,3,1]],other:[[5,3,0],[3,0,1],[3,0,3],[5,5,3],[4,0,3],[5,1,0]],half:[4],close:[4,3]},
+  minor:{first:[[0,5,2],[0,3,0],[0,6,5],[0,0,3],[0,5,3]],other:[[5,2,6],[3,0,5],[2,6,0],[5,3,0]],half:[4,6],close:[4,6]}};
+const progOf=key=>PROG[/minor/.test(key.name)?'minor':'major'];
+/* How badly a bar of melody sits on a chord. The first note has to belong to it, and the other strong or long notes should. */
+function rub(beat,d,c,len,tonic){
+  let at=0,i=0,bad=0;
+  for(const x of beat){if(x>0){const s=((d[i++]-tonic-c)%7+7)%7;if(![0,2,4].includes(s))bad+=!at?4:len==8&&at==4||x>2?1:0}at+=Math.abs(x)}
+  return bad;
+}
 function tuneful(h,lv,key,bars,len){
   const [lo,hi]=rangeOf(h,lv), all=span(lo,hi), leap=[,1,2,2,4,4,4][lv], deg=d=>((d-key.tonic)%7+7)%7, homes=all.filter(d=>!deg(d)), fits=(m,d)=>m.shape.every(s=>d+s>=lo&&d+s<=hi), last=a=>a[a.length-1];
   const go=(n,p,home)=>{const out=[];for(let i=0;i<n;i++){const c=all.filter(d=>Math.abs(d-p)<=leap&&Math.abs(d-home)<=leap*(n-i)), mv=c.filter(d=>d!=p&&(i<n-1||d!=home)), st=mv.filter(d=>Math.abs(d-p)==1);if(!c.length)return null;out.push(p=pick(st.length&&Math.random()<.7?st:mv.length?mv:c))}return out};
-  const phrase=home=>{ // three bars that can be followed by either ending
+  const prog=progOf(key), sits=(b,d,c)=>rub(b.beat,d,c,len,key.tonic);
+  const phrase=(home,main,slack)=>{ // three bars that can be followed by either ending
     const a=motif(len,lv,hi-lo), c=Math.random()<.5?motif(len,lv,hi-lo):a;if(!a||!c)return null;
     const s0=pick(all.filter(d=>[0,2,4].includes(deg(d))&&fits(a,d))||[]);if(s0==null)return null;
     const one=a.shape.map(s=>s0+s), next=all.filter(d=>fits(a,d)&&Math.abs(d-s0)<=3&&Math.abs(d-last(one))<=leap);if(!next.length)return null;
@@ -437,17 +469,22 @@ function tuneful(h,lv,key,bars,len){
     const s2=pick(all.filter(d=>fits(c,d)&&Math.abs(d-last(two))<=leap));if(s2==null)return null;
     const three=c.shape.map(s=>s2+s), open=pick(all.filter(d=>[1,4].includes(deg(d))&&Math.abs(d-last(three))<=leap&&Math.abs(d-home)<6)), close=Math.abs(last(three)-home)<=leap&&last(three)!=home?three:go(three.length,last(two),home);
     if(open==null||!close)return null;
-    return {beats:[a.beat,a.beat,c.beat],one,two,three,open,close,shift:s1-s0,home};
+    // the chords that carry this melody best, or no phrase at all if none of them do
+    const half=pick(prog.half.filter(c=>!sits({beat:[len]},[open],c))||[]);if(half==null)return null;
+    let best=slack+1, ch=null;
+    for(const [x,y,z] of prog[main?'first':'other'])for(const e of prog.close){const s=sits(a,one,x)+sits(a,two,y)+sits(c,three,z)+sits(c,close,e)+(e!=prog.close[0]?.3:0)+Math.random()*.6;if(s<best){best=s;ch={open:[x,y,z,half],home:[x,y,e,0]}}}
+    if(!ch)return null;
+    return {beats:[a.beat,a.beat,c.beat],one,two,three,open,close,shift:s1-s0,home,ch};
   };
   for(let tries=0;tries<400;tries++){
     const home=pick(homes), made={}, out=[];let p=null, ok=true;
     const form=FORM[bars].split(' '), near=(a,b)=>Math.abs(a-b)<=leap;
     for(const [i,f] of form.entries()){
       const after=form[i+1]&&form[i+1][0], fits=x=>x&&(p==null||near(x.one[0],p))&&(f[1]=='!'||!after||after!=f[0]&&!made[after]||near((after==f[0]?x:made[after]).one[0],x.open));
-      let x=made[f[0]];if(!x)for(let k=0;k<400&&!fits(x);k++)x=phrase(home);
+      let x=made[f[0]];if(!x)for(let k=0;k<400&&!fits(x);k++)x=phrase(home,f[0]=='A',k<250?1:3);
       made[f[0]]=x;if(!fits(x)){ok=false;break}
-      const end=f[1]=='!';[x.one,x.two,end?x.close:x.three].forEach((d,i)=>out.push({beat:x.beats[i],d}));
-      p=end?home:x.open;out.push({beat:lv>3&&out.length<bars-1&&Math.random()<.4?[len-2,-2]:[len],d:[p]});
+      const end=f[1]=='!';[x.one,x.two,end?x.close:x.three].forEach((d,i)=>out.push({beat:x.beats[i],d,c:x.ch[end?'home':'open'][i]}));
+      p=end?home:x.open;out.push({beat:lv>3&&out.length<bars-1&&Math.random()<.4?[len-2,-2]:[len],d:[p],c:x.ch[end?'home':'open'][3]});
     }
     if(ok)return {bars:out,shift:made.A.shift,again:bars>4?FORM[bars].split(' ').lastIndexOf('A!')*4:0};
   }
@@ -482,24 +519,20 @@ function compose(){const k=$('tune').value;if(k=='rhythm')return setRhythm();if(
 function write(){
   const lv=+$('lv').value, hands=$('hands').value=='B'?['R','L']:[$('hands').value=='T'?'R':$('hands').value], per=+$('meter').value, bars=+$('bars').value, len=per*2, notes=[], key=KEYS[$('scale').value]||KEYS[lv<5?'C':lv==5?pick(['G','F']):pick(['C','G','F','D','Bb'])];
   const lay=(h,f)=>{const v=[];for(let b=0;b<bars;b++){let u=0;for(const x of b==bars-1?[len]:f(len,lv,b)){v.push({h,bar:b,at:u,t:b*per+u/2,u:Math.abs(x),rest:x<0,st:''});u+=Math.abs(x)}}notes.push(...v);return v.filter(n=>!n.rest)};
-  const made=tuneful(hands[0],lv,key,bars,len), beats=made&&made.bars.map(b=>b.beat), pats=[backing(len,lv),backing(len,lv)];
+  const made=tuneful(hands[0],lv,key,bars,len), beats=made&&made.bars.map(b=>b.beat);
   const lead=made?lay(hands[0],(l,v,b)=>beats[b]):lay(hands[0],rhythm), line=made?made.bars.flatMap(b=>b.d):melody(lead.length,hands[0],lv,key.tonic), stack=(n,...up)=>{for(const i of up)notes.push({...n,d:n.d+i,extra:1})};
   lead.forEach((n,i)=>n.d=line[i]);
   const take=$('hands').value=='T';let ok=true;if(take){P={bars};ok=turns(notes,...rangeOf('L',lv))}
   if(hands[1]){
-    const low=lay('L',(l,v,b)=>pats[b%2]), twin=(n,i)=>{const same=(a,b)=>{const x=lead.filter(m=>m.bar==a), y=lead.filter(m=>m.bar==b);return x.length==y.length&&x.every((m,j)=>m.d==y[j].d&&m.at==y[j].at)};return low.slice(0,i).find(x=>x.at==n.at&&x.u==n.u&&x.bar<n.bar&&same(x.bar,n.bar))}, [lo,hi]=lv==6?[17,24]:rangeOf('L',lv);
-    let end=lo;for(let d=lo;d<=hi;d++)if(d%7==key.tonic&&(end%7!=key.tonic||Math.abs(d-21)<Math.abs(end-21)))end=d;
-    let p=end;
-    low.forEach((n,i)=>{
-      const m=lead.filter(x=>x.t<=n.t).pop()||lead[0], c=[];
-      for(let d=lo;d<=hi;d++)if((lv==6||Math.abs(d-p)<=4)&&(lv==6?[0,2,4]:[0,2,4,5]).includes((m.d-d+70)%7))if(!lead.some(x=>x.t<n.t+n.u/2&&n.t<x.t+x.u/2&&(lv==6?[0,2,4]:[0]).includes(x.d-d)))c.push(d);
-      const tw=twin(n,i);p=n.d=i==low.length-1||!c.length?end:tw&&c.includes(tw.d)?tw.d:pick(c.filter(d=>d!=p).length?c.filter(d=>d!=p):c);
-    });
-    if(lv==6)low.forEach(n=>stack(n,2,4)); // triads
+    // One way of playing through the whole piece, and a long note where a phrase takes a breath.
+    const chords=made?made.bars.map(b=>b.c):span(0,bars-1).map(b=>{const ns=lead.filter(n=>n.bar==b);return b==bars-1?0:[0,3,4].map(c=>[c,rub(ns.map(n=>n.u),ns.map(n=>n.d),c,len,key.tonic)]).sort((a,b)=>a[1]-b[1])[0][0]});
+    const way=backing(len,lv), low=lay('L',(l,v,b)=>b%4==3?[len]:way), [lo,hi]=rangeOf('L',lv), play=comping(lv,way,key.tonic,lo,hi);
+    low.forEach(n=>{const k=low.filter(x=>x.bar==n.bar&&x.t<n.t).length, d=play(chords[n.bar],k,way.length,n.u==len,n.bar==bars-1);n.d=d[0];stack(n,...d.slice(1).map(x=>x-d[0]))});
+    P={chords};
   }else if(lv==6)lead.forEach(n=>{if(n.u>3&&n.d-2>=RANGE[n.h][lv][0])stack(n,-2)}); // thirds on long notes
   for(const n of notes)n.alt=key.on.includes(n.d%7)?key.sign:0;
   notes.sort((a,b)=>a.t-b.t);
-  P={key,hands:take?['R','L']:hands,per,bars,len,notes,real:notes.filter(n=>!n.rest),made,turns:take};
+  P={key,hands:take?['R','L']:hands,per,bars,len,notes,real:notes.filter(n=>!n.rest),made,turns:take,chords:hands[1]?P.chords:made&&made.bars.map(b=>b.c)};
   if(made&&lv>3&&$('expr').checked)express(lead);
   return ok;
 }
@@ -920,7 +953,7 @@ function paint(n){
 }
 function flowStop(msg='Press Start, then play each note as it comes.',c=''){$('fnext').hidden=true;if(F)cancelAnimationFrame(F.raf);F=null;document.body.classList.remove('flowing');$('fgo').textContent='Start';tell('fmsg',msg,c);flowStage()}
 function flowStart(){
-  railShow(false);audio();$('won').hidden=$('fnext').hidden=true;F={clean:0,size:+$('flen').value||Infinity,hands:fhands(),notes:inReach(),used:0,hold:null,held:0,items:[],made:0,hit:0,wrong:0,missed:[],last:now(),since:now()};flowStage();
+  railShow(false);audio();$('won').hidden=$('fnext').hidden=true;F={range:$('range').value,clean:0,size:+$('flen').value||Infinity,hands:fhands(),notes:inReach(),used:0,hold:null,held:0,items:[],made:0,hit:0,wrong:0,missed:[],last:now(),since:now()};flowStage();
   spawn();F.items[0].first=1; // from the far right, so there is time to get ready
 
   seen=now();seenMode=mode;$('fgo').textContent='Stop';document.body.classList.add('flowing');tell('fmsg',F.size<Infinity?`${F.size} notes to catch`:'Press Stop when you are done');resize(zoom);F.raf=requestAnimationFrame(flowFrame);
@@ -1128,14 +1161,15 @@ const ABOUT={
     ()=>'Look at the direction of the line, not at one point. A day or week with little practice gives few notes to count, so its numbers jump more.']
 };
 const FROM={all:'Made from Note stream and Sight reading together.',stream:'Made from Note stream only.',sight:'Made from Sight reading only. Rhythm only adds to the time, but not to the notes.'};
-/* ---------- Challenges: thirteen goals with three medals each ----------
+/* ---------- Challenges: fourteen goals with three medals each ----------
    Days, time and notes are read from the practice log. Results of a round or a piece are kept here:
    {got:{"run1":"2027-01-01"}, best:{goal:highest so far}, tunes:[melodies played well]} */
 const GOALS='nodetraener-goals';
-let goals={got:{},best:{},tunes:[]};
+let goals={got:{},best:{},top:{},tunes:[]};
 function goalsIn(){const s=store.read(GOALS);if(!s||typeof s!='object')return;
   for(const k in s.got||{})if(GOAL[k.slice(0,-1)]&&/^[a-z]+[123]$/.test(k)&&/^\d{4}-\d\d-\d\d$/.test(s.got[k])&&!(goals.got[k]<s.got[k]))goals.got[k]=s.got[k];
   for(const k in s.best||{})if(/^[a-z]+$/.test(k))goals.best[k]=Math.max(goals.best[k]||0,num(s.best[k]));
+  for(const k in s.top||{})if(/^[a-z]+(-[A-Za-z0-9]+){1,2}$/.test(k))goals.top[k]=Math.max(goals.top[k]||0,num(s.top[k]));
   if(/^\d{4}-\d\d-\d\d$/.test(s.told)&&!(goals.told>s.told))goals.told=s.told;
   if(Array.isArray(s.tunes))goals.tunes=[...new Set([...goals.tunes,...s.tunes.filter(k=>TUNES[k])])]}
 const practised=()=>[...new Set(all().filter(x=>mins(x)>0).map(x=>x.day))].sort();
@@ -1176,8 +1210,38 @@ const GOAL={
   perfect:['Perfect pieces',[1,10,50],n=>n==1?'Play a whole piece in Sight reading without a mistake and in time.':`Play ${n} whole pieces in Sight reading without a mistake and in time.`,best('perfect'),n=>String(n),()=>winnable($('tune').value=='rhythm'?{tune:'random'}:{})],
   beat:['On the beat',[80,90,100],n=>`Play 90% right, and ${n}% of the notes in time, in a piece with 20 notes or more.`,best('beat'),n=>n+'%',()=>{for(const n of [8,12,16,24]){winnable({tune:'random'},n);if(P.real.length>=22)break}}],
   tunes:['Songbook',[1,3,5],n=>n==1?'Play 90% right in one of the familiar melodies.':`Play 90% right in ${n} different familiar melodies.`,()=>goals.tunes.length,n=>String(n),()=>winnable({tune:Object.keys(TUNES).find(k=>!goals.tunes.includes(k))||'ode'})],
+  steps:['Square by square',[10,50,150],n=>`Fill in ${n} squares in the tables under Square by square.`,()=>stepsDone(),n=>String(n),()=>{$('g-stages').checked=true;goalView()}],
   both:['Two hands at once',[1,10,25],n=>n==1?'Play 90% right in a piece with both hands.':`Play 90% right in ${n} pieces with both hands.`,best('both'),n=>String(n),()=>winnable($('tune').value=='rhythm'?{tune:'random',hands:'B'}:{hands:'B'})]
 };
+/* ---------- Square by square: tables to fill in, one square for each step ----------
+   goals.top keeps the best value for a row: a square is done when that value reaches what the square asks for.
+   So a faster tempo, or a longer piece, also fills in the easier squares before it. */
+const optsOf=id=>[...$(id).options].map(o=>[o.value,o.text]), bpms=a=>a.map(n=>[n,String(n)]);
+const HANDS=optsOf('hands');
+let gridHand='R';
+// id: [name, what to do, what the columns are, rows, columns, key of a square, what it asks for, how to open it]
+const GRIDS={
+  stages:['Stages and tempo','Play 90% right in a random piece of 8 bars or more. A faster tempo also fills in the slower ones.','BPM',()=>optsOf('lv'),bpms([60,70,80,90,100,120]),(r)=>['stage',gridHand,r].join('-'),(r,c)=>c,(r,c)=>winnable({tune:'random',lv:r,hands:gridHand,bpm:String(c)},8)],
+  scales:['Every scale','Play 90% right in a random piece in this scale, with 8 bars or more at 60 BPM or faster. You choose the stage.','',()=>optsOf('scale').filter(x=>KEYS[x[0]]),HANDS.filter(x=>x[0]!='T'),(r,c)=>['scale',r,c].join('-'),()=>60,(r,c)=>winnable({tune:'random',scale:r,hands:c,bpm:String(Math.max(60,$('bpm').value))},8)],
+  flow:['Note stream','Get 90% right first time in a round of 20 notes or more. A faster speed also fills in the slower ones.','notes a minute',()=>['R','L','B'].map(v=>optsOf('fclef').find(x=>x[0]==v)).flatMap(([v,n])=>optsOf('range').filter(x=>PRESET[x[0]]).map(([w,m])=>[v+'-'+w,`${n}: ${m}`])),bpms([20,30,40,50,60,70]),r=>['flow',r].join('-'),(r,c)=>c,(r,c)=>{const [v,w]=r.split('-');$('reach').value=PRESET[w].join();toStream({fclef:v,range:w,flen:'20',leap:'0',spd:String(c)})()}],
+  tunes:['Familiar melodies','Play 90% right in the whole melody, at 60 BPM or faster.','',()=>Object.keys(TUNES).map(k=>[k,TUNES[k].name]),HANDS,(r,c)=>['tune',r,c].join('-'),()=>60,(r,c)=>winnable({tune:r,hands:c,bpm:String(Math.max(60,$('bpm').value))})],
+  long:['Long pieces','Play 90% right in a long random piece at 60 BPM or faster. It trains your eyes to keep moving.','Bars',()=>optsOf('lv'),bpms([12,16,20,24]),r=>['long',r].join('-'),(r,c)=>c,(r,c)=>winnable({tune:'random',lv:r,bars:String(c),bpm:String(Math.max(60,$('bpm').value))})],
+  beats:['Rhythm','Tap 90% right in Rhythm only, with 8 bars or more.','BPM',()=>optsOf('meter').flatMap(([v,n])=>[['1','Long and short notes'],['3','Eighth notes'],['4','Dots and rests']].map(([w,m])=>[v+'-'+w,`${n}: ${m}`])),bpms([60,80,100,120]),r=>['beat',r].join('-'),(r,c)=>c,(r,c)=>{const [v,w]=r.split('-');winnable({tune:'rhythm',meter:v,lv:w,bpm:String(c)},8)}]
+};
+const reached=(k,v)=>{goals.top[k]=Math.max(goals.top[k]||0,v)};
+function gridCells(id,all){ // every square of a table: [row, column, done, hand]
+  const [,,,rows,cols,key,need]=GRIDS[id], was=gridHand, out=[];
+  for(const h of id=='stages'&&all?HANDS.map(x=>x[0]):[was]){gridHand=h;rows().forEach(([r],i)=>cols.forEach(([c],j)=>out.push({r,c,i,j,h,done:(goals.top[key(r,c)]||0)>=need(r,c)})))}
+  gridHand=was;return out;
+}
+function stepsDone(){return Object.keys(GRIDS).reduce((a,id)=>a+gridCells(id,true).filter(x=>x.done).length,0)}
+function gridView(id){
+  const [name,what,unit,rows,cols]=GRIDS[id], cells=gridCells(id), todo=cells.filter(x=>!x.done).sort((a,b)=>a.i+a.j-b.i-b.j||a.i-b.i)[0], n=cells.filter(x=>x.done).length, R=rows();
+  $('glist').innerHTML=`${id=='stages'?`<div class="pick" role="group" aria-label="Hands">${HANDS.map(([v,t])=>`<button type="button" data-hand="${v}" aria-pressed="${v==gridHand}">${t}</button>`).join('')}</div>`:''}
+  <p class="big"><b>${n}</b> of ${cells.length} done.</p>
+  <table class="steps" style="--n:${cols.length}"><thead><tr><td>${unit}</td>${cols.map(c=>`<th scope="col">${c[1]}</th>`).join('')}</tr></thead><tbody>${R.map(([r,t],i)=>`<tr><th scope="row">${t}</th>${cols.map((c,j)=>{const x=cells[i*cols.length+j];return `<td><button type="button" data-cell="${i},${j}" class="${x.done?'done':x==todo?'next':''}" aria-label="${t}, ${c[1]} ${unit}${x.done?', done':''}">${x.done?'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>':''}</button></td>`}).join('')}</tr>`).join('')}</tbody></table>
+  ${todo?`<div class="row"><button type="button" class="hear dark" data-cell="${todo.i},${todo.j}">Next: ${R[todo.i][1]}, ${cols[todo.j][1]} ${unit}</button></div><small class="tip">Press any square to start there.</small>`:'<p>All done. Well played!</p>'}`;
+}
 goalsIn();
 const METAL=['Bronze','Silver','Gold'], medal=(i,got)=>`<svg class="medal${got?' got'+i:''}" viewBox="0 0 24 30" aria-hidden="true"><path d="M7 1h4l2 9H9zM17 1h-4l-2 9h4z" fill="currentColor" opacity=".55"/><circle cx="12" cy="19" r="9" ${got?'fill="currentColor"':'fill="none" stroke="currentColor" stroke-width="2"'}/>${got?'<path d="M8 19.3l3 3 5.2-6" fill="none" stroke="#fff" stroke-width="2.2"/>':''}</svg>`;
 // Gives the medals that have been reached and returns the new ones.
@@ -1187,27 +1251,34 @@ function award(){
   store.write(GOALS,goals);return fresh;
 }
 function cheer(){
-  const won=award(), top=won.filter(([id,i])=>!won.some(([o,j])=>o==id&&j>i));const d=streaks(), day=d.done&&d.now>1&&goals.told!=dayKey();if(day){goals.told=dayKey();store.write(GOALS,goals)}if(!top.length&&!day)return;
-  const box=$('won');box.innerHTML=(day?`<span><span class="fire" aria-hidden="true" style="margin:0;font-size:22px">🔥</span><span style="display:block;margin:0"><b>${d.now} days in a row</b>Well done. See you tomorrow!</span></span>`:'')+top.slice(0,3).map(([id,i,n])=>`<span>${medal(i+1,true)}<span style="display:block;margin:0"><b>${METAL[i]}: ${GOAL[id][0]}</b>${GOAL[id][2](n)}</span></span>`).join('')+(top.length>3?`<small style="display:block;margin-top:8px">and ${top.length-3} more</small>`:'');
+  const news=stepsDone()-(cheer.had??0), won=award(), top=won.filter(([id,i])=>!won.some(([o,j])=>o==id&&j>i));const d=streaks(), day=d.done&&d.now>1&&goals.told!=dayKey();if(day){goals.told=dayKey();store.write(GOALS,goals)}if(!top.length&&!day&&news<=0)return;
+  cheer.had=stepsDone();const box=$('won');box.innerHTML=(day?`<span><span class="fire" aria-hidden="true" style="margin:0;font-size:22px">🔥</span><span style="display:block;margin:0"><b>${d.now} days in a row</b>Well done. See you tomorrow!</span></span>`:'')+top.slice(0,3).map(([id,i,n])=>`<span>${medal(i+1,true)}<span style="display:block;margin:0"><b>${METAL[i]}: ${GOAL[id][0]}</b>${GOAL[id][2](n)}</span></span>`).join('')+(news>0?`<span>${medal(0,true)}<span style="display:block;margin:0"><b>Square by square</b>${news==1?'One new square filled in.':`${news} new squares filled in.`}</span></span>`:'')+(top.length>3?`<small style="display:block;margin-top:8px">and ${top.length-3} more</small>`:'');
   box.style.bottom=Math.max(12,innerHeight-document.querySelector('main').getBoundingClientRect().bottom+12)+'px';box.hidden=false;clearTimeout(cheer.t);cheer.t=setTimeout(()=>box.hidden=true,8000);
 }
 $('flame').addEventListener('click',()=>{show('goals');save()});
 $('won').addEventListener('click',()=>{$('won').hidden=true;show('goals');save()});
 const raise=(k,v)=>{goals.best[k]=Math.max(goals.best[k]||0,v)};
 function goalRound(k,n){
-  goalsIn();
+  goalsIn();cheer.had=stepsDone();
   raise('row',k.top||0);
-  if(n>=20){const part=Math.floor(k.clean/n*100);raise('stream',part);if(part>=90)raise('speed',k.slow)}
+  if(n>=20){const part=Math.floor(k.clean/n*100);raise('stream',part);if(part>=90){raise('speed',k.slow);if(PRESET[k.range])reached(['flow',k.hands.length>1?'B':k.hands[0],k.range].join('-'),k.slow)}}
   cheer();
 }
 function goalPiece(k,hit,good){
-  const n=P.seg.length;if(!k.used||P.tap||n<P.real.length)return cheer();
+  goalsIn();cheer.had=stepsDone();
+  const n=P.seg.length;if(!k.used||n<P.real.length)return cheer();
+  if(P.tap){if(P.bars>=8&&P.seg.filter(x=>x.st=='hit').length>=n*.9&&k.wrong<=n*.1){goalsIn();const lv=+$('lv').value;reached(['beat',P.per,lv<3?1:Math.min(lv,4)].join('-'),k.bpm)}return cheer()}
   const right=P.seg.filter(x=>x.st=='hit'&&!x.slip).length/n, spb=60/k.bpm;
   goalsIn();if(good)goals.best.perfect=(goals.best.perfect||0)+1;
   if(right>=.9){
     if(n>=20)raise('beat',Math.floor(P.seg.filter(x=>x.st=='hit'&&Math.abs(x.on-x.t)*spb<=NEAT).length/n*100));
     if(P.title){const id=Object.keys(TUNES).find(x=>TUNES[x].name==P.title);if(id&&!goals.tunes.includes(id))goals.tunes.push(id)}
     else if(P.bars>=8&&k.bpm>=60)raise('stage',+$('lv').value);
+    const h=P.turns?'T':P.hands.length>1?'B':P.hands[0], lv=$('lv').value;
+    if(k.bpm>=60){
+      if(P.title){const id=Object.keys(TUNES).find(x=>TUNES[x].name==P.title);if(id)reached(['tune',id,h].join('-'),k.bpm)}
+      else if(P.bars>=8){reached(['stage',h,lv].join('-'),k.bpm);reached(['long',lv].join('-'),P.bars);const s=Object.keys(KEYS).find(x=>KEYS[x].name==P.key.name);if(s)reached(['scale',s,h].join('-'),k.bpm)}
+    }
     if(P.hands.length>1&&!P.turns)goals.best.both=(goals.best.both||0)+1;
   }
   cheer();
@@ -1217,12 +1288,19 @@ function goalCard(id,button){
   return `<div class="goal"><div><b>${name}</b></div><div class="medals" role="img" aria-label="${to.filter((n,i)=>goals.got[id+(i+1)]).length} of 3 medals">${to.map((n,i)=>medal(i+1,goals.got[id+(i+1)])).join('')}</div>
   <small style="grid-column:1/-1">${i<0?'All three medals won!':`${METAL[i]}: ${what(n)}`}</small>${i<0?'':`<div class="gbar"><i style="--w:${Math.min(100,now/n*100)}%"></i><span>${unit(id=='time'?Math.floor(now*10)/10:now)} of ${unit(n)}</span></div>`}${button&&i>=0?`<button type="button" class="hear" data-goal="${id}">Go for it</button>`:''}</div>`;
 }
+const GTEXT=$('gtext2').textContent;
 function goalView(){
+  const v=radio('gview'), grid=GRIDS[v];$('gtitle').textContent=grid?grid[0]:'Challenges';$('gtext2').textContent=grid?grid[1]:GTEXT;$('gmore').hidden=$('gstreak').hidden=!!grid;if(grid)return gridView(v);
   const part=id=>{const [,to,,have]=GOAL[id], i=to.findIndex((n,i)=>!goals.got[id+(i+1)]);return i<0?-1:Math.min(.99,have()/to[i])};
   const ids=Object.keys(GOAL), won=ids.reduce((a,id)=>a+GOAL[id][1].filter((n,i)=>goals.got[id+(i+1)]).length,0), near=ids.filter(id=>part(id)>=0).sort((a,b)=>part(b)-part(a)).slice(0,3);
   $('glist').innerHTML=`<p class="big"><b>${won}</b> of ${ids.length*3} medals won.</p>${near.length?`<h3>Closest now</h3><div class="near">${near.map(id=>goalCard(id,true)).join('')}</div>`:''}<h3>All challenges</h3><div class="goals">${ids.filter(id=>!near.includes(id)).map(id=>goalCard(id)).join('')}</div>`;
 }
-$('goals').addEventListener('click',e=>{const b=e.target.closest('[data-goal]');if(!b)return;const [,to,,,,go]=GOAL[b.dataset.goal], i=to.findIndex((n,i)=>!goals.got[b.dataset.goal+(i+1)]);go(to[i])});
+$('goals').addEventListener('change',e=>{if(e.target.name=='gview'){goalView();document.querySelector('main').scrollTop=0}});
+$('goals').addEventListener('click',e=>{
+  const h=e.target.closest('[data-hand]'), c=e.target.closest('[data-cell]');
+  if(h){gridHand=h.dataset.hand;goalView();$('glist').querySelector(`[data-hand="${gridHand}"]`).focus();return}
+  if(c){const [,,,rows,cols,,,go]=GRIDS[radio('gview')], [i,j]=c.dataset.cell.split(',');return go(rows()[i][0],cols[j][0])}
+  const b=e.target.closest('[data-goal]');if(!b)return;const [,to,,,,go]=GOAL[b.dataset.goal], i=to.findIndex((n,i)=>!goals.got[b.dataset.goal+(i+1)]);go(to[i])});
 let month=null;
 const EMPTY=$('empty').textContent;
 const noteName=k=>nameD(+k.slice(1,3))+(k[3]=='s'?'♯':k[3]=='f'?'♭':'')+Math.floor(k.slice(1,3)/7);
@@ -2056,7 +2134,8 @@ $('beatsound').addEventListener('change',()=>{save();tryBeat()});$('trybeat').ad
 $('clefs').addEventListener('change',()=>{save();fit();newRound()});
 $('asks').addEventListener('change',()=>{$('ask').value=radio('ask');$('ask').dispatchEvent(new Event('change'))});
 for(const i of ['ask','pool','rounds'])$(i).addEventListener('change',()=>{if(i=='pool')picked=null;save();newRound()});
-$('inscale').addEventListener('click',()=>{const k=report.black;$('tune').value='random';$('scale').value=scaleWith(k);if(!'BT'.includes($('hands').value))$('hands').value=k[0];{const d=+k.slice(1,3),[lo,hi]=RANGE[k[0]][3];$('lv').value=Math.max(+$('lv').value,d>=lo&&d<=hi?3:4)}labels();show('sight');for(let i=0;i<60;i++){newPiece();if(P.real.some(n=>n.h==k[0]&&n.d==+k.slice(1,3)&&n.alt))break}save()});
+$('inscale').addEventListener('click',()=>{const k=report.black;$('tune').value='random';$('scale').value=scaleWith(k);if(!'BT'.includes($('hands').value)||$('hands').value=='B'&&k[0]=='L'&&+k.slice(1,3)>26)$('hands').value=k[0]; // higher than the left hand goes when it plays chords
+  {const d=+k.slice(1,3),[lo,hi]=RANGE[k[0]][3];$('lv').value=Math.max(+$('lv').value,d>=lo&&d<=hi?3:4)}labels();show('sight');for(let i=0;i<60;i++){newPiece();if(P.real.some(n=>n.h==k[0]&&n.d==+k.slice(1,3)&&n.alt))break}save()});
 $('drill').addEventListener('click',()=>{picked=report.drill.slice();$('ask').value='name';$('pool').value='weak';$('c-both').checked=true;show('single');save()});
 $('names').addEventListener('change',()=>{save();names()});
 if(self.claude)$('langbox').hidden=true;
