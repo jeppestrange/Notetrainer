@@ -46,7 +46,7 @@ function weakest(){
 }
 // Any note can come, but the ones missed often or found slowly come up to about six times as often.
 function pickNote(list,avoid){
-  const o=lately(), c=list.length>1?list.filter(x=>x.h+x.d!=avoid):list;
+  const o=lately(), some=list.filter(x=>x.h+x.d!=avoid), c=some.length?some:list;
   const w=c.map(x=>{if(x.by)return .5;if(growing())return 5-(learnt[x.h+x.d]||0);const a=o[x.h+x.d];return a?1+4*(a[0]-a[1])/a[0]*Math.min(1,a[0]/4)+(a[3]?Math.min(1,Math.max(0,a[2]/a[3]/1000-2)/4):0):1});
   let z=Math.random()*w.reduce((a,b)=>a+b,0), i=0;while(i<c.length-1&&(z-=w[i])>0)i++;
   return c[i];
@@ -156,6 +156,7 @@ function played(m,v){
   if(mode=='sight')return pressSight(m,v);
   if(mode=='stream')return pressFlow(m);
   if(mode=='theory')return theoryKey(m);
+  if(mode=='scales')return pressScale(m);
   if(mode=='menu'||mode=='stats'||mode=='goals')return flash(m,true);
   if(round.over&&now()-round.over>1)return newRound();
   if(locked)return;
@@ -240,8 +241,9 @@ const tap=m=>{if($('sound').checked)tone(m);played(m)};
 function letter(n){
   const c=60+SEMI[N.indexOf(n)];
   if(mode=='menu'||mode=='stats'||mode=='goals'||mode=='theory')return tap(c);
+  if(mode=='scales'){const f=sc.places[sc.n];const x=f&&f.find(x=>nameD(x.d)==n&&!sc.got.has(midiN(x)));return tap(x?midiN(x):c)}
   if(mode=='single')return tap(n==nameOf(q)?midiOf(q):c);
-  if(mode=='stream'){const f=F&&F.items.find(x=>!x.st);return tap(f&&nameD(f.d)==n?midiD(f.d):c)}
+  if(mode=='stream'){const f=F&&F.items.find(x=>!x.st);if(f&&f.up){const u=f.up.find(u=>nameD(f.d+u)==n&&!f.got.has(f.d+u));return tap(u==null?c:midiD(f.d+u))}return tap(f&&nameD(f.d)==n?midiD(f.d):c)}
   const f=run&&run.kind!='listen'&&(run.kind=='wait'?waiting():within()).find(x=>nameD(x.d)==n);
   tap(f?midiN(f):c); // F also answers F♯, since a letter key has no sharps
 }
@@ -532,6 +534,17 @@ function write(){
     P={chords};
   }else if(lv==6)lead.forEach(n=>{if(n.u>3&&n.d-2>=RANGE[n.h][lv][0])stack(n,-2)}); // thirds on long notes
   for(const n of notes)n.alt=key.on.includes(n.d%7)?key.sign:0;
+  if(hands[1]){
+    const [lo,hi]=rangeOf('L',lv), alt=d=>key.on.includes(d%7)?key.sign:0, harsh=(d,t)=>lead.some(r=>r.t==t&&[1,11].includes(Math.abs(midiD(r.d)+r.alt-midiD(d)-alt(d))%12));
+    for(const x of notes.filter(n=>n.h=='L'&&!n.rest&&n.bar<bars-1)){
+      if(!harsh(x.d,x.t))continue;
+      const mates=notes.filter(n=>n!=x&&n.h=='L'&&n.t==x.t&&!n.rest);
+      if(mates.length){notes.splice(notes.indexOf(x),1);if(!x.extra)delete mates.sort((a,b)=>a.d-b.d)[0].extra;continue} // the rest of the chord is enough
+      const near=notes.filter(n=>n.h=='L'&&!n.rest&&!n.extra&&n!=x).sort((a,b)=>Math.abs(a.t-x.t)-Math.abs(b.t-x.t)).slice(0,2), c=P.chords[x.bar];
+      const to=span(lo,hi).filter(d=>[0,2,4].includes(((d-key.tonic-c)%7+7)%7)&&!harsh(d,x.t)&&near.every(n=>Math.abs(n.d-d)<=(lv<4?4:7))).sort((a,b)=>Math.abs(a-x.d)-Math.abs(b-x.d))[0];
+      if(to!=null){x.d=to;x.alt=alt(to)}
+    }
+  }
   notes.sort((a,b)=>a.t-b.t);
   P={key,hands:take?['R','L']:hands,per,bars,len,notes,real:notes.filter(n=>!n.rest),made,turns:take,chords:hands[1]?P.chords:made&&made.bars.map(b=>b.c)};
   if(made&&lv>3&&$('expr').checked)express(lead);
@@ -777,7 +790,7 @@ function sightFrame(){
   const cuts=+$('metro').value>1?+$('metro').value:1; // run.click counts beats, and cuts is how many clicks there are in each
   while(run.click<end&&run.click<=ahead){
     const at=run.click, on=((Math.round(at*12)/12%P.per)+P.per)%P.per, whole=Math.abs(at-Math.round(at))<.01, m=$('metro').value;
-    if(m!='0'&&run.kind!='listen'&&(at<A-.01||m!='bar'&&(m!='half'||on%2<.01||!whole)||on<.01))tick(on<.01,(at-b)*spb,!whole);
+    if(m!='0'&&run.kind!='listen'&&(at<A-.01||m!='bar'&&(m!='half'||P.per==4&&on%2<.01||!whole)||on<.01))tick(on<.01,(at-b)*spb,!whole);
     run.click=Math.round((Math.floor(at*cuts+.01)+1)/cuts*1e6)/1e6;
   }
   if(run.kind=='listen')while(run.note<P.seg.length&&P.seg[run.note].t<=ahead){const n=P.seg[run.note++];tone(midiN(n),(n.t-b)*spb,n.dot?Math.max(.12,n.u/2*spb*.42):Math.max(.35,n.u/2*spb*1.03),(n.h=='L'&&P.hands.length>1&&!P.turns?.62:.9)*(n.at?1:1.12)*(n.loud=='p'?.5:n.loud?1.15:1))}
@@ -947,6 +960,29 @@ function limitTo(w,d){setReach(w,d);handles();rows();fit()}
     const d=all.reduce((p,q)=>Math.abs(handles.y(q,drag)-y)<Math.abs(handles.y(p,drag)-y)?q:p);if(d!=(drag=='hi'?b:a))limitTo(drag,d)});
   const drop=()=>{if(drag){drag=null;box.classList.remove('dragging');save()}};for(const e of ['pointerup','pointercancel'])box.addEventListener(e,drop);
   box.addEventListener('keydown',e=>{const g=e.target.closest('.limit'), by={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1,PageUp:7,PageDown:-7}[e.key];if(!g||!by)return;e.preventDefault();const w=g.dataset.w,[a,b]=reach();limitTo(w,(w=='hi'?b:a)+by);save();box.querySelector(`[data-w=${w}]`).focus({preventScroll:true})})}
+/* Chords in Note stream: d is the lowest note and up the steps above it. White keys only, so every chord belongs to C major. */
+const KINDS={chord:[[0,2,4]],inv:[[0,2,4],[0,2,5],[0,3,5]]};
+function inStream(){
+  const ns=inReach(), ups=KINDS[$('fkind').value];if(!ups)return ns;
+  const out=ns.flatMap(n=>ups.filter(u=>ns.some(x=>x.h==n.h&&x.d==n.d+u[2])).map(up=>({...n,up})));
+  return out.length?out:ns.slice(0,1).map(n=>({...n,up:ups[0]})); // a range too small for a chord
+}
+const chordName=f=>{const r=nameD(f.d+(f.up[2]==4?0:f.up[1]==2?5:3));return r+('DEA'.includes(r)?'m':r=='B'?'dim':'')};
+function pressChord(f,m){
+  const ds=f.up.map(u=>f.d+u), w=ds.find(d=>midiD(d)==m), late=F.hold==f;flash(m,w!=null);F.used=1;F.held=0;touch();
+  if(late&&!f.told){f.told=1;F.missed.push({h:f.h,d:f.d,up:f.up});for(const d of ds)if(!f.got.has(d))log(f.h,d,0,false)}
+  if(w==null){
+    if(!late)F.wrong++;else f.tries=(f.tries||0)+1;f.bad=1;
+    const near=ds.find(d=>!f.got.has(d)&&midiD(d)%12==m%12);
+    return tell('fmsg',f.tries>1?`It is ${chordName(f)}: ${ds.map(nameD).join(', ')}.`:near!=null?`${nameD(near)} is right, but play it ${m>midiD(near)?'lower':'higher'}`:`${keyName(m)} is not in the chord. Try again.`,'no');
+  }
+  if(f.got.has(w))return;
+  f.got.add(w);if(!late)log(f.h,w,0,!f.bad,null);
+  if(f.got.size<ds.length){paint(f);return tell('fmsg',f.got.size==1?'Two more notes.':'One more note.')}
+  if(!late){F.hit++;if(!f.bad)F.clean++}
+  f.st='hit';f.left=.6;F.since=now();F.hold=null;paint(f);tell('fmsg',`${chordName(f)}. ${late?'Found it. On we go.':`${F.hit} caught`}`,'yes');
+}
+function chordSvg(n,b,S){const beam={up:true,y:b-(n.d+n.up[2]-staffOf(n.h).bottom)*S/2-3.5*S,chord:1};return n.up.map(u=>`<g class="${n.got.has(n.d+u)?'hit':''}">${noteSvg({h:n.h,d:n.d+u,u:2,st:''},0,b,S,beam)}</g>`).join('')+(n.late?`<text x="${2.3*S}" y="${b-(n.d+n.up[1]-staffOf(n.h).bottom)*S/2+5}">${chordName(n)}</text>`:'')}
 function flowStage(){
   const W=$('flow').clientWidth;if(!W)return;
   const hands=fhands(), both=hands.length>1, S=(W<560||innerHeight<380?9:11)*sized(), x1=both?2*S:1, line=x1+6*S;
@@ -957,22 +993,22 @@ function flowStage(){
 }
 function paint(n){
   if(!n.el){n.el=document.createElementNS('http://www.w3.org/2000/svg','g')}
-  n.el.innerHTML=noteSvg(n,0,btm(n.h,flowStage.S,flowStage.both),flowStage.S);n.el.setAttribute('class',n.st||(n.late?'miss':''));
+  {const b=btm(n.h,flowStage.S,flowStage.both);n.el.innerHTML=n.up?chordSvg(n,b,flowStage.S):noteSvg(n,0,b,flowStage.S)}n.el.setAttribute('class',n.st||(n.late?'miss':''));
   if(n.el.parentNode!=$('moving'))$('moving').append(n.el);
   n.el.setAttribute('transform',`translate(${n.x} 0)`);
 }
 function flowStop(msg='Press Start, then play each note as it comes.',c=''){$('fnext').hidden=true;if(F)cancelAnimationFrame(F.raf);F=null;document.body.classList.remove('flowing');$('fgo').textContent='Start';tell('fmsg',msg,c);flowStage()}
 function flowStart(){
-  railShow(false);audio();$('won').hidden=$('fnext').hidden=true;F={range:$('range').value,clean:0,size:+$('flen').value||Infinity,hands:fhands(),notes:inReach(),used:0,hold:null,held:0,items:[],made:0,hit:0,wrong:0,missed:[],last:now(),since:now()};flowStage();
+  railShow(false);audio();$('won').hidden=$('fnext').hidden=true;F={range:$('range').value,clean:0,size:+$('flen').value||Infinity,hands:fhands(),chords:!!KINDS[$('fkind').value],notes:inStream(),used:0,hold:null,held:0,items:[],made:0,hit:0,wrong:0,missed:[],last:now(),since:now()};flowStage();
   spawn();F.items[0].first=1; // from the far right, so there is time to get ready
 
-  seen=now();seenMode=mode;$('fgo').textContent='Stop';document.body.classList.add('flowing');tell('fmsg',F.size<Infinity?`${F.size} notes to catch`:'Press Stop when you are done');resize(zoom);F.raf=requestAnimationFrame(flowFrame);
+  seen=now();seenMode=mode;$('fgo').textContent='Stop';document.body.classList.add('flowing');tell('fmsg',F.size<Infinity?F.chords?`${F.size} chords to catch`:`${F.size} notes to catch`:'Press Stop when you are done');resize(zoom);F.raf=requestAnimationFrame(flowFrame);
 }
 function spawn(x=flowStage.W){
   const far=+$('leap').value, near=far&&F.prev?F.notes.filter(n=>Math.abs(n.d-F.prev.slice(1))<=far):F.notes;
-  const {h,d}=pickNote(near.length?near:F.notes,F.prev);
+  const {h,d,up}=pickNote(near.length?near:F.notes,F.prev);
   F.prev=h+d;F.made++;
-  const n={h,d,u:2,st:'',x,born:now()};F.items.push(n);paint(n);
+  const n={h,d,u:2,st:'',x,born:now(),...(up?{up,got:new Set()}:{})};F.items.push(n);paint(n);
 }
 function flowFrame(){
   if(!F)return;
@@ -984,7 +1020,7 @@ function flowFrame(){
   if(F.made<F.size&&(!last||last.x<=W-gap))spawn();
   for(const n of F.items){
     if(!F.hold)n.x-=gap*$('spd').value/60*dt;
-    if(!n.st&&!F.hold&&n.x<=line){n.x=line;n.late=1;F.hold=n;F.held=0;paint(n);tell('fmsg','Too late. Find the key to go on.','no')} // counted at the next key press, so walking away costs nothing
+    if(!n.st&&!F.hold&&n.x<=line){n.x=line;n.late=1;F.hold=n;F.held=0;paint(n);tell('fmsg',n.up?'Too late. Find the chord to go on.':'Too late. Find the key to go on.','no')} // counted at the next key press, so walking away costs nothing
     if(n.st)n.left-=dt;
     if(!F.hold||n.drawn!=n.x)n.el.setAttribute('transform',`translate(${n.drawn=n.x} 0)`);
     if(n.st)n.el.setAttribute('opacity',Math.max(0,Math.min(1,n.left*3)));
@@ -995,10 +1031,10 @@ function flowFrame(){
 }
 // How it went. A round tells it at the end, Endless when it is stopped.
 function flowResult(first=''){
-  const k=F, all=k.hit+k.missed.length, good=k.hit==all&&!k.wrong, often={};for(const n of k.missed){const s=`${n.h=='R'?'treble':'bass'} ${noteName(n.h+n.d)}`;often[s]=(often[s]||0)+1}
+  const k=F, all=k.hit+k.missed.length, good=k.hit==all&&!k.wrong, often={};for(const n of k.missed){const s=n.up?chordName(n):`${n.h=='R'?'treble':'bass'} ${noteName(n.h+n.d)}`;often[s]=(often[s]||0)+1}
   const miss=Object.keys(often).sort((a,b)=>often[b]-often[a]);
   flowStop(first+`${good?'Perfect! ':''}${k.hit} of ${all} caught${k.wrong?`, ${plural(k.wrong,'wrong key')}`:''}.${miss.length?` Practise ${miss.slice(0,4).join(', ')}.`:''}`,good?'yes':'');
-  goalRound(k,all);if(!first&&all>=15)flowAdvice(k.clean/all);
+  if(!k.chords)goalRound(k,all);if(!first&&all>=15)flowAdvice(k.clean/all);
 }
 /* What to do after a round: one thing at a time. First a little faster, then the whole staff or bigger jumps, then faster again. */
 let flowNext=null;
@@ -1023,6 +1059,7 @@ function flowAdvice(part){
 $('fnext').lastElementChild.addEventListener('click',()=>{const f=flowNext;$('fnext').hidden=true;if(f)f()});
 function pressFlow(m){
   const f=F&&F.items.find(x=>!x.st);if(!f)return;
+  if(f.up)return pressChord(f,m);
   const want=midiD(f.d), n=N[SEMI.indexOf(m%12)], ok=m==want;
   flash(m,ok);
   const late=F.hold==f;F.used=1;F.held=0;touch();
@@ -1205,7 +1242,7 @@ function streaks(){
 }
 const newDay=()=>{if(!document.hidden&&streaks.day!=dayKey())streaks()};setInterval(newDay,30000);document.addEventListener('visibilitychange',newDay);
 function surely(){const s={};for(const x of all())if(x.day>back(30))for(const k in x.notes){const n=s[k]=s[k]||[0,0];n[0]+=x.notes[k][0];n[1]+=x.notes[k][1]}return Object.values(s).filter(([a,b])=>a>=10&&b/a>=.9).length}
-const best=k=>()=>goals.best[k]||0, toStream=o=>n=>{for(const k in o)$(k).value=typeof o[k]=='function'?o[k](n):o[k];labels();save();show('stream')};
+const best=k=>()=>goals.best[k]||0, toStream=o=>n=>{$('fkind').value='one';for(const k in o)$(k).value=typeof o[k]=='function'?o[k](n):o[k];labels();save();show('stream')};
 // Opens Sight reading so that the medal can be won: with the beat, and long enough.
 const winnable=(set,bars=0)=>toPiece({pace:'beat',...set,...(+$('bars').value<bars?{bars:String(bars)}:{})});
 const onStage=(n,more={},bars=8)=>winnable({tune:'random',lv:String(Math.max(n,$('lv').value)),bpm:String(Math.max(60,$('bpm').value)),...more},bars);
@@ -1302,7 +1339,7 @@ function goalPiece(k,hit,good){
 function goalCard(id,button){
   const [name,to,what,have,unit]=GOAL[id], i=to.findIndex((n,i)=>!goals.got[id+(i+1)]), now=have(Math.max(0,i)), n=to[i];
   return `<div class="goal"><div><b>${name}</b></div><div class="medals" role="img" aria-label="${to.filter((n,i)=>goals.got[id+(i+1)]).length} of 3 medals">${to.map((n,i)=>medal(i+1,goals.got[id+(i+1)])).join('')}</div>
-  <small style="grid-column:1/-1">${i<0?'All three medals won!':`${METAL[i]}: ${what(n,i)}`}</small>${i<0?'':`<div class="gbar"><i style="--w:${Math.min(100,now/n*100)}%"></i><span>${unit(id=='time'?Math.floor(now*10)/10:now)} of ${unit(n)}</span></div>`}${button&&i>=0?`<button type="button" class="hear" data-goal="${id}">Go for it</button>`:''}</div>`;
+  <small style="grid-column:1/-1">${i<0?'All three medals won!':`${METAL[i]}: ${what(n,i)}`}</small>${i<0?'':`<div class="gbar"><i style="--w:${Math.min(100,now/n*100)}%"></i><span>${unit(id=='time'?Math.floor(now*10)/10:now).replace('/min','')} of ${unit(n)}</span></div>`}${button&&i>=0?`<button type="button" class="hear" data-goal="${id}">Go for it</button>`:''}</div>`;
 }
 const GTEXT=$('gtext2').textContent;
 function goalView(){
@@ -1493,15 +1530,16 @@ $('in').addEventListener('change',async e=>{
 award();signIn();
 
 /* ---------- Settings and modes ---------- */
-const SET=['ask','expr','pkeys','scale','fing','tune','ahead','tell','roll','pool','rounds','pace','strict','lv','hands','meter','bars','bpm','metro','line','spd','fclef','range','flen','leap','reach','names','sound','look','piano','beatsound'];
+const SET=['sctype','scroot','schand','scspd','scnext','fkind','ask','expr','pkeys','scale','fing','tune','ahead','tell','roll','pool','rounds','pace','strict','lv','hands','meter','bars','bpm','metro','line','spd','fclef','range','flen','leap','reach','names','sound','look','piano','beatsound'];
 const radio=n=>document.querySelector(`[name=${n}]:checked`).value;
 // The menu: one card for each mode, with a small picture drawn from the same notes
 const CARDS=[
   {m:'single',name:'Single notes',text:'One note at a time, at your own pace. Learn the names step by step, or practise the distance from note to note. Nothing is counted here.',notes:[['R',32,2,150]]},
-  {m:'stream',name:'Note stream',text:'Notes slide in from the right. Press each one before it reaches the red line. Counts in Progress.',notes:[['L',24,2,120],['R',33,2,175],['L',19,2,230]],line:78},
+  {m:'stream',name:'Note stream',text:'Notes or chords slide in from the right. Press each one before it reaches the red line. Counts in Progress.',notes:[['L',24,2,120],['R',33,2,175],['L',19,2,230]],line:78},
+  {m:'scales',name:'Scales',text:'Play scales up and down with the right fingers, one hand at a time or both together. Nothing is counted here.',notes:[['R',28,2,95],['R',29,2,120],['R',30,2,145],['R',31,2,170],['R',32,2,195],['R',33,2,220]]},
   {m:'sight',name:'Sight reading',text:'A new random piece each time, only the rhythm, or an easy tune you know. With a metronome, for one hand or both. You can hear each piece first.',notes:[['R',28,2,95],['R',30,2,135],['R',32,4,175],['L',21,8,95],['R',31,2,230]],bar:215},
   {m:'stats',name:'Progress',text:'Your practice calendar, how well you know each note, and whether you are getting better.',pic:`<g fill="var(--data)">${[22,34,30,48,44,62,76].map((v,i)=>`<path d="M${34+i*30} ${118-v}h20v${v}h-20z"/>`).join('')}</g>${rule(24,118,246,118,1.3)}`},
-  {m:'theory',name:'Theory',text:'Short lessons on notes, rhythm, scales, keys and chords. Every scale with its fingers.',notes:[['R',28,2,95],['R',29,2,120],['R',30,2,145],['R',31,2,170],['R',32,2,195],['R',33,2,220]]},
+  {m:'theory',name:'Theory',text:'Short lessons on notes, rhythm, scales, keys and chords. Every scale with its fingers.',notes:[['R',28,2,100],['R',30,2,100],['R',32,2,100],['R',31,2,185],['R',33,2,185],['R',35,2,185]]},
   {m:'goals',name:'Challenges',text:'Keep your streak going, and work towards goals, each with a bronze, a silver and a gold medal.',pic:['#b0713a','#9aa1a8','#d9a514'].map((c,i)=>`<g transform="translate(${65+i*70} ${i==1?66:74})"><path d="M-15 -52h13l10 34h-13zM15 -52h-13l-10 34h13z" fill="var(--data)"/><circle r="23" fill="${c}"/><circle r="16" fill="none" stroke="#fff" stroke-width="1.5" opacity=".7"/></g>`).join('')}
 ];
 $('cards').innerHTML=CARDS.map(c=>`<button type="button" data-go="${c.m}"><svg viewBox="0 0 270 ${rowH(7,true)}" aria-hidden="true">${c.pic||staves(['R','L'],7,14,268,0)}${(c.notes||[]).map(([h,d,u,x])=>noteSvg({h,d,u,st:''},x,btm(h,7,true),7)).join('')}${c.bar?rule(c.bar,btm('R',7,true)-28,c.bar,btm('L',7,true),1.2):''}${c.line?`<path class="cur" d="M${c.line} 14V${rowH(7,true)-14}"/>`:''}</svg><strong>${c.name}</strong><span>${c.text}</span></button>`).join('');
@@ -1582,6 +1620,7 @@ const HEADS=(list,ends)=>{ // the notes in a row from low to high, without stems
   return [`<svg viewBox="0 ${top} ${W} ${bot-top}">${s}</svg>`,low==high?nameD(low):list.length<5?[...new Set(ns.map(x=>nameD(x.d)+Math.floor(x.d/7)))].join(', '):`${nameD(low)+Math.floor(low/7)} – ${nameD(high)+Math.floor(high/7)}`,W*.72+26]};
 const LINEAT=(items,x,more='')=>sheet(items,{gap:30}).replace('</svg>',`<path d="M${x} 28V92" stroke="var(--red)" stroke-width="2.5"/>${more}</svg>`);
 const SHOWS={
+  fkind:v=>[sheet(v=='one'?[30,33,31,34].map((d,k)=>({h:'R',d,k,u:2})):(v=='chord'?[[28,30,32],[31,33,35]]:[[28,30,32],[30,32,35],[32,35,37]]).flatMap((c,k)=>c.map(d=>({h:'R',d,k,u:2}))),{gap:v=='one'?30:54}),v=='one'?'':v=='chord'?'C – F':'C – C – C'],
   leap:v=>{const n=+v, at=(d,k)=>({h:d<28?'L':'R',d,k,u:2}), wide=!n||n>7, ds=n?(wide?[35-n,35]:[30,30+n]):[35,19,31,23];
     return [sheet(ds.map(at),{hands:wide?['R','L']:['R'],gap:n?44:30}),n?ds.map(d=>noteName((d<28?'L':'R')+d)).join(' – '):'']},
   pool:v=>HEADS(choices(v)),
@@ -1784,18 +1823,19 @@ function crossing(ns){
     if(n.h=='L'&&p.f=='1')out.push(`after the thumb on ${nm(p)}, cross finger ${n.f} over to ${nm(n)}`)});
   return out.join(', then ');
 }
+function scaleName(type,root){const s=SCALES[type];const full=type=='chromatic'?'Chromatic scale from C':`${root} ${s.name.toLowerCase()}`;return full}
 let follow1=null; // playing along with the scale: how many notes are right so far
 function scaleView(){
   const {type}=scaleNow, s=SCALES[type];if(s.tab&&!s.tab[scaleNow.root])scaleNow.root={'D♭':'C♯','A♭':'G♯'}[scaleNow.root]||{'C♯':'D♭','G♯':'A♭'}[scaleNow.root]||'C';
   const root=type=='chromatic'?'C':scaleNow.root, R=scaleOf(type,root,'R'), L=scaleOf(type,root,'L');follow1={n:0,want:R.map(midiN)};
-  const full=type=='chromatic'?'Chromatic scale from C':`${root} ${s.name.toLowerCase()}`, k=(KEYOF[type]||{})[root];
+  const full=scaleName(type,root), k=(KEYOF[type]||{})[root];
   const keys=ns=>{const a=midiN(ns[0]), b=midiN(ns[ns.length-1]), m={};ns.forEach(n=>m[midiN(n)]={t:n.f});let lo=a, hi=b;while(!SEMI.includes(lo%12)||lo==a&&SEMI.includes(a%12)&&0)lo--;while(!SEMI.includes(hi%12))hi++;return board(lo,hi,m,true)};
   const line=[...R,...R.slice(0,-1).reverse()], both=line.map((n,i)=>({t:i*.5+(i>=R.length?0:0),m:[midiN(n)],len:.5,k:n.k}));
   const lh=[...L,...L.slice(0,-1).reverse()].map((n,i)=>({t:i*.5,m:[midiN(n)],len:.5,k:n.k}));
   return `${pills('type',Object.entries(SCALES).map(([v,x])=>[v,x.name]),type)}${s.tab?pills('root',Object.keys(s.tab).map(r=>[r,r]),root):''}
   <h3 class="big">${full}</h3><p>${s.about}</p>
   ${fig(sheet([...R.map(n=>({...n,t:nm(n)})),...L],{hands:['R','L'],gap:type=='chromatic'?44:62}),'Blue numbers are fingers, 1 is the thumb. Above for the right hand, below for the left.')}
-  <div class="row">${hear(both,'▶ Right hand',92)}${hear(lh,'▶ Left hand',92)}${k?`<button type="button" class="hear" data-scale="${k}">Practise pieces in ${full}</button>`:''}</div>
+  <div class="row">${hear(both,'▶ Right hand',92)}${hear(lh,'▶ Left hand',92)}<button type="button" class="hear" data-drill="${type}">Practise this scale</button>${k?`<button type="button" class="hear" data-scale="${k}">Practise pieces in ${full}</button>`:''}</div>
   <div class="two">${fig(keys(R),'Right hand')}${fig(keys(L),'Left hand')}</div>
   <dl><dt>Notes</dt><dd>${R.map(nm).join(' ')}</dd>${R.some(n=>n.alt>1)?'<dt>The x</dt><dd>A double sharp: two half steps up, so Fx is the G key. The 7th note is already F♯, and it is raised once more.</dd>':''}<dt>Steps</dt><dd>${s.steps}</dd>${type=='chromatic'?'':`<dt>Right hand</dt><dd>Going up, ${crossing(R)}.</dd><dt>Left hand</dt><dd>Going up, ${crossing(L)}.</dd>`}</dl>
   <p id="along" aria-live="polite">Your turn: play the scale upwards from ${nm(R[0])} on your piano. Each right note turns green.</p>`;
@@ -1808,6 +1848,100 @@ function alongScale(m){
   $('along').textContent=follow1.n==w.length?'That was the whole scale. Well played! Play the first note to go again.':ok?`Good. Next is ${name()}.`:`Not that one. Next is ${name()}.`;
   return ok;
 }
+
+/* ---------- Scales: up and down, with fingers ----------
+   sc.places holds the notes to press at each place, one or two (both hands). Nothing here is counted in Progress. */
+const TWIN={'D♭':'C♯','C♯':'D♭','A♭':'G♯','G♯':'A♭'};
+let sc=null, click=null;
+function clickStop(){if(click){clearTimeout(click.timer);click=null;const b=$('scbox').querySelector('[data-do=click]');if(b)b.setAttribute('aria-pressed','false')}}
+function clickStart(){
+  audio();demoStop();click={at:now()+.15,key:now()};
+  const go=()=>{if(now()-click.key>90)return clickStop();tick(false,click.at-now());click.at+=60/$('scspd').value;click.timer=setTimeout(go,Math.max(0,(click.at-now()-.06)*1000))};go();
+}
+function nextKeys(ns){
+  for(const b of document.querySelectorAll('#keys [data-f]')){b.removeAttribute('data-f');b.classList.remove('from')}
+  if($('scnext').checked)for(const n of ns){const b=key(midiN(n));if(b){b.dataset.f=n.f;b.classList.add('from')}}
+}
+function scalePage(){
+  clickStop();demoStop();
+  const type=$('sctype').value in SCALES?$('sctype').value:'major', s=SCALES[type], hand=$('schand').value, hands=hand=='B'?['R','L']:[hand];
+  let root=$('scroot').value;if(s.tab&&!s.tab[root])root=s.tab[TWIN[root]]?TWIN[root]:'C';if(type!='chromatic')$('scroot').value=root;$('sctype').value=type;if(type=='chromatic')root='C';
+  const ways=hands.map(h=>{const up=scaleOf(type,root,h);return [...up,...up.slice(0,-1).reverse()].map((n,k)=>({...n,k}))}), len=ways[0].length, top=(len-1)/2;
+  sc={type,root,hands,top,places:ways[0].map((_,k)=>ways.map(w=>w[k]))};
+  // On a narrow screen the way down gets a line of its own, so the notes stay big enough to read.
+  const two=$('scales').clientWidth<700, parts=two?[[0,top],[top+1,len-1]]:[[0,len-1]], most=two?top+1:len;
+  const music=parts.map(([a,b])=>sheet(sc.places.slice(a,b+1).flat().map(n=>({...n,k:n.k-a})),{hands,gap:type=='chromatic'?46:58,places:most}).replace(/data-k="(\d+)"/g,(_,k)=>`data-k="${+k+a}"`)).join('');
+  const act=(id,text,on)=>`<button type="button" class="hear" data-do="${id}"${on==null?'':` aria-pressed="${on}"`}>${text}</button>`;
+  $('scbox').innerHTML=`<div class="picks">${pills('type',Object.entries(SCALES).map(([v,x])=>[v,x.name]),type)}${pills('hand',[['R','Right hand'],['L','Left hand'],['B','Both hands']],hand)}</div>${s.tab?pills('root',Object.keys(s.tab).map(x=>[x,x]),root):''}
+  <h2>${scaleName(type,root)}</h2>
+  <figure class="demo music">${music}</figure>
+  <p id="scmsg" class="msg" aria-live="polite"></p><div id="scadv" class="next" hidden><p></p><button type="button" data-do="next"></button></div>
+  <div class="row">${act('hear','▶ Hear it')}${act('click','Metronome',false)}<label>Speed <input type="range" id="scbpm" min="40" max="160" step="4" value="${$('scspd').value}"><output id="scout">${$('scspd').value} notes/min</output></label><label class="check"><input type="checkbox" id="scdots"${$('scnext').checked?' checked':''}> Show the next key</label></div>`;
+  scaleAgain();fit();
+}
+// From the first note again
+function scaleAgain(){
+  Object.assign(sc,{n:0,got:new Set(),bad:new Set(),wrong:0,at:[],apart:[]});
+  $('scbox').querySelectorAll('.tn').forEach(e=>e.classList.remove('hit','slip'));$('scadv').hidden=true;nextKeys(sc.places[0]);
+  const f=sc.places[0];tell('scmsg',f.length>1?`Start on ${nm(f[0])} with both hands: right finger ${f[0].f}, left finger ${f[1].f}. Blue numbers are fingers, 1 is the thumb.`:`Start on ${nm(f[0])} with finger ${f[0].f}. Blue numbers are fingers, 1 is the thumb.`);
+}
+// Does the hand move over or under the thumb to reach place k?
+function thumbs(n,k){
+  const was=sc.places[k-1].find(x=>x.h==n.h), up=k<=sc.top, under=(n.h=='R')==up;
+  if(under)return n.f=='1'?(sc.hands.length<2?'Pass the thumb under.':n.h=='R'?'Pass the right thumb under.':'Pass the left thumb under.'):'';
+  return was.f=='1'?(sc.hands.length<2?`Cross finger ${n.f} over the thumb.`:n.h=='R'?`Cross right finger ${n.f} over the thumb.`:`Cross left finger ${n.f} over the thumb.`):'';
+}
+function pressScale(m){
+  demoStop();if(click)click.key=now();
+  if(sc.n>=sc.places.length)scaleAgain();
+  const here=sc.places[sc.n], hit=here.find(x=>midiN(x)==m);
+  if(!hit&&sc.n&&sc.places[0].some(x=>midiN(x)==m)){scaleAgain();return pressScale(m)}
+  flash(m,!!hit);
+  const mark=(x,c)=>$('scbox').querySelectorAll(`.tn[data-k="${x.k}"][data-m="${midiN(x)}"]`).forEach(e=>e.classList.add(c));
+  if(!hit){
+    if(here.some(x=>sc.got.has(m)))return;
+    sc.wrong++;sc.bad.add(sc.n);const near=here.find(x=>midiN(x)%12==m%12);
+    here.filter(x=>!sc.got.has(midiN(x))).forEach(x=>mark(x,'slip'));
+    return tell('scmsg',near?`${nm(near)} is right, but play it ${m>midiN(near)?'lower':'higher'}`:`Not ${keyName(m)}. Play ${nm(here[0])}.`,'no');
+  }
+  if(!sc.got.size)sc.t0=now();
+  sc.got.add(m);mark(hit,'hit');
+  if(sc.got.size<here.length)return;
+  sc.at.push(sc.t0);sc.apart.push(now()-sc.t0);sc.got=new Set();sc.n++;
+  if(sc.n==sc.places.length)return scaleDone();
+  const to=sc.places[sc.n];nextKeys(to);
+  const first=to.length>1?`Next: ${nm(to[0])}, right finger ${to[0].f}, left finger ${to[1].f}.`:`Next: ${nm(to[0])}, finger ${to[0].f}.`;
+  tell('scmsg',[sc.n==sc.top+1?'Now down again.':'',first,...to.map(x=>thumbs(x,sc.n))].filter(Boolean).join(' '));
+}
+// How it went: wrong keys, how even it was, and where the hand hesitated
+function scaleDone(){
+  nextKeys([]);
+  const gaps=sc.at.slice(1).map((t,i)=>t-sc.at[i]), mid=[...gaps].sort((a,b)=>a-b)[gaps.length>>1], pace=Math.round(60/mid), even=gaps.reduce((a,g)=>a+Math.abs(g-mid),0)/gaps.length/mid;
+  const stop=gaps.map((g,i)=>[g,i+1]).filter(([g])=>g>mid*1.6&&g-mid>.2).sort((a,b)=>b[0]-a[0]).slice(0,2).map(([,k])=>k<=sc.top?`${nm(sc.places[k][0])} on the way up`:`${nm(sc.places[k][0])} on the way down`);
+  const clean=!sc.wrong, smooth=even<.18&&!stop.length, late=sc.hands.length>1&&sc.apart.filter(x=>x>.09).length>sc.places.length/3;
+  tell('scmsg',[clean?'All notes right!':`${plural(sc.wrong,'wrong key')}.`,`About ${pace} notes a minute.`,stop.length?`You waited before ${stop.join(' and before ')}.`:smooth?'Nice and even.':'Try to make all notes equally long.',late?'The hands did not quite land together.':''].filter(Boolean).join(' '),clean?'yes':'');
+  const spd=+$('scspd').value, say=(text,label,f)=>{$('scadv').hidden=false;$('scadv').firstElementChild.textContent=text;$('scadv').lastElementChild.textContent=label;sc.next=f};
+  const set=(id,v)=>()=>{$(id).value=v;save();scalePage()};
+  if(sc.wrong>3||stop.length)say('Take it slowly, and listen for the place where the hand moves.','Play again',scaleAgain);
+  else if(!clean||!smooth)say(click?'Once more, one note for each click.':'Once more, one note for each click of the metronome.',click?'Play again':'Start the metronome',()=>{scaleAgain();if(!click){clickStart();clickLit()}});
+  else if(sc.hands.length<2&&sc.hands[0]=='R')say('Now the left hand.','Left hand',set('schand','L'));
+  else if(sc.hands.length<2)say('Now both hands together.','Both hands',set('schand','B'));
+  else say('Well played! Now a little faster.',`Set ${Math.min(160,Math.max(spd,Math.min(pace,156))+4)} notes/min`,set('scspd',Math.min(160,Math.max(spd,Math.min(pace-pace%4,156))+4)));
+}
+const clickLit=()=>{const b=$('scbox').querySelector('[data-do=click]');if(b)b.setAttribute('aria-pressed',String(!!click))};
+$('scbox').addEventListener('click',e=>{
+  const p=e.target.closest('[data-pick]'), b=e.target.closest('[data-do]');
+  if(p){$({type:'sctype',root:'scroot',hand:'schand'}[p.dataset.pick]).value=p.dataset.v;save();scalePage();$('scbox').querySelector(`[data-pick="${p.dataset.pick}"][aria-pressed=true]`).focus({preventScroll:true});return}
+  if(!b)return;
+  if(b.dataset.do=='next')return sc.next();
+  if(b.dataset.do=='click'){if(click)clickStop();else clickStart();return clickLit()}
+  const on=!!click;clickStop();nextKeys([]);
+  demoPlay($('scbox'),b,sc.places.map((ns,k)=>({t:k,m:ns.map(midiN),len:1,k,...(on?{click:0}:{})})),+$('scspd').value);if(!demo)nextKeys(sc.places[sc.n]||[]);
+});
+$('scbox').addEventListener('input',e=>{
+  if(e.target.id=='scbpm'){$('scspd').value=e.target.value;$('scout').textContent=`${e.target.value} notes/min`;save()}
+  if(e.target.id=='scdots'){$('scnext').checked=e.target.checked;nextKeys(sc.places[sc.n]||[]);save()}
+});
 
 /* Keys around the circle of fifths: name, minor, number of signs (above 0 sharps, below 0 flats) */
 const RING=[['C','A',0],['G','E',1],['D','B',2],['A','F♯',3],['E','C♯',4],['B','G♯',5],['F♯','D♯',6],['D♭','B♭',-5],['A♭','F',-4],['E♭','C',-3],['B♭','G',-2],['F','D',-1]];
@@ -2113,6 +2247,7 @@ const TRY={touch:()=>{$('expr').checked=true;toPiece({tune:'random',lv:+$('lv').
 $('tbody').addEventListener('click',e=>{
   const q=s=>e.target.closest(s);let b;
   if(b=q('[data-hear]')){const [steps,bpm]=plays.get(b.dataset.hear);return demoPlay(b.closest('.two>div,figure,.len')||$('tbody'),b,steps,bpm)}
+  if(b=q('[data-drill]')){$('sctype').value=scaleNow.type;$('scroot').value=scaleNow.root;show('scales');return save()}
   if(b=q('[data-scale]'))return toPiece({tune:'random',scale:b.dataset.scale});
   if(b=q('[data-try]'))return TRY[b.dataset.try]();
   if(b=q('[data-next]')){$('t-'+b.dataset.next).checked=true;lesson();document.querySelector('main').scrollTop=0;save();return}
@@ -2130,7 +2265,7 @@ function fit(){
   const span=(hs,f)=>{const a=hs.map(f);return [Math.min(...a.map(x=>x[0])),Math.max(...a.map(x=>x[1]))]};
   const c=radio('clef'), lv=+$('lv').value, h=$('hands').value;
   const [lo,hi]=mode=='sight'&&TUNES[$('tune').value]?[h=='R'?28:21,h=='L'?26:33]:mode=='sight'?span('BT'.includes(h)?['R','L']:[h],x=>x=='L'&&lv==6?[17,28]:rangeOf(x,lv))
-    :mode=='stream'?reach().slice(0,2)
+    :mode=='stream'?reach().slice(0,2):mode=='scales'&&sc?span(sc.hands,x=>{const a=sc.places.flat().filter(n=>n.h==x).map(n=>n.d);return [Math.min(...a),Math.max(...a)]})
     :c=='treble'?[28,39]:c=='bass'?[17,28]:[17,39];
   const n=Math.min(17,Math.max(12,hi-lo+2));
   ks.style.width=52/n*100+'%';$('kb').scrollLeft=((lo+hi)/2+.5-n/2-5)/52*ks.offsetWidth;
@@ -2140,8 +2275,8 @@ const labels=()=>{$('bpmo').value=$('bpm').value+' BPM';$('spdo').value=$('spd')
   $('open').textContent=tune?`${tune.name}, ${hand}`:k=='rhythm'?`Rhythm, stage ${$('lv').value}, ${$('bars').value} bars`:`Stage ${$('lv').value}, ${hand}, ${$('bars').value} bars${KEYS[$('scale').value]?', '+KEYS[$('scale').value].name:''}`;rows()};
 function show(m){
   halt();if(F)cancelAnimationFrame(F.raf);F=null;document.body.classList.remove('flowing');clearTimeout(timer);clear();mode=m;fade();for(const k of document.querySelectorAll('#keys .from'))k.classList.remove('from');railShow(false);
-  demoStop();document.body.classList.toggle('intheory',m=='theory');
-  for(const s of ['menu','single','sight','stream','stats','theory','goals'])$(s).hidden=s!=m;
+  demoStop();document.body.classList.toggle('intheory',m=='theory'||m=='scales');document.body.classList.toggle('inscales',m=='scales');clickStop();nextKeys([]);
+  for(const s of ['menu','single','stream','scales','sight','stats','theory','goals'])$(s).hidden=s!=m;
   document.body.classList.toggle('reading',m=='stats'||m=='goals');document.body.classList.toggle('atmenu',m=='menu');seenMode='';streaks();
   for(const i of document.querySelectorAll('[name=mode]'))i.checked=i.value==m;
   const seat={single:document.querySelector('#single .tools'),sight:document.querySelector('#sight .tools'),stream:document.querySelector('#stream .tools')}[m];panel(false);
@@ -2150,6 +2285,7 @@ function show(m){
   document.querySelector('main').scrollTop=0;
   if(m=='stats')report();
   if(m=='theory')lesson();
+  if(m=='scales')scalePage();
   if(m=='goals'){award();goalView()}
   fit();if(m=='sight')fold(roomy());
   if(m=='single')newRound();
@@ -2174,16 +2310,16 @@ const idle=()=>{save();rows();if(!P)return;halt();P.notes.forEach(n=>{n.st='';n.
 $('pkeys').addEventListener('change',()=>{save();rows();hints();if(P&&!run)$('report').innerHTML=about()});
 for(const i of ['strict','pace','ahead','fing','tell','roll'])$(i).addEventListener('change',idle);
 for(const i of ['from','to'])$(i).addEventListener('change',()=>{if(+$('from').value>+$('to').value)$(i=='from'?'to':'from').value=$(i).value;idle()});
-for(const i of ['fclef','range','flen','leap'])$(i).addEventListener('change',()=>{const p=PRESET[$('range').value];if(i=='range'&&p)$('reach').value=p.join();save();fit();if(i=='range'&&!p)ownRange();if(F)tell('fmsg','Your choice counts from the next round.');else flowStop()});
+for(const i of ['fkind','fclef','range','flen','leap'])$(i).addEventListener('change',()=>{const p=PRESET[$('range').value];if(i=='range'&&p)$('reach').value=p.join();save();fit();if(i=='range'&&!p)ownRange();if(F)tell('fmsg','Your choice counts from the next round.');else flowStop()});
 $('bpm').addEventListener('input',()=>{labels();save();if(run){run.b0=beat();run.t0=now();run.bpm=+$('bpm').value}});
 $('spd').addEventListener('input',()=>{labels();save()});
 $('fresh').addEventListener('click',newPiece);$('open').addEventListener('click',()=>fold($('piece').hidden));
 for(const [i,k] of [['play','play'],['listen','listen']])$(i).addEventListener('click',()=>{const same=run&&(run.kind=='wait'?'play':run.kind)==k;halt();if(same){P.notes.forEach(n=>{n.st='';n.tag=null});engrave();$('report').innerHTML=about();tell('smsg',ready())}else begin(k)});
 $('smaller').addEventListener('click',()=>step(-1));$('bigger').addEventListener('click',()=>step(1));
 $('fgo').addEventListener('click',()=>!F?flowStart():F.size==Infinity&&F.used&&F.hit+F.missed.length?flowResult():flowStop());
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&run){halt();tell('smsg','Stopped. Press Start to play again.')}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clickStop();if(document.hidden&&run){halt();tell('smsg','Stopped. Press Start to play again.')}});
 let wide=0, high=0;
-const ro=new ResizeObserver(()=>{const m=document.querySelector('main'), w=m.clientWidth, h=m.clientHeight, same=w==wide;m.style.setProperty('--mh',h-20+'px');document.body.style.setProperty('--mtop',Math.round(m.getBoundingClientRect().top)+'px');if(same&&h==high)return;wide=w;high=h;if(same){if(mode=='single'||mode=='stream')resize(zoom);return}fit();if(mode=='single'&&q)redraw();if(mode=='sight')engrave();if(mode=='stream')resize(zoom);if(mode=='stats')report()});
+const ro=new ResizeObserver(()=>{const m=document.querySelector('main'), w=m.clientWidth, h=m.clientHeight, same=w==wide;m.style.setProperty('--mh',h-20+'px');document.body.style.setProperty('--mtop',Math.round(m.getBoundingClientRect().top)+'px');if(same&&h==high)return;wide=w;high=h;if(same){if(mode=='single'||mode=='stream')resize(zoom);return}fit();if(mode=='single'&&q)redraw();if(mode=='sight')engrave();if(mode=='stream')resize(zoom);if(mode=='stats')report();if(mode=='scales'&&!same)scalePage()});
 ro.observe(document.querySelector('main'));
 {const s=store.read(LEARN);if(s&&typeof s=='object')for(const k in s)if(/^[RL]\d\d$/.test(k)&&s[k]>=0&&s[k]<=SURE)learnt[k]=Math.floor(s[k])}
 try{const s=JSON.parse(localStorage.getItem('nodetraener'));if(s){
