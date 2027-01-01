@@ -7,7 +7,7 @@
 <meta name="claude:search" content="En øveside, hvor du lærer at læse klavernoder, med øvekalender, statistik for hver node og tre måder at øve på: enkeltnoder, tilfældige stykker på seks niveauer med metronom og en strøm af noder i klaversystemet. Du svarer på klaveret på skærmen eller på et digitalpiano med MIDI.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:wght@700&family=Source+Sans+3:wght@400;600&display=swap">
-<link rel="stylesheet" href="style-0a058b.css"><style>@media(max-width:460px){#modes span{font-size:13px!important;letter-spacing:-.01em;padding:4px 2px!important}}@media(max-width:375px){#modes{flex-wrap:wrap;gap:3px}#modes label{flex:1 1 30%!important;margin:0!important}#modes span{min-height:34px}}</style>
+<link rel="stylesheet" href="style-85f4fe.css"><style>@media(max-width:460px){#modes span{font-size:13px!important;letter-spacing:-.01em;padding:4px 2px!important}}@media(max-width:375px){#modes{flex-wrap:wrap;gap:3px}#modes label{flex:1 1 30%!important;margin:0!important}#modes span{min-height:34px}}</style>
 </head>
 <body>
 <header>
@@ -75,14 +75,14 @@
 <label>Niveau <select id="lv"><option value="1">1. Første skridt</option><option value="2">2. Spring</option><option value="3">3. Ottendedele</option><option value="4">4. Punktering og pauser</option><option value="5">5. Kryds og b'er</option><option value="6">6. Akkorder</option></select></label><span id="lvpic" class="music"></span>
 <label>Hænder <select id="hands"><option value="R">Højre hånd</option><option value="L">Venstre hånd</option><option value="T">Begge på skift</option><option value="B">Begge hænder</option></select></label>
 <label>Længde <select id="bars"><option value="4">4 takter</option><option value="8">8 takter</option><option value="12">12 takter</option><option value="16">16 takter</option><option value="20">20 takter</option><option value="24">24 takter</option></select></label>
+<label>Metronom <select id="metro"><option value="0">Fra</option><option value="bar">Første slag i takten</option><option value="half">Halvnoder</option><option value="1" selected>Fjerdedelsnoder</option><option value="2">Ottendedelsnoder</option><option value="3">Trioler</option><option value="4">Sekstendedelsnoder</option></select></label>
 <button type="button" class="opt" id="more" aria-expanded="false" aria-controls="extra"><span>Mere</span><em></em></button>
 <div id="extra" hidden>
 <label>Musik <select id="tune"><option value="random">Tilfældigt stykke</option><option value="rhythm">Kun rytme</option><optgroup label="Easy tunes"><option value="buns">Hot Cross Buns</option><option value="mary">Mary Had a Little Lamb</option><option value="ode">Ode til glæden</option><option value="star">Twinkle, Twinkle</option><option value="bells">Bjældeklang</option></optgroup></select></label>
 <label>Skala <select id="scale"><option value="auto">Følger niveauet</option><option value="C">C-dur</option><option value="G">G‑dur</option><option value="F">F‑dur</option><option value="D">D-dur</option><option value="Bb">B♭-dur</option><option value="Am">A-mol</option><option value="Em">E-mol</option><option value="Dm">D-mol</option></select></label>
 <label>Taktart <select id="meter"><option value="4">4/4</option><option value="3">3/4</option></select></label>
 <h3>Sådan spiller du</h3>
-<label><input type="checkbox" id="metro" checked>Metronom</label>
-<label title="Den røde linje, der viser, hvor du er i musikken"><input type="checkbox" id="line" checked>Markør</label>
+<label title="Den røde linje, der viser, hvor du er i musikken">Markør <select id="line"><option value="on" selected>Altid synlig</option><option value="fade">Forsvinder, når du spiller godt</option><option value="off">Fra</option></select></label>
 <label>Bedømmelse <select id="strict"><option value="loose">Mild</option><option value="medium" selected>Mellem</option><option value="strict">Streng</option></select></label>
 <label>Spillemåde <select id="pace"><option value="beat">Følg takten</option><option value="wait">Vent på mig</option></select></label>
 <label>Takter <select id="from" aria-label="Første takt"></select> til <select id="to" aria-label="Sidste takt"></select></label>
@@ -133,8 +133,8 @@
 </fieldset></div>
 <div class="shown">
 <div><h2 id="gtitle">Udfordringer</h2>
-<p id="gtext2">Mål at arbejde hen mod. Hver af dem har tre medaljer: bronze, sølv og guld.</p>
-<details id="gmore"><summary><span>Læs mere</span></summary><div><p>De tæller Nodestrøm og Spil fra bladet sammen. Enkeltnoder og Vent på mig er rolig øvelse, så de tæller ikke med her.</p><p>En medalje, du har vundet, beholder du, også hvis du har en dårlig dag senere. Det, du har øvet, før denne side kom til, tæller med for dage, tid og noder. Stykker og runder tæller fra nu af. Dine medaljer er gemt i denne browser.</p></div></details></div>
+<p id="gtext2">Mål at arbejde hen mod. Bronze er til de første skridt, sølv kræver mere, og guld er svært.</p>
+<details id="gmore"><summary><span>Læs mere</span></summary><div><p>Medaljerne følger, hvor svært det er: niveauet, farten og hvor meget af systemet du bruger. Du kan altså ikke vinde guld ved at spille lette stykker mange gange. Kun vanerne tæller dage, tid og antal noder.</p><p>De tæller Nodestrøm og Spil fra bladet sammen. Enkeltnoder og Vent på mig er rolig øvelse, så de tæller ikke med her.</p><p>En medalje, du har vundet, beholder du, også hvis du har en dårlig dag senere. Det, du har øvet, før denne side kom til, tæller med for dage, tid og noder. Stykker og runder tæller fra nu af. Dine medaljer er gemt i denne browser.</p></div></details></div>
 <div id="gstreak" class="streaks"></div>
 <div id="glist"></div>
 </div>
@@ -203,7 +203,7 @@
 <script>
 /* Kept apart from the app, so it works even when the app does not. If the app did not start: load once more, then open the last version that worked, then say so. */
 (()=>{
-  const app='app-0a058b.js', file='app-0a058b-da.js', spare=/last-good/.test(location.pathname), S=sessionStorage, get=k=>{try{return S.getItem('nodetraener-'+k)}catch{return null}}, put=(k,v)=>{try{S.setItem('nodetraener-'+k,v)}catch{}};
+  const app='app-85f4fe.js', file='app-85f4fe-da.js', spare=/last-good/.test(location.pathname), S=sessionStorage, get=k=>{try{return S.getItem('nodetraener-'+k)}catch{return null}}, put=(k,v)=>{try{S.setItem('nodetraener-'+k,v)}catch{}};
   const bar=(html,css)=>{const d=document.createElement('div');d.id='rescue';d.setAttribute('role','status');d.style.cssText='position:relative;z-index:99;padding:12px 20px;background:#fff4d6;color:#151213;font:17px/1.45 "Source Sans 3",system-ui,sans-serif;'+(css||'');d.innerHTML=html;document.body.prepend(d);return d};
   if(spare&&!get('failed')){location.replace('./');return}
   addEventListener('load',()=>setTimeout(async()=>{
@@ -224,6 +224,6 @@
   },400));
 })();
 </script>
-<script src="app-0a058b-da.js"></script>
+<script src="app-85f4fe-da.js"></script>
 </body>
 </html>
