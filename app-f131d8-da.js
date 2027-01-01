@@ -637,7 +637,7 @@ function advise(k,hit,off){
   if(weak){
     const why=right<.7?'Mange noder smuttede.':'Du fandt noderne, men de falder ikke i takten endnu.';
     if(slow<bpm)return say(`${why} Tag det samme stykke langsommere.`,`Sæt til ${slow} BPM`,tempo(slow));
-    if(free&&lv>1)return say(`${why} Niveauet før er god øvelse lige nu.`,`Gå til niveau ${name(lv-1)}`,stage(lv-1));
+    if(free&&lv>1)return say(`${why} Niveauet før er god øvelse lige nu.`,`Gå til niveau ${name(lv-1)}`,()=>{delete past[id.slice(0,-1)+(lv-1)];store.write(PATH,past);set('lv',lv-1)});
     return say(`${why} Hør stykket først, og prøv så igen.`,'Hør stykket',()=>$('listen').click());
   }
   const top=bpm>=+$('bpm').max, faster=(text)=>top?say('Godt spillet, og i det højeste tempo! Tag et nyt stykke.','Nyt stykke',()=>newPiece()):say(text,`Sæt til ${Math.min(+$('bpm').max,bpm+10)} BPM`,tempo(Math.min(+$('bpm').max,bpm+10)));
@@ -905,16 +905,17 @@ function flowAdvice(part){
   const spd=+$('spd').value, near=$('range').value=='near', leap=+$('leap').value, box=$('fnext');
   const say=(text,label,f)=>{box.firstElementChild.textContent=text;box.lastElementChild.textContent=label;flowNext=f;box.hidden=false};
   const set=(id,v)=>()=>{$(id).value=v;$(id).dispatchEvent(new Event(id=='spd'?'input':'change'));save();flowStop()}, again=()=>$('fgo').click();
-  const pace=(text,v)=>say(text,`Sæt til ${v} noder/min`,set('spd',v));
+  const path=store.read(PATH)||{}, pace=(text,v)=>say(text,`Sæt til ${v} noder/min`,set('spd',v));
   if(part>=.9){
-    const [a,b]=reach(), out=weakest().some(k=>k.slice(1)<a||k.slice(1)>b);
+    if(near&&path.near){store.write(PATH,{...path,near:path.near-1})} // sent back from the whole staff: three good rounds first
+    const [a,b]=reach(), stay=near&&path.near||0, out=!stay&&weakest().some(k=>k.slice(1)<a||k.slice(1)>b);
     if(near&&(spd>=30||out))return say(out?'Godt fanget! Nogle af dine svage noder ligger længere ude, så prøv hele nodesystemet.':'Godt fanget! Prøv nu hele nodesystemet.','Hele nodesystemet',set('range','all'));
     if(leap&&spd>=30){const o=[...$('leap').options], n=o[o.findIndex(x=>x.value==leap)+1];return say('Godt fanget! Prøv nu større spring.',n.textContent,set('leap',n.value))}
     return spd<80?pace('Godt fanget! Nu lidt hurtigere.',Math.min(80,spd+4)):say('Godt fanget, og i den højeste fart!','Spil igen',again);
   }
   if(part>=.7)return say('Næsten! En runde mere i samme fart vil hjælpe.','Spil igen',again);
   if(spd>14)return pace('Mange noder var svære at finde. Tag det langsommere.',Math.max(10,spd-4));
-  if($('range').value=='all')return say('Mange noder var svære at finde. Hold dig tættere på midter-C indtil videre.','Omkring midter-C',set('range','near'));
+  if($('range').value=='all')return say('Mange noder var svære at finde. Hold dig tættere på midter-C indtil videre.','Omkring midter-C',()=>{store.write(PATH,{...path,near:3});set('range','near')()});
   if(!leap||leap>3)return say('Mange noder var svære at finde. Mindre spring gør det lettere.','3 trin',set('leap','3'));
   say('Mange noder var svære at finde. Tag dig god tid, og prøv igen.','Spil igen',again);
 }
@@ -1302,16 +1303,25 @@ const USUAL={tune:'random',scale:'auto',meter:'4',strict:'medium',pace:'beat',ag
 $('more').addEventListener('click',()=>{const on=$('extra').hidden;$('extra').hidden=!on;$('more').setAttribute('aria-expanded',on);flyShut()});
 function rows(){const n=Object.keys(USUAL).filter(k=>($(k).type=='checkbox'?$(k).checked:$(k).value)!=USUAL[k]).length+(P&&($('from').value!=1||$('to').value!=P.bars)?1:0);$('more').lastChild.textContent=$('tune').value!='random'?$('tune').selectedOptions[0].textContent:n?n+' ændret':'';for(const [b,f] of OPTS){const on=f.checked, sel=f.tagName=='SELECT';b.disabled=f.disabled;b.lastChild.textContent=sel?(f.selectedOptions[0]||{}).textContent||'':on?'Til':'Fra';if(!sel){b.setAttribute('aria-pressed',on);b.classList.toggle('off',!on)}}}
 let opened=null;
-function flyShut(back){if(!opened)return;$('fly').hidden=true;opened.setAttribute('aria-expanded',false);if(back)opened.focus();opened=null}
+// A small picture of the jump beside the choice under the mouse: two notes that far apart, or a few far apart for fully random
+function hop(b){
+  const box=$('hop'), n=b&&$('fly').dataset.f=='leap'?+b.dataset.v:-1;box.hidden=n<0;if(n<0)return;box.className=n&&n<8?'flat':'';
+  const at=(d,k)=>({h:d<28?'L':'R',d,k,u:2}), wide=!n||n>7, ds=n?(wide?[35-n,35]:[30,30+n]):[35,19,31,23];
+  box.innerHTML=sheet(ds.map(at),{hands:wide?['R','L']:['R'],gap:n?44:30})+(n?`<span>${ds.map(d=>noteName((d<28?'L':'R')+d)).join(' – ')}</span>`:'');
+  const f=$('fly').getBoundingClientRect(), p=b.getBoundingClientRect();
+  box.style.left=Math.min(f.right+8,innerWidth-box.offsetWidth-8)+'px';box.style.top=Math.max(8,Math.min(p.top+p.height/2-box.offsetHeight/2,innerHeight-box.offsetHeight-8))+'px';
+}
+for(const e of ['pointerover','focusin'])$('fly').addEventListener(e,x=>{const b=x.target.closest('button');if(b)hop(b)});
+function flyShut(back){hop();if(!opened)return;$('fly').hidden=true;opened.setAttribute('aria-expanded',false);if(back)opened.focus();opened=null}
 function flyOpen(b,f){
   flyShut();opened=b;b.setAttribute('aria-expanded',true);const fly=$('fly');
-  fly.className=f.id=='from'||f.id=='to'?'num':f.id=='lv'?'pics':'';fly.setAttribute('aria-label',b.firstChild.textContent);fly.innerHTML='';
+  fly.className=f.id=='from'||f.id=='to'?'num':f.id=='lv'?'pics':'';fly.dataset.f=f.id;fly.setAttribute('aria-label',b.firstChild.textContent);fly.innerHTML='';
   let group=null;
   for(const o of f.options){
     const g=o.parentNode.tagName=='OPTGROUP'?o.parentNode:null;if(g&&g!=group){const h=document.createElement('b');h.textContent=g.label;fly.append(h)}group=g;
     const c=document.createElement('button');c.type='button';c.setAttribute('role','option');c.setAttribute('aria-selected',o.selected);c.textContent=o.textContent;
     if(f.id=='lv'){const [why,items]=STAGES[o.value];c.innerHTML=`<span><strong>${o.textContent}</strong><small>${why}</small></span><i class="music">${sheet(items,{gap:44})}</i>`}
-    c.onclick=()=>{railWait=1200;flyShut(true);if(o.value=='own'){f.value='own';rows();ownRange();return}if(!o.selected){f.value=o.value;f.dispatchEvent(new Event('change'))}rows()};fly.append(c);
+    c.dataset.v=o.value;c.onclick=()=>{railWait=1200;flyShut(true);if(o.value=='own'){f.value='own';rows();ownRange();return}if(!o.selected){f.value=o.value;f.dispatchEvent(new Event('change'))}rows()};fly.append(c);
   }
   fly.hidden=false;const p=b.getBoundingClientRect();
   fly.style.left=p.right+8+'px';fly.style.top=Math.max(8,Math.min(p.top-8,innerHeight-fly.offsetHeight-8))+'px';
