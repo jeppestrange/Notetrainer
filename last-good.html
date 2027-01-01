@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A practice page for learning to read piano notes, with a practice calendar, statistics for each note and three modes: naming single notes, sight reading a randomly generated piece at one of six stages with an adjustable metronome, and a note stream where notes slide in on the grand staff. You answer on an on-screen piano or a digital piano over MIDI. White or dark page with sheet music above an 88-key piano. Sight-reading trainer, note flashcards.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:wght@700&family=Source+Sans+3:wght@400;600&display=swap">
-<link rel="stylesheet" href="style-9f2cc0.css">
+<link rel="stylesheet" href="style-78cfa1.css">
 </head>
 <body>
 <header>
@@ -115,6 +115,7 @@
 <div class="music" id="flow"></div>
 </div>
 </section>
+<button id="won" type="button" hidden aria-live="polite"></button>
 <section id="stats" hidden>
 <div id="nav" class="nav"><fieldset id="from-mode" data-cap="Practice from"><legend>Show practice from</legend>
 <label><input type="radio" name="src" id="src-all" value="all" checked><span>Everything</span></label>
@@ -129,6 +130,7 @@
 <label><input type="radio" name="view" id="v-facts" value="facts"><span>Key figures</span></label>
 <label><input type="radio" name="view" id="v-when" value="when"><span>Calendar</span></label>
 <label><input type="radio" name="view" id="v-trend" value="trend"><span>Development</span></label>
+<label><input type="radio" name="view" id="v-goals" value="goals"><span>Challenges</span></label>
 </fieldset></div>
 <div id="shown" class="shown">
 <p id="empty">Nothing here yet. Play a round of Note stream, or a piece in Sight reading with the beat, and today fills in by itself. Single notes and Wait for me are for calm practice, so they never count here.</p>
@@ -148,6 +150,7 @@
 <div id="when" hidden><div class="mhead"><button id="mprev" type="button" aria-label="Previous month">‹</button><h2 id="mname"></h2><button id="mnext" type="button" aria-label="Next month">›</button><span id="mtotal"></span></div>
 <div id="cal"></div></div>
 <div id="trend" hidden><div id="charts"></div></div>
+<div id="goals" hidden></div>
 <div id="keepbox"><p id="saved" aria-live="polite"></p>
 <div class="tools"><button id="out" type="button" hidden>Save practice file</button><label class="file">Add practice file<input type="file" id="in" accept=".json,application/json"></label></div></div>
 </div>
@@ -179,7 +182,7 @@
 <script>
 /* Kept apart from the app, so it works even when the app does not. If the app did not start: load once more, then open the last version that worked, then say so. */
 (()=>{
-  const app='app-9f2cc0.js', file='app-9f2cc0.js', spare=/last-good/.test(location.pathname), S=sessionStorage, get=k=>{try{return S.getItem('nodetraener-'+k)}catch{return null}}, put=(k,v)=>{try{S.setItem('nodetraener-'+k,v)}catch{}};
+  const app='app-78cfa1.js', file='app-78cfa1.js', spare=/last-good/.test(location.pathname), S=sessionStorage, get=k=>{try{return S.getItem('nodetraener-'+k)}catch{return null}}, put=(k,v)=>{try{S.setItem('nodetraener-'+k,v)}catch{}};
   const bar=(html,css)=>{const d=document.createElement('div');d.id='rescue';d.setAttribute('role','status');d.style.cssText='position:relative;z-index:99;padding:12px 20px;background:#fff4d6;color:#151213;font:17px/1.45 "Source Sans 3",system-ui,sans-serif;'+(css||'');d.innerHTML=html;document.body.prepend(d);return d};
   if(spare&&!get('failed')){location.replace('./');return}
   addEventListener('load',()=>setTimeout(async()=>{
@@ -200,6 +203,6 @@
   },400));
 })();
 </script>
-<script src="app-9f2cc0.js"></script>
+<script src="app-78cfa1.js"></script>
 </body>
 </html>

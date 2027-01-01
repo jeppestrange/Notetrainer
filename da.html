@@ -7,7 +7,7 @@
 <meta name="claude:search" content="En øveside, hvor du lærer at læse klavernoder, med øvekalender, statistik for hver node og tre måder at øve på: enkeltnoder, tilfældige stykker på seks niveauer med metronom og en strøm af noder i klaversystemet. Du svarer på klaveret på skærmen eller på et digitalpiano med MIDI.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:wght@700&family=Source+Sans+3:wght@400;600&display=swap">
-<link rel="stylesheet" href="style-78cfa1.css"><style>@media(max-width:420px){#modes span{font-size:13px!important;padding:4px 2px!important;letter-spacing:-.02em}}</style>
+<link rel="stylesheet" href="style-6af787.css"><style>@media(max-width:460px){#modes span{font-size:13px!important;letter-spacing:-.01em;padding:4px 2px!important}}@media(max-width:375px){#modes{flex-wrap:wrap;gap:3px}#modes label{flex:1 1 30%!important;margin:0!important}#modes span{min-height:34px}}</style>
 </head>
 <body>
 <header>
@@ -18,6 +18,7 @@
 <label><input type="radio" name="mode" id="m-sight" value="sight"><span>Spil fra bladet</span></label>
 <label><input type="radio" name="mode" id="m-stats" value="stats"><span>Fremgang</span></label>
 <label><input type="radio" name="mode" id="m-theory" value="theory"><span>Teori</span></label>
+<label><input type="radio" name="mode" id="m-goals" value="goals"><span>Udfordringer</span></label>
 </fieldset>
 <button id="gear" type="button" aria-label="Indstillinger" title="Indstillinger" aria-expanded="false"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16" stroke="currentColor" stroke-width="1.6"/><g fill="var(--bg)" stroke="currentColor" stroke-width="1.6"><circle cx="13" cy="5" r="2.3"/><circle cx="6" cy="10" r="2.3"/><circle cx="12" cy="15" r="2.3"/></g></svg></button>
 <div id="size" role="group" aria-label="Nodernes størrelse"><button id="smaller" type="button" aria-label="Mindre noder" title="Mindre noder">−</button><button id="bigger" type="button" aria-label="Større noder" title="Større noder">+</button></div>
@@ -116,6 +117,12 @@
 </div>
 </section>
 <button id="won" type="button" hidden aria-live="polite"></button>
+<section id="goals" hidden>
+<h2>Udfordringer</h2>
+<p>Mål at arbejde hen mod. Hver af dem har tre medaljer: bronze, sølv og guld.</p>
+<details id="gmore"><summary><span>Læs mere</span></summary><div><p>De tæller Nodestrøm og Spil fra bladet sammen. Enkeltnoder og Vent på mig er rolig øvelse, så de tæller ikke med her.</p><p>En medalje, du har vundet, beholder du, også hvis du har en dårlig dag senere. Det, du har øvet, før denne side kom til, tæller med for dage, tid og noder. Stykker og runder tæller fra nu af. Dine medaljer er gemt i denne browser.</p></div></details>
+<div id="glist"></div>
+</section>
 <section id="stats" hidden>
 <div id="nav" class="nav"><fieldset id="from-mode" data-cap="Tal fra"><legend>Vis tal fra</legend>
 <label><input type="radio" name="src" id="src-all" value="all" checked><span>Det hele</span></label>
@@ -130,7 +137,6 @@
 <label><input type="radio" name="view" id="v-facts" value="facts"><span>Nøgletal</span></label>
 <label><input type="radio" name="view" id="v-when" value="when"><span>Kalender</span></label>
 <label><input type="radio" name="view" id="v-trend" value="trend"><span>Udvikling</span></label>
-<label><input type="radio" name="view" id="v-goals" value="goals"><span>Udfordringer</span></label>
 </fieldset></div>
 <div id="shown" class="shown">
 <p id="empty">Her er ikke noget endnu. Spil en runde Nodestrøm eller et stykke i Spil fra bladet, hvor du følger takten, så kommer dagen i dag på af sig selv. Enkeltnoder og Vent på mig er til rolig øvelse, så de tæller aldrig med her.</p>
@@ -150,7 +156,6 @@
 <div id="when" hidden><div class="mhead"><button id="mprev" type="button" aria-label="Forrige måned">‹</button><h2 id="mname"></h2><button id="mnext" type="button" aria-label="Næste måned">›</button><span id="mtotal"></span></div>
 <div id="cal"></div></div>
 <div id="trend" hidden><div id="charts"></div></div>
-<div id="goals" hidden></div>
 <div id="keepbox"><p id="saved" aria-live="polite"></p>
 <div class="tools"><button id="out" type="button" hidden>Gem øvefil</button><label class="file">Tilføj øvefil<input type="file" id="in" accept=".json,application/json"></label></div></div>
 </div>
@@ -182,7 +187,7 @@
 <script>
 /* Kept apart from the app, so it works even when the app does not. If the app did not start: load once more, then open the last version that worked, then say so. */
 (()=>{
-  const app='app-78cfa1.js', file='app-78cfa1-da.js', spare=/last-good/.test(location.pathname), S=sessionStorage, get=k=>{try{return S.getItem('nodetraener-'+k)}catch{return null}}, put=(k,v)=>{try{S.setItem('nodetraener-'+k,v)}catch{}};
+  const app='app-6af787.js', file='app-6af787-da.js', spare=/last-good/.test(location.pathname), S=sessionStorage, get=k=>{try{return S.getItem('nodetraener-'+k)}catch{return null}}, put=(k,v)=>{try{S.setItem('nodetraener-'+k,v)}catch{}};
   const bar=(html,css)=>{const d=document.createElement('div');d.id='rescue';d.setAttribute('role','status');d.style.cssText='position:relative;z-index:99;padding:12px 20px;background:#fff4d6;color:#151213;font:17px/1.45 "Source Sans 3",system-ui,sans-serif;'+(css||'');d.innerHTML=html;document.body.prepend(d);return d};
   if(spare&&!get('failed')){location.replace('./');return}
   addEventListener('load',()=>setTimeout(async()=>{
@@ -203,6 +208,6 @@
   },400));
 })();
 </script>
-<script src="app-78cfa1-da.js"></script>
+<script src="app-6af787-da.js"></script>
 </body>
 </html>
