@@ -1092,7 +1092,7 @@ function report(){
   const date=k=>{const [y,m,d]=k.split('-');return new Date(y,m-1,d).toLocaleDateString('da-DK',{day:'numeric',month:'short'})};
   const figures=x=>{const a=tally(x);return [sum(x)?lasted(sum(x)):none,`${new Set(x.filter(r=>byDay[r.day]>0).map(r=>r.day)).size} af 7`,a[0]?pct(a[1],a[0])+' %':none,a[3]?(a[2]/a[3]/1000).toFixed(1).replace('.',',')+' s':none,whole3(beats3(x))?pct(beats3(x)[1],whole3(beats3(x)))+' %':none]};
   const T=figures(rs.filter(r=>r.day==back(0))), A=figures(wk), B=figures(pw);T[1]=none;const  what=['Øvetid','Øvedage','Rigtig i første forsøg','Tid til at finde en node','I takt'], rowsOf={all:[0,1,2,3,4],stream:[0,1,2,3],sight:[0,1,2,4]}[src];
-  $('facts').innerHTML=`<table><thead><tr><td></td><th scope="col">Denne uge<small>${date(back(dow))} til i dag</small></th><th scope="col">Sidste uge<small>${date(back(dow+7))} til ${date(back(dow+1))}</small></th></tr></thead><tbody>${rowsOf.map(i=>`<tr><th scope="row">${what[i]}</th><td>${T[i]}</td><td>${A[i]}</td><td>${B[i]}</td></tr>`).join('')}</tbody></table>
+  $('facts').innerHTML=`<table><thead><tr><td></td><th scope="col">I dag</th><th scope="col">Denne uge<small>${date(back(dow))} til i dag</small></th><th scope="col">Sidste uge<small>${date(back(dow+7))} til ${date(back(dow+1))}</small></th></tr></thead><tbody>${rowsOf.map(i=>`<tr><th scope="row">${what[i]}</th><td>${T[i]}</td><td>${A[i]}</td><td>${B[i]}</td></tr>`).join('')}</tbody></table>
     <p>I alt har du øvet i <b>${lasted(sum(rs))}</b> på <b>${plural(Object.keys(byDay).filter(d=>byDay[d]>0).length,'day')}</b>. ${run?`Du har øvet <b>${plural(run,'day')}</b> i træk.${run>1?' <span class="fire" aria-hidden="true">🔥</span>':''}`:'Øv i dag for at begynde en række af dage i træk.'}</p>`;
   // calendar
   const m=month||(month=new Date(new Date().getFullYear(),new Date().getMonth(),1)), y=m.getFullYear(), mo=m.getMonth(), lead=(m.getDay()+6)%7, len=new Date(y,mo+1,0).getDate();
@@ -1108,12 +1108,12 @@ function report(){
   // One point a day in the first four weeks of practice, after that one a week for the last twelve weeks
   const mon=new Date();mon.setHours(12,0,0,0);mon.setDate(mon.getDate()-(mon.getDay()+6)%7);
   const first=rs.filter(r=>mins(r)>0||Object.keys(r.notes).length).map(r=>r.day).sort()[0], daily=first>back(28), size=daily?1:7, count=daily?Math.max(7,[...Array(28)].findIndex((_,i)=>back(i)<=first)+1):12;
-  const steps=[...Array(count)].map((_,i)=>{const s=daily?new Date():new Date(mon);s.setHours(12,0,0,0);s.setDate(s.getDate()-size*(count-1-i));const e=new Date(s);e.setDate(e.getDate()+size);const w=rs.filter(r=>r.day>=dayKey(s)&&r.day<dayKey(e));return {s:date(dayKey(s)),m:sum(w),t:tally(w),b:beats3(w),on:dayKey(e)>first}});
+  const steps=[...Array(count)].map((_,i)=>{const s=daily?new Date():new Date(mon);s.setHours(12,0,0,0);s.setDate(s.getDate()-size*(count-1-i));const e=new Date(s);e.setDate(e.getDate()+size);const w=rs.filter(r=>r.day>=dayKey(s)&&r.day<dayKey(e));return {s:date(dayKey(s)),m:sum(w),t:tally(w),b:beats3(w),on:dayKey(e)>first&&(i<count-1||sum(w)>0)}});
   GRAPHS.length=0;
-  const chart=(title,why,val,txt,max)=>{GRAPHS.push({title,vs:steps.map(val),at:steps.map(x=>x.s),txt,max,daily});return `<figure><figcaption>${title}</figcaption><p>${why}</p><div class="plot" data-g="${GRAPHS.length-1}"></div></figure>`};
-  $('charts').innerHTML=chart('Minutter øvet','Spilletid uden pauser.',w=>w.on?w.m:null,v=>v>0&&v<1?'<1':String(Math.round(v)))
+  const chart=(title,why,val,txt,max,full=txt)=>{GRAPHS.push({title,full,vs:steps.map(val),at:steps.map(x=>x.s),txt,max,daily});return `<figure><figcaption>${title}</figcaption><p>${why}</p><div class="plot" data-g="${GRAPHS.length-1}"></div></figure>`};
+  $('charts').innerHTML=chart('Minutter øvet','Spilletid uden pauser.',w=>w.on?w.m:null,v=>v>0&&v<1?'<1':String(Math.round(v)),0,lasted)
     +chart('Rigtig i første forsøg','Hvor stor en del af noderne du ramte uden fejl. Højere er bedre.',w=>pct(w.t[1],w.t[0]),v=>v+' %',100)
-    +(src=='sight'?'':chart('Sekunder til at finde en node','Hvor lang tid der i gennemsnit går, fra en node er den næste, til du trykker på den, i Nodestrøm. Lavere er bedre.',w=>w.t[3]?w.t[2]/w.t[3]/1000:null,v=>v.toFixed(1).replace('.',',')));
+    +(src=='sight'?'':chart('Sekunder til at finde en node','Hvor lang tid der i gennemsnit går, fra en node er den næste, til du trykker på den, i Nodestrøm. Lavere er bedre.',w=>w.t[3]?w.t[2]/w.t[3]/1000:null,v=>v.toFixed(1).replace('.',','),0,v=>v.toFixed(1).replace('.',',')+' s'));
   // early, in time and late, as one bar in the order they happen
   {const p=$('period').value, b=beats3(rs.filter(r=>p=='all'||r.day>back(+p))), all=whole3(b), s=b.map(v=>pct(v,all)), lean=Math.abs(b[0]-b[2])/all;
   $('beat').innerHTML=!all?`<p>${src=='stream'?'Nodestrøm har ingen takt. Vælg Det hele eller Spil fra bladet for at se din rytme.':'Her er ikke noget endnu. Spil et stykke i Spil fra bladet, hvor du følger takten, så kommer din rytme af sig selv.'}</p>`
@@ -1167,11 +1167,11 @@ function plots(){
     let top=g.max;if(!top){const p=10**Math.floor(Math.log10(most||1));top=[1,2,4,6,10].find(k=>k*p>=most)*p||1}
     const x=i=>L+12+(W-L-R-24)*i/(n-1), y=v=>T+(H-T-B)*(1-v/top), last=hit[hit.length-1], pts=hit.map(i=>x(i)+' '+y(g.vs[i]));
     const marks=n>7?[0,Math.round((n-1)/2),n-1]:[0,3,6];
-    el.innerHTML=`<svg width="${W}" height="${H}" role="img" aria-label="${g.title}: ${hit.map(i=>g.at[i]+' '+g.txt(g.vs[i])).join(', ')}">${[0,top/2,top].map(v=>`<path class="grid" d="M${L} ${y(v)}H${W-R}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${g.max?v+' %':Number.isInteger(v)?v:v.toFixed(1).replace('.',',')}</text>`).join('')}${marks.map((i,j)=>`<text x="${j==2?W-R:j?x(i):L}" y="${H-6}" text-anchor="${['start','middle','end'][j]}">${g.at[i]}</text>`).join('')}
+    el.innerHTML=`<svg width="${W}" height="${H}" role="img" aria-label="${g.title}: ${hit.map(i=>g.at[i]+' '+g.full(g.vs[i])).join(', ')}">${[0,top/2,top].map(v=>`<path class="grid" d="M${L} ${y(v)}H${W-R}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${g.max?v+' %':Number.isInteger(v)?v:v.toFixed(1).replace('.',',')}</text>`).join('')}${marks.map((i,j)=>`<text x="${j==2?W-R:j?x(i):L}" y="${H-6}" text-anchor="${['start','middle','end'][j]}">${g.at[i]}</text>`).join('')}
       <path class="cross" d=""/>${pts.length>1?`<path class="area" d="M${x(hit[0])} ${y(0)}L${pts.join('L')}L${x(last)} ${y(0)}Z"/><path class="curve" d="M${pts.join('L')}"/>`:''}${hit.map(i=>`<circle cx="${x(i)}" cy="${y(g.vs[i])}" r="4.5"/>`).join('')}${hit.length?`<text class="now" x="${Math.min(x(last),W-24)}" y="${y(g.vs[last])-11}" text-anchor="middle">${g.txt(g.vs[last])}</text>`:''}</svg><div class="tipbox" hidden></div>`;
     const tip=el.lastChild, cross=el.querySelector('.cross'), off=()=>{tip.hidden=true;cross.setAttribute('d','');el.classList.remove('read')};
     const over=e=>{if(!hit.length)return;const px=e.clientX-el.getBoundingClientRect().left, i=hit.reduce((a,b)=>Math.abs(x(b)-px)<Math.abs(x(a)-px)?b:a);
-      cross.setAttribute('d',`M${x(i)} ${T-8}V${y(0)}`);tip.innerHTML=`<b>${g.txt(g.vs[i])}</b> ${g.daily?'':'Ugen fra '}${g.at[i]}`;tip.hidden=false;el.classList.add('read');
+      cross.setAttribute('d',`M${x(i)} ${T-8}V${y(0)}`);tip.innerHTML=`<b>${g.full(g.vs[i])}</b>, ${g.daily?'':'ugen fra '}${g.at[i]}`;tip.hidden=false;el.classList.add('read');
       tip.style.left=Math.max(0,Math.min(x(i)-tip.offsetWidth/2,W-tip.offsetWidth))+'px';tip.style.top=Math.max(-10,y(g.vs[i])-tip.offsetHeight-12)+'px'};
     el.onpointermove=over;el.onpointerdown=over;el.onpointerleave=off;
   }
