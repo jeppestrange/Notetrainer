@@ -741,6 +741,7 @@ function sightFrame(){
   if(run.kind=='listen')sounding(heardBeat());
   if(b<A&&run.kind=='play')tell('smsg',`Count-in: ${Math.max(1,Math.floor(b-A+P.per)+1)}`);
   else if(run.kind=='play'&&(!run.on||run.said&&now()-run.said>1.8)){run.on=1;run.said=0;tell('smsg','Play')}
+  if(b>=A-.5&&!$('won').hidden)$('won').hidden=true;
   pointer(Math.min(Math.max(heardBeat(),A),end)); // it waits at the first note during the count-in and moves with the click as it is heard
   if(run.kind=='play'&&$('ahead').checked&&b>=A){const now=Math.min(Math.floor(b/P.per),P.bars-1);if(now!=run.dim){run.dim=now;for(const g of document.querySelectorAll('#score [data-b]'))if(+g.dataset.b<=now)g.style.opacity=.06}}
   if(run.kind=='play')for(const n of P.seg)if(!n.st&&(b-n.t)*spb>rules().win+lag()){mark(n,'miss');if(!P.wrongs.some(w=>w.aim==n))say2(P.tap?'Missed one':`Missed ${nameN(n)}`)}
@@ -984,7 +985,7 @@ function pressFlow(m){
   const late=F.hold==f;F.used=1;F.held=0;touch();
   if(late&&!f.told){f.told=1;F.missed.push({h:f.h,d:f.d});log(f.h,f.d,0,false)} // one miss; the late presses count for nothing
   if(ok){
-    if(!late){log(f.h,f.d,0,!f.bad,f.first?null:now()-Math.max(f.born,F.since));F.hit++;if(!f.bad){F.clean++;F.row=(F.row||0)+1;F.top=Math.max(F.top||0,F.row)}else F.row=0}else F.row=0
+    if(!late){log(f.h,f.d,0,!f.bad,f.first?null:now()-Math.max(f.born,F.since));F.hit++;if(!f.bad){F.clean++;F.row=(F.row||0)+1;F.top=Math.max(F.top||0,F.row);if(F.top>(goals.best.row||0)){goalsIn();raise('row',F.top);store.write(GOALS,goals)}}else F.row=0}else F.row=0
     f.st='hit';f.left=.5;F.since=now();F.hold=null;paint(f);tell('fmsg',late?'Found it. On we go.':`${F.hit} caught`,'yes');
   }else{
     if(!late)F.wrong++;else f.tries=(f.tries||0)+1;f.bad=1;
@@ -1127,49 +1128,74 @@ const ABOUT={
     ()=>'Look at the direction of the line, not at one point. A day or week with little practice gives few notes to count, so its numbers jump more.']
 };
 const FROM={all:'Made from Note stream and Sight reading together.',stream:'Made from Note stream only.',sight:'Made from Sight reading only. Rhythm only adds to the time, but not to the notes.'};
-/* ---------- Challenges: twelve goals with three medals each ----------
+/* ---------- Challenges: thirteen goals with three medals each ----------
    Days, time and notes are read from the practice log. Results of a round or a piece are kept here:
    {got:{"run1":"2027-01-01"}, best:{goal:highest so far}, tunes:[melodies played well]} */
 const GOALS='nodetraener-goals';
 let goals={got:{},best:{},tunes:[]};
-{const s=store.read(GOALS);if(s&&typeof s=='object'){
-  for(const k in s.got||{})if(/^[a-z]+[123]$/.test(k)&&/^\d{4}-\d\d-\d\d$/.test(s.got[k]))goals.got[k]=s.got[k];
-  for(const k in s.best||{})if(/^[a-z]+$/.test(k))goals.best[k]=num(s.best[k]);
-  if(Array.isArray(s.tunes))goals.tunes=s.tunes.filter(k=>TUNES[k])}}
+function goalsIn(){const s=store.read(GOALS);if(!s||typeof s!='object')return;
+  for(const k in s.got||{})if(GOAL[k.slice(0,-1)]&&/^[a-z]+[123]$/.test(k)&&/^\d{4}-\d\d-\d\d$/.test(s.got[k])&&!(goals.got[k]<s.got[k]))goals.got[k]=s.got[k];
+  for(const k in s.best||{})if(/^[a-z]+$/.test(k))goals.best[k]=Math.max(goals.best[k]||0,num(s.best[k]));
+  if(/^\d{4}-\d\d-\d\d$/.test(s.told)&&!(goals.told>s.told))goals.told=s.told;
+  if(Array.isArray(s.tunes))goals.tunes=[...new Set([...goals.tunes,...s.tunes.filter(k=>TUNES[k])])]}
 const practised=()=>[...new Set(all().filter(x=>mins(x)>0).map(x=>x.day))].sort();
-function longestRun(){let top=0,n=0,was='';for(const d of practised()){const p=was&&fromKey(was);if(p)p.setDate(p.getDate()+1);n=p&&dayKey(p)==d?n+1:1;top=Math.max(top,n);was=d}return top}
+// Streaks. step is 1 for days and 7 for weeks from Monday. One that ended yesterday, or last week, can still be kept.
+const plusDays=(k,n)=>{const d=fromKey(k);d.setHours(12);d.setDate(d.getDate()+n);return dayKey(d)}, monday=k=>plusDays(k,-((fromKey(k).getDay()+6)%7));
+function chain(step){
+  const here=step==7?monday(dayKey()):dayKey();let top=0,n=0,was='';
+  for(const d of step==7?[...new Set(practised().map(monday))]:practised())if(d<=here){n=was&&plusDays(was,step)==d?n+1:1;top=Math.max(top,n);was=d}
+  return {top,now:was==here||was&&plusDays(was,step)==here?n:0,done:was==here};
+}
+const longestRun=()=>chain(1).top;
+function streaks(){
+  const d=chain(1), w=chain(7), on=new Set(practised()), m=monday(dayKey()), week=[0,1,2,3,4,5,6].map(i=>plusDays(m,i)), names=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const box=(s,name,say,more='')=>`<div class="${s.done?'lit':''}"><span class="fire" aria-hidden="true">🔥</span><strong>${s.now}</strong><div><b>${name}</b><small>${say}${s.top>s.now?` Your best is ${s.top}.`:''}</small></div>${more}</div>`;
+  const html=box(d,d.now==1?'day in a row':'days in a row',d.done?'You have practised today.':d.now?'Practise today to keep it going.':'Practise today to start.',
+      `<div class="wk" role="img" aria-label="${week.filter(k=>on.has(k)).length} of 7 days this week">${week.map((k,i)=>`<span class="${on.has(k)?'on':''}${k==dayKey()?' now':''}"><i></i>${names[i][0].toUpperCase()}</span>`).join('')}</div>`)+
+    box(w,w.now==1?'week in a row':'weeks in a row',w.done?'This week counts. One day is enough.':w.now?'Practise this week to keep it going.':'One day of practice is enough to start.');
+  for(const i of ['mstreak','gstreak'])$(i).innerHTML=html;
+  const f=$('flame');f.hidden=!d.now;f.className=d.done?'lit':'';f.innerHTML=`<span class="fire" aria-hidden="true">🔥</span>${d.now}`;
+  const say=d.now==1?'1 day in a row':`${d.now} days in a row`;f.title=say;f.setAttribute('aria-label',say);
+  return d;
+}
 function surely(){const s={};for(const x of all())if(x.day>back(30))for(const k in x.notes){const n=s[k]=s[k]||[0,0];n[0]+=x.notes[k][0];n[1]+=x.notes[k][1]}return Object.values(s).filter(([a,b])=>a>=10&&b/a>=.9).length}
 const best=k=>()=>goals.best[k]||0, toStream=o=>n=>{for(const k in o)$(k).value=typeof o[k]=='function'?o[k](n):o[k];labels();save();show('stream')};
+// Opens Sight reading so that the medal can be won: with the beat, and long enough.
+const winnable=(set,bars=0)=>toPiece({pace:'beat',...set,...(+$('bars').value<bars?{bars:String(bars)}:{})});
 // id: [name, the three targets, what to do, how far now, unit in "3 of 7", where the button goes]
 const GOAL={
   run:['Day after day',[3,7,30],n=>`Practise ${n} days in a row.`,longestRun,n=>String(n),()=>show('menu')],
+  weeks:['Week after week',[2,8,26],n=>`Practise in ${n} weeks in a row.`,()=>chain(7).top,n=>String(n),()=>show('menu')],
   time:['Time at the piano',[1,5,20],n=>`Play for ${n==1?'one hour':n+' hours'} in total.`,()=>all().reduce((a,x)=>a+mins(x),0)/60,n=>(Number.isInteger(n)?n:n.toFixed(1))+' h',()=>show('menu')],
   right:['Notes right first time',[500,2500,10000],n=>`Get ${n} notes right first time.`,()=>tally(all())[1],n=>String(n),()=>show('menu')],
   known:['Notes you know',[5,12,20],n=>`Know ${n} different notes: right first time 9 times out of 10, in at least 10 tries.`,surely,n=>String(n),toStream({flen:'20'})],
   stream:['A clean stream',[80,90,100],n=>`Get ${n}% right first time in a round of Note stream with 20 notes or more.`,best('stream'),n=>n+'%',toStream({flen:'20'})],
   speed:['Quick eyes',[20,36,50],n=>`Get 90% right first time in Note stream at ${n} notes a minute.`,best('speed'),n=>n+'/min',toStream({flen:'20',spd:n=>n})],
   row:['Without a slip',[20,50,100],n=>`Catch ${n} notes in a row in Note stream.`,best('row'),n=>String(n),toStream({flen:'0'})],
-  stage:['Up the stages',[2,4,6],n=>`Play 90% right in a random piece of 8 bars or more on stage ${n}, at 60 BPM or faster.`,best('stage'),n=>String(n),n=>toPiece({tune:'random',lv:String(n),...(+$('bars').value<8?{bars:'8'}:{})})],
-  perfect:['Perfect pieces',[1,10,50],n=>n==1?'Play a whole piece in Sight reading without a mistake.':`Play ${n} whole pieces in Sight reading without a mistake.`,best('perfect'),n=>String(n),()=>{show('sight');save()}],
-  beat:['On the beat',[80,90,100],n=>`Play ${n}% of the notes in time in a piece with 20 notes or more.`,best('beat'),n=>n+'%',()=>{$('pace').value='beat';labels();show('sight');save()}],
-  tunes:['Songbook',[1,3,5],n=>n==1?'Play 90% right in one of the familiar melodies.':`Play 90% right in ${n} different familiar melodies.`,()=>goals.tunes.length,n=>String(n),()=>toPiece({tune:Object.keys(TUNES).find(k=>!goals.tunes.includes(k))||'ode'})],
-  both:['Two hands at once',[1,10,25],n=>n==1?'Play 90% right in a piece with both hands.':`Play 90% right in ${n} pieces with both hands.`,best('both'),n=>String(n),()=>toPiece({hands:'B'})]
+  stage:['Up the stages',[2,4,6],n=>`Play 90% right in a random piece of 8 bars or more on stage ${n}, at 60 BPM or faster.`,best('stage'),n=>String(n),n=>winnable({tune:'random',lv:String(n),bpm:String(Math.max(60,$('bpm').value))},8)],
+  perfect:['Perfect pieces',[1,10,50],n=>n==1?'Play a whole piece in Sight reading without a mistake and in time.':`Play ${n} whole pieces in Sight reading without a mistake and in time.`,best('perfect'),n=>String(n),()=>winnable($('tune').value=='rhythm'?{tune:'random'}:{})],
+  beat:['On the beat',[80,90,100],n=>`Play 90% right, and ${n}% of the notes in time, in a piece with 20 notes or more.`,best('beat'),n=>n+'%',()=>{for(const n of [8,12,16,24]){winnable({tune:'random'},n);if(P.real.length>=22)break}}],
+  tunes:['Songbook',[1,3,5],n=>n==1?'Play 90% right in one of the familiar melodies.':`Play 90% right in ${n} different familiar melodies.`,()=>goals.tunes.length,n=>String(n),()=>winnable({tune:Object.keys(TUNES).find(k=>!goals.tunes.includes(k))||'ode'})],
+  both:['Two hands at once',[1,10,25],n=>n==1?'Play 90% right in a piece with both hands.':`Play 90% right in ${n} pieces with both hands.`,best('both'),n=>String(n),()=>winnable($('tune').value=='rhythm'?{tune:'random',hands:'B'}:{hands:'B'})]
 };
+goalsIn();
 const METAL=['Bronze','Silver','Gold'], medal=(i,got)=>`<svg class="medal${got?' got'+i:''}" viewBox="0 0 24 30" aria-hidden="true"><path d="M7 1h4l2 9H9zM17 1h-4l-2 9h4z" fill="currentColor" opacity=".55"/><circle cx="12" cy="19" r="9" ${got?'fill="currentColor"':'fill="none" stroke="currentColor" stroke-width="2"'}/>${got?'<path d="M8 19.3l3 3 5.2-6" fill="none" stroke="#fff" stroke-width="2.2"/>':''}</svg>`;
 // Gives the medals that have been reached and returns the new ones.
 function award(){
-  const fresh=[];
+  goalsIn();const fresh=[];
   for(const id in GOAL){const now=GOAL[id][3]();GOAL[id][1].forEach((n,i)=>{const k=id+(i+1);if(now>=n&&!goals.got[k]){goals.got[k]=dayKey();fresh.push([id,i,n])}})}
   store.write(GOALS,goals);return fresh;
 }
 function cheer(){
-  const won=award(), top=won.filter(([id,i])=>!won.some(([o,j])=>o==id&&j>i));if(!top.length)return;
-  const box=$('won');box.innerHTML=top.slice(0,3).map(([id,i,n])=>`<span>${medal(i+1,true)}<span style="display:block;margin:0"><b>${METAL[i]}: ${GOAL[id][0]}</b>${GOAL[id][2](n)}</span></span>`).join('');
+  const won=award(), top=won.filter(([id,i])=>!won.some(([o,j])=>o==id&&j>i));const d=streaks(), day=d.done&&d.now>1&&goals.told!=dayKey();if(day){goals.told=dayKey();store.write(GOALS,goals)}if(!top.length&&!day)return;
+  const box=$('won');box.innerHTML=(day?`<span><span class="fire" aria-hidden="true" style="margin:0;font-size:22px">🔥</span><span style="display:block;margin:0"><b>${d.now} days in a row</b>Well done. See you tomorrow!</span></span>`:'')+top.slice(0,3).map(([id,i,n])=>`<span>${medal(i+1,true)}<span style="display:block;margin:0"><b>${METAL[i]}: ${GOAL[id][0]}</b>${GOAL[id][2](n)}</span></span>`).join('')+(top.length>3?`<small style="display:block;margin-top:8px">and ${top.length-3} more</small>`:'');
   box.style.bottom=Math.max(12,innerHeight-document.querySelector('main').getBoundingClientRect().bottom+12)+'px';box.hidden=false;clearTimeout(cheer.t);cheer.t=setTimeout(()=>box.hidden=true,8000);
 }
+$('flame').addEventListener('click',()=>{show('goals');save()});
 $('won').addEventListener('click',()=>{$('won').hidden=true;show('goals');save()});
 const raise=(k,v)=>{goals.best[k]=Math.max(goals.best[k]||0,v)};
 function goalRound(k,n){
+  goalsIn();
   raise('row',k.top||0);
   if(n>=20){const part=Math.floor(k.clean/n*100);raise('stream',part);if(part>=90)raise('speed',k.slow)}
   cheer();
@@ -1177,7 +1203,7 @@ function goalRound(k,n){
 function goalPiece(k,hit,good){
   const n=P.seg.length;if(!k.used||P.tap||n<P.real.length)return cheer();
   const right=P.seg.filter(x=>x.st=='hit'&&!x.slip).length/n, spb=60/k.bpm;
-  if(good)goals.best.perfect=(goals.best.perfect||0)+1;
+  goalsIn();if(good)goals.best.perfect=(goals.best.perfect||0)+1;
   if(right>=.9){
     if(n>=20)raise('beat',Math.floor(P.seg.filter(x=>x.st=='hit'&&Math.abs(x.on-x.t)*spb<=NEAT).length/n*100));
     if(P.title){const id=Object.keys(TUNES).find(x=>TUNES[x].name==P.title);if(id&&!goals.tunes.includes(id))goals.tunes.push(id)}
@@ -1193,7 +1219,7 @@ function goalCard(id,button){
 }
 function goalView(){
   const part=id=>{const [,to,,have]=GOAL[id], i=to.findIndex((n,i)=>!goals.got[id+(i+1)]);return i<0?-1:Math.min(.99,have()/to[i])};
-  const ids=Object.keys(GOAL), won=Object.keys(goals.got).length, near=ids.filter(id=>part(id)>=0).sort((a,b)=>part(b)-part(a)).slice(0,3);
+  const ids=Object.keys(GOAL), won=ids.reduce((a,id)=>a+GOAL[id][1].filter((n,i)=>goals.got[id+(i+1)]).length,0), near=ids.filter(id=>part(id)>=0).sort((a,b)=>part(b)-part(a)).slice(0,3);
   $('glist').innerHTML=`<p class="big"><b>${won}</b> of ${ids.length*3} medals won.</p>${near.length?`<h3>Closest now</h3><div class="near">${near.map(id=>goalCard(id,true)).join('')}</div>`:''}<h3>All challenges</h3><div class="goals">${ids.filter(id=>!near.includes(id)).map(id=>goalCard(id)).join('')}</div>`;
 }
 $('goals').addEventListener('click',e=>{const b=e.target.closest('[data-goal]');if(!b)return;const [,to,,,,go]=GOAL[b.dataset.goal], i=to.findIndex((n,i)=>!goals.got[b.dataset.goal+(i+1)]);go(to[i])});
@@ -1382,7 +1408,7 @@ const CARDS=[
   {m:'sight',name:'Sight reading',text:'A new random piece each time, only the rhythm, or an easy tune you know. With a metronome, for one hand or both. You can hear each piece first.',notes:[['R',28,2,95],['R',30,2,135],['R',32,4,175],['L',21,8,95],['R',31,2,230]],bar:215},
   {m:'stats',name:'Progress',text:'Your practice calendar, how well you know each note, and whether you are getting better.',pic:`<g fill="var(--data)">${[22,34,30,48,44,62,76].map((v,i)=>`<path d="M${34+i*30} ${118-v}h20v${v}h-20z"/>`).join('')}</g>${rule(24,118,246,118,1.3)}`},
   {m:'theory',name:'Theory',text:'Short lessons on notes, rhythm, scales, keys and chords. Every scale with its fingers.',notes:[['R',28,2,95],['R',29,2,120],['R',30,2,145],['R',31,2,170],['R',32,2,195],['R',33,2,220]]},
-  {m:'goals',name:'Challenges',text:'Twelve goals to work towards, each with a bronze, a silver and a gold medal.',pic:['#b0713a','#9aa1a8','#d9a514'].map((c,i)=>`<g transform="translate(${65+i*70} ${i==1?66:74})"><path d="M-15 -52h13l10 34h-13zM15 -52h-13l-10 34h13z" fill="var(--data)"/><circle r="23" fill="${c}"/><circle r="16" fill="none" stroke="#fff" stroke-width="1.5" opacity=".7"/></g>`).join('')}
+  {m:'goals',name:'Challenges',text:'Keep your streak going, and work towards goals, each with a bronze, a silver and a gold medal.',pic:['#b0713a','#9aa1a8','#d9a514'].map((c,i)=>`<g transform="translate(${65+i*70} ${i==1?66:74})"><path d="M-15 -52h13l10 34h-13zM15 -52h-13l-10 34h13z" fill="var(--data)"/><circle r="23" fill="${c}"/><circle r="16" fill="none" stroke="#fff" stroke-width="1.5" opacity=".7"/></g>`).join('')}
 ];
 $('cards').innerHTML=CARDS.map(c=>`<button type="button" data-go="${c.m}"><svg viewBox="0 0 270 ${rowH(7,true)}" aria-hidden="true">${c.pic||staves(['R','L'],7,14,268,0)}${(c.notes||[]).map(([h,d,u,x])=>noteSvg({h,d,u,st:''},x,btm(h,7,true),7)).join('')}${c.bar?rule(c.bar,btm('R',7,true)-28,c.bar,btm('L',7,true),1.2):''}${c.line?`<path class="cur" d="M${c.line} 14V${rowH(7,true)-14}"/>`:''}</svg><strong>${c.name}</strong><span>${c.text}</span></button>`).join('');
 $('cards').addEventListener('click',e=>{const b=e.target.closest('button');if(b){show(b.dataset.go);save()}});
@@ -2010,7 +2036,7 @@ function show(m){
   halt();if(F)cancelAnimationFrame(F.raf);F=null;document.body.classList.remove('flowing');clearTimeout(timer);clear();mode=m;fade();for(const k of document.querySelectorAll('#keys .from'))k.classList.remove('from');railShow(false);
   demoStop();document.body.classList.toggle('intheory',m=='theory');
   for(const s of ['menu','single','sight','stream','stats','theory','goals'])$(s).hidden=s!=m;
-  document.body.classList.toggle('reading',m=='stats'||m=='goals');document.body.classList.toggle('atmenu',m=='menu');seenMode='';
+  document.body.classList.toggle('reading',m=='stats'||m=='goals');document.body.classList.toggle('atmenu',m=='menu');seenMode='';streaks();
   for(const i of document.querySelectorAll('[name=mode]'))i.checked=i.value==m;
   const seat={single:document.querySelector('#single .tools'),sight:document.querySelector('#sight .tools'),stream:document.querySelector('#stream .tools')}[m];panel(false);
   if(seat)seat.prepend($('plug'));else document.querySelector('header').insertBefore($('plug'),$('mbox'));
