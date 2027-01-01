@@ -7,7 +7,7 @@
 <meta name="claude:search" content="En øveside, hvor du lærer at læse klavernoder, med øvekalender, statistik for hver node og tre måder at øve på: enkeltnoder, tilfældige stykker på seks niveauer med metronom og en strøm af noder i klaversystemet. Du svarer på klaveret på skærmen eller på et digitalpiano med MIDI.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:wght@700&family=Source+Sans+3:wght@400;600&display=swap">
-<link rel="stylesheet" href="style-13a08f.css"><style>@media(max-width:460px){#modes span{font-size:13px!important;letter-spacing:-.01em;padding:4px 2px!important}}@media(max-width:375px){#modes{flex-wrap:wrap;gap:3px}#modes label{flex:1 1 30%!important;margin:0!important}#modes span{min-height:34px}}</style>
+<link rel="stylesheet" href="style-1fe02c.css"><style>@media(max-width:460px){#modes span{font-size:13px!important;letter-spacing:-.01em;padding:4px 2px!important}}@media(max-width:375px){#modes{flex-wrap:wrap;gap:3px}#modes label{flex:1 1 30%!important;margin:0!important}#modes span{min-height:34px}}</style>
 </head>
 <body>
 <header>
@@ -206,7 +206,7 @@
 <script>
 /* Kept apart from the app, so it works even when the app does not. If the app did not start: load once more, then open the last version that worked, then say so. */
 (()=>{
-  const app='app-13a08f.js', file='app-13a08f-da.js', spare=/last-good/.test(location.pathname), S=sessionStorage, get=k=>{try{return S.getItem('nodetraener-'+k)}catch{return null}}, put=(k,v)=>{try{S.setItem('nodetraener-'+k,v)}catch{}};
+  const app='app-1fe02c.js', file='app-1fe02c-da.js', spare=/last-good/.test(location.pathname), S=sessionStorage, get=k=>{try{return S.getItem('nodetraener-'+k)}catch{return null}}, put=(k,v)=>{try{S.setItem('nodetraener-'+k,v)}catch{}};
   const bar=(html,css)=>{const d=document.createElement('div');d.id='rescue';d.setAttribute('role','status');d.style.cssText='position:relative;z-index:99;padding:12px 20px;background:#fff4d6;color:#151213;font:17px/1.45 "Source Sans 3",system-ui,sans-serif;'+(css||'');d.innerHTML=html;document.body.prepend(d);return d};
   if(spare&&!get('failed')){location.replace('./');return}
   addEventListener('load',()=>setTimeout(async()=>{
@@ -227,6 +227,6 @@
   },400));
 })();
 </script>
-<script src="app-13a08f-da.js"></script>
+<script src="app-1fe02c-da.js"></script>
 </body>
 </html>
