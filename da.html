@@ -7,7 +7,7 @@
 <meta name="claude:search" content="En øveside, hvor du lærer at læse klavernoder, med øvekalender, statistik for hver node og tre måder at øve på: enkeltnoder, tilfældige stykker på seks niveauer med metronom og en strøm af noder i klaversystemet. Du svarer på klaveret på skærmen eller på et digitalpiano med MIDI.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:wght@700&family=Source+Sans+3:wght@400;600&display=swap">
-<link rel="stylesheet" href="style-9f2cc0.css"><style>@media(max-width:420px){#modes span{font-size:13px!important;padding:4px 2px!important;letter-spacing:-.02em}}</style>
+<link rel="stylesheet" href="style-78cfa1.css"><style>@media(max-width:420px){#modes span{font-size:13px!important;padding:4px 2px!important;letter-spacing:-.02em}}</style>
 </head>
 <body>
 <header>
@@ -115,6 +115,7 @@
 <div class="music" id="flow"></div>
 </div>
 </section>
+<button id="won" type="button" hidden aria-live="polite"></button>
 <section id="stats" hidden>
 <div id="nav" class="nav"><fieldset id="from-mode" data-cap="Tal fra"><legend>Vis tal fra</legend>
 <label><input type="radio" name="src" id="src-all" value="all" checked><span>Det hele</span></label>
@@ -129,6 +130,7 @@
 <label><input type="radio" name="view" id="v-facts" value="facts"><span>Nøgletal</span></label>
 <label><input type="radio" name="view" id="v-when" value="when"><span>Kalender</span></label>
 <label><input type="radio" name="view" id="v-trend" value="trend"><span>Udvikling</span></label>
+<label><input type="radio" name="view" id="v-goals" value="goals"><span>Udfordringer</span></label>
 </fieldset></div>
 <div id="shown" class="shown">
 <p id="empty">Her er ikke noget endnu. Spil en runde Nodestrøm eller et stykke i Spil fra bladet, hvor du følger takten, så kommer dagen i dag på af sig selv. Enkeltnoder og Vent på mig er til rolig øvelse, så de tæller aldrig med her.</p>
@@ -148,6 +150,7 @@
 <div id="when" hidden><div class="mhead"><button id="mprev" type="button" aria-label="Forrige måned">‹</button><h2 id="mname"></h2><button id="mnext" type="button" aria-label="Næste måned">›</button><span id="mtotal"></span></div>
 <div id="cal"></div></div>
 <div id="trend" hidden><div id="charts"></div></div>
+<div id="goals" hidden></div>
 <div id="keepbox"><p id="saved" aria-live="polite"></p>
 <div class="tools"><button id="out" type="button" hidden>Gem øvefil</button><label class="file">Tilføj øvefil<input type="file" id="in" accept=".json,application/json"></label></div></div>
 </div>
@@ -179,7 +182,7 @@
 <script>
 /* Kept apart from the app, so it works even when the app does not. If the app did not start: load once more, then open the last version that worked, then say so. */
 (()=>{
-  const app='app-9f2cc0.js', file='app-9f2cc0-da.js', spare=/last-good/.test(location.pathname), S=sessionStorage, get=k=>{try{return S.getItem('nodetraener-'+k)}catch{return null}}, put=(k,v)=>{try{S.setItem('nodetraener-'+k,v)}catch{}};
+  const app='app-78cfa1.js', file='app-78cfa1-da.js', spare=/last-good/.test(location.pathname), S=sessionStorage, get=k=>{try{return S.getItem('nodetraener-'+k)}catch{return null}}, put=(k,v)=>{try{S.setItem('nodetraener-'+k,v)}catch{}};
   const bar=(html,css)=>{const d=document.createElement('div');d.id='rescue';d.setAttribute('role','status');d.style.cssText='position:relative;z-index:99;padding:12px 20px;background:#fff4d6;color:#151213;font:17px/1.45 "Source Sans 3",system-ui,sans-serif;'+(css||'');d.innerHTML=html;document.body.prepend(d);return d};
   if(spare&&!get('failed')){location.replace('./');return}
   addEventListener('load',()=>setTimeout(async()=>{
@@ -200,6 +203,6 @@
   },400));
 })();
 </script>
-<script src="app-9f2cc0-da.js"></script>
+<script src="app-78cfa1-da.js"></script>
 </body>
 </html>
