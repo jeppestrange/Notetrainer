@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A practice page for learning to read piano notes, with a practice calendar, statistics for each note and three modes: naming single notes, sight reading a randomly generated piece at one of six stages with an adjustable metronome, and a note stream where notes slide in on the grand staff. You answer on an on-screen piano or a digital piano over MIDI. White or dark page with sheet music above an 88-key piano. Sight-reading trainer, note flashcards.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:wght@700&family=Source+Sans+3:wght@400;600&display=swap">
-<link rel="stylesheet" href="style-f131d8.css">
+<link rel="stylesheet" href="style-806af3.css">
 </head>
 <body>
 <header>
@@ -132,6 +132,7 @@
 <p id="empty">Nothing here yet. Play a round of Note stream, or a piece in Sight reading with the beat, and today fills in by itself. Single notes and Wait for me are for calm practice, so they never count here.</p>
 <p id="mixed" hidden>Some earlier practice was saved without telling Note stream and Sight reading apart. It shows only under Everything.</p>
 <div id="about"><h2 id="atitle"></h2><p id="atext"></p><details id="amore"><summary><span>Read more</span></summary><div><p id="amade"></p><p id="adeep"></p></div></details></div>
+<div class="mhead" id="when2"><label for="period">Period</label><select id="period" aria-label="Period"><option value="1">Today</option><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="all">All time</option></select></div>
 <div id="now">
 <p id="verdict"></p>
 <div id="map"></div>
@@ -141,7 +142,7 @@
 <div id="sides" hidden><div><h3>Good at</h3><div id="good"></div></div><div><h3>Work on</h3><div id="weak"></div><button id="drill" type="button">Practise these</button><button id="inscale" type="button" hidden></button></div></div>
 <div id="beat" hidden></div>
 <div id="facts" hidden></div>
-<div id="notes" hidden><div class="mhead"><label for="period">Period</label><select id="period" aria-label="Period"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="all">All time</option></select></div><div id="nlist"></div></div>
+<div id="notes" hidden><div id="nlist"></div></div>
 <div id="when" hidden><div class="mhead"><button id="mprev" type="button" aria-label="Previous month">‹</button><h2 id="mname"></h2><button id="mnext" type="button" aria-label="Next month">›</button><span id="mtotal"></span></div>
 <div id="cal"></div></div>
 <div id="trend" hidden><div id="charts"></div></div>
@@ -175,7 +176,7 @@
 <script>
 /* Kept apart from the app, so it works even when the app does not. If the app did not start: load once more, then open the last version that worked, then say so. */
 (()=>{
-  const app='app-f131d8.js', file='app-f131d8.js', spare=/last-good/.test(location.pathname), S=sessionStorage, get=k=>{try{return S.getItem('nodetraener-'+k)}catch{return null}}, put=(k,v)=>{try{S.setItem('nodetraener-'+k,v)}catch{}};
+  const app='app-806af3.js', file='app-806af3.js', spare=/last-good/.test(location.pathname), S=sessionStorage, get=k=>{try{return S.getItem('nodetraener-'+k)}catch{return null}}, put=(k,v)=>{try{S.setItem('nodetraener-'+k,v)}catch{}};
   const bar=(html,css)=>{const d=document.createElement('div');d.id='rescue';d.setAttribute('role','status');d.style.cssText='position:relative;z-index:99;padding:12px 20px;background:#fff4d6;color:#151213;font:17px/1.45 "Source Sans 3",system-ui,sans-serif;'+(css||'');d.innerHTML=html;document.body.prepend(d);return d};
   if(spare&&!get('failed')){location.replace('./');return}
   addEventListener('load',()=>setTimeout(async()=>{
@@ -196,6 +197,6 @@
   },400));
 })();
 </script>
-<script src="app-f131d8.js"></script>
+<script src="app-806af3.js"></script>
 </body>
 </html>
