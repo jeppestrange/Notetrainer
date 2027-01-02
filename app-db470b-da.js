@@ -1547,8 +1547,45 @@ const CARDS=[
   {m:'theory',name:'Teori',text:'Korte lektioner om noder, rytme, skalaer, tonearter og akkorder. Hver skala med fingre.',notes:[['R',28,2,100],['R',30,2,100],['R',32,2,100],['R',31,2,185],['R',33,2,185],['R',35,2,185]]},
   {m:'goals',name:'Udfordringer',text:'Hold din streak i gang, og arbejd hen imod mål, hver med en bronze-, en sølv- og en guldmedalje.',pic:['#b0713a','#9aa1a8','#d9a514'].map((c,i)=>`<g transform="translate(${65+i*70} ${i==1?66:74})"><path d="M-15 -52h13l10 34h-13zM15 -52h-13l-10 34h13z" fill="var(--data)"/><circle r="23" fill="${c}"/><circle r="16" fill="none" stroke="#fff" stroke-width="1.5" opacity=".7"/></g>`).join('')}
 ];
-$('cards').innerHTML=CARDS.map(c=>`<button type="button" data-go="${c.m}"><svg viewBox="0 0 270 ${rowH(7,true)}" aria-hidden="true">${c.pic||staves(['R','L'],7,14,268,0)}${(c.notes||[]).map(([h,d,u,x])=>noteSvg({h,d,u,st:''},x,btm(h,7,true),7)).join('')}${c.bar?rule(c.bar,btm('R',7,true)-28,c.bar,btm('L',7,true),1.2):''}${c.line?`<path class="cur" d="M${c.line} 14V${rowH(7,true)-14}"/>`:''}</svg><strong>${c.name}</strong><span>${c.text}</span></button>`).join('');
-$('cards').addEventListener('click',e=>{const b=e.target.closest('button');if(b){show(b.dataset.go);save()}});
+const TOURED='nodetraener-tour';
+function cards(){
+  let seen=false;try{seen=!!localStorage.getItem(TOURED)}catch{}
+  // The guide stands first until it has been opened, and then last.
+  const help={m:'tour',name:seen?'Sådan virker det':'Ny her?',text:seen?'Den korte guide til siden: hvad tanken er, og hvordan du bruger hver del.':'Begynd med den korte guide: hvad tanken med siden er, og hvordan du bruger hver del. Det tager omkring to minutter.',pic:`<g transform="translate(135 ${rowH(7,true)/2})"><circle r="40" fill="none" stroke="currentColor" stroke-width="3"/><text y="18" text-anchor="middle" style="font:700 54px 'Old Standard TT',Georgia,serif;fill:currentColor">?</text></g>`,fresh:!seen};
+  $('cards').innerHTML=(seen?[...CARDS,help]:[help,...CARDS]).map(c=>`<button type="button" data-go="${c.m}"${c.fresh?' data-new':''}><svg viewBox="0 0 270 ${rowH(7,true)}" aria-hidden="true">${c.pic||staves(['R','L'],7,14,268,0)}${(c.notes||[]).map(([h,d,u,x])=>noteSvg({h,d,u,st:''},x,btm(h,7,true),7)).join('')}${c.bar?rule(c.bar,btm('R',7,true)-28,c.bar,btm('L',7,true),1.2):''}${c.line?`<path class="cur" d="M${c.line} 14V${rowH(7,true)-14}"/>`:''}</svg><strong>${c.name}</strong><span>${c.text}</span></button>`).join('');
+}
+cards();
+$('cards').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go=='tour')return tourTo(0);show(b.dataset.go);save()});
+/* The guide for new players: what the page is for, and how to use each part. */
+const tourGo=list=>`<ol>${list.map(([m,name,text])=>`<li><button type="button" data-go="${m}"><strong>${name}</strong><span>${text}</span></button></li>`).join('')}</ol>`;
+const TOUR=[
+  ()=>['Hvad siden er til',sheet([28,30,32,31].map((d,k)=>({h:'R',d,u:2,k})),{gap:44}),
+    `<p>At læse noder er at se en node og finde tangenten uden at skulle tænke over det. Det er en vane, og vaner kommer af at øve lidt og tit, ikke af lange aftener.</p><p>Derfor begynder du roligt med én node ad gangen. Så kommer noderne i takt, og til sidst spiller du hele stykker, du aldrig har set før.</p>`],
+  ()=>['Dit klaver',board(60,76,{},true),
+    `<p>Forbind et digitalklaver med et USB-kabel, så kan siden høre, hvad du spiller. Brug Chrome eller Edge, og tryk på klaverknappen øverst til højre. Grønt betyder, at det er forbundet.</p><p>Intet klaver i nærheden? Tryk på tangenterne på skærmen eller på bogstaverne C, D, E, F, G, A og B på dit tastatur. Den røde prik er midter‑C.</p>`],
+  ()=>['Vejen fra én node til et helt stykke','',
+    `<p>Tag dem i denne rækkefølge. Tryk på en for at gå dertil.</p>`+tourGo([['single','Enkeltnoder','Lær, hvor hver node ligger, helt uden hast. Begynd her, hvis du er ny.'],['stream','Nodestrøm','De samme noder, men de bevæger sig. Det gør dig hurtig.'],['scales','Skalaer','Lærer dine fingre, hvor de skal hen.'],['sight','Spil fra bladet','Nye stykker i takt. Begynd på niveau 1 med én hånd.']])],
+  ()=>['En god dag med øvelse','',
+    `<p>Tryk på <b>Dagens øvelse</b> på forsiden. Den tager omkring 10 minutter: først de noder, du har mest brug for, så Nodestrøm og til sidst ét stykke.</p><p>Spil lidt Nodestrøm eller Spil fra bladet i takt hver dag for at holde din streak i gang. Ti minutter om dagen er bedre end en time om søndagen.</p><p>Gå efter cirka 9 rigtige ud af 10. Får du færre, så sæt farten eller niveauet ned. Er alle rigtige, så skru lidt op.</p>`],
+  ()=>['Tilpas det til dig',`<svg viewBox="0 0 200 112" aria-hidden="true"><rect x="2" y="2" width="196" height="108" rx="8" fill="none" stroke="var(--line)" stroke-width="2"/><rect x="3" y="18" width="62" height="76" rx="5" fill="color-mix(in srgb,var(--data) 16%,var(--bg))" stroke="var(--data)" stroke-width="2"/><path d="M14 36h40M14 50h40M14 64h40M14 78h26" stroke="var(--data)" stroke-width="3"/>${[0,1,2,3,4].map(i=>rule(84,42+i*8,184,42+i*8,1.2)).join('')}${railed.matches?'<path d="M70 92l-12 -14v19l5 -4l3 7l4 -2l-3 -6z" fill="var(--ink)"/>':''}</svg>`,
+    railed.matches?`<p>Hver del har sine egne indstillinger. Før musen hen til <b>Indstillinger</b> i venstre kant, så glider menuen ud. Den lukker selv, når du flytter musen væk.</p><p>Der vælger du noder, hænder, fart, metronom og meget mere. Peg på et valg, så viser en lille tegning tit, hvad det betyder.</p>`:`<p>Hver del har sine egne indstillinger. På en lille skærm trykker du på knappen med de tre streger. Her på forsiden står de nederst.</p><p>Der vælger du noder, hænder, fart, metronom og meget mere.</p>`],
+  ()=>['Se, at du bliver bedre','',
+    `<p>Du behøver ikke at holde styr på noget. Det gør siden for dig.</p>`+tourGo([['stats','Fremgang','Hvilke noder du kan, hvilke der er svage, og hvordan det udvikler sig.'],['goals','Udfordringer','Mål at arbejde hen imod, med medaljer.'],['theory','Teori','Slå op her, når du møder et tegn eller et ord, du ikke kender.']])+`<p>Det, du spiller, gemmes kun i denne browser.</p>`]
+];
+let tourAt=0;
+function tourTo(i){
+  const last=i==TOUR.length-1, [title,pic,text]=TOUR[i]();tourAt=i;
+  $('gd-tbody').innerHTML=`<h3 id="gd-tt" tabindex="-1">${title}</h3>${pic?`<div class="pic music">${pic}</div>`:''}${text}`;$('gd-tbody').scrollTop=0;
+  $('gd-tdots').textContent=`${i+1} af ${TOUR.length}`;$('gd-tback').disabled=!i;$('gd-tnext').textContent=last?'Kom i gang':'Næste';
+  if(!$('tour').open){railShow(false);$('tour').showModal();try{localStorage.setItem(TOURED,1)}catch{}}
+  $('gd-tt').focus({preventScroll:true});
+}
+const tourEnd=m=>{$('tour').close();if(m){show(m);save()}};
+$('gd-tback').addEventListener('click',()=>tourTo(tourAt-1));$('gd-tnext').addEventListener('click',()=>tourAt<TOUR.length-1?tourTo(tourAt+1):tourEnd('single'));
+$('gd-tclose').addEventListener('click',()=>tourEnd());$('tour').addEventListener('close',()=>cards());
+$('tour').addEventListener('pointerdown',e=>{if(e.target==$('tour'))tourEnd()});
+$('gd-tbody').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)tourEnd(b.dataset.go)});
+$('tour').addEventListener('keydown',e=>{e.stopPropagation();const to=tourAt+({ArrowRight:1,ArrowLeft:-1}[e.key]||0);if(to!=tourAt&&TOUR[to])tourTo(to)});
 /* Today's practice: three timed steps. It never cuts anyone off, it only says when it is time to move on. */
 const STEPS=[['Dine svage noder',180,'single'],['Nodestrøm',180,'stream'],['Ét stykke i Spil fra bladet',240,'sight']];
 let guide=null;
@@ -1597,14 +1634,14 @@ const names=()=>$('keys').classList.toggle('hide',!$('names').checked);
 const paper=()=>{document.documentElement.dataset.look=$('look').value;document.body.classList.toggle('nopiano',!$('piano').checked)};
 // The piece settings are folded away where they would push the music off the screen.
 const roomy=()=>railed.matches||innerWidth>900&&innerHeight>=860;
-const railed=matchMedia('(min-width:1000px) and (min-height:560px)'), RAILS=[['sset','single'],['piece','sight'],['fset','stream']].map(([i,s])=>({el:$(i),sec:$(s),spot:$(i).parentNode.insertBefore(document.createComment(i),$(i))}));
+const railed=matchMedia('(min-width:1000px) and (min-height:560px)'), RAILS=[['mset','menu'],['sset','single'],['piece','sight'],['fset','stream']].map(([i,s])=>({el:$(i),sec:$(s),spot:$(i).parentNode.insertBefore(document.createComment(i),$(i))}));
 function dock(){
   document.body.classList.toggle('railed',railed.matches);
   for(const {el,sec,spot} of RAILS){el.classList.toggle('rail',railed.matches);if(el.id=='piece')el.classList.toggle('tools',!railed.matches);if(railed.matches)sec.prepend(el);else spot.after(el)}
   fold(roomy());
 }
 /* Each setting in the side menu is a row with its name and what is chosen. The real fields stay behind it and hold the value. */
-const NAMED={from:'Første takt',to:'Sidste takt'}, OPTS=[];
+const NAMED={from:'Første takt',to:'Sidste takt'}, OPTS=[];$('setslot').append($('setup'));
 for(const {el} of RAILS)for(const f of el.querySelectorAll('select,input')){
   const b=document.createElement('button'), lab=f.closest('label');b.type='button';b.className='opt';b.dataset.for=f.id;b.title=lab.title;
   b.innerHTML=`<span>${NAMED[f.id]||lab.firstChild.textContent.trim()||lab.textContent.trim()}</span><em></em>`;
@@ -1926,7 +1963,7 @@ function pressScale(m){
 function scaleNext(note=''){
   const to=sc.places[sc.n];nextKeys(to);
   const first=to.length>1?`Næste: ${nm(to[0])}, højre finger ${to[0].f}, venstre finger ${to[1].f}.`:`Næste: ${nm(to[0])}, finger ${to[0].f}.`;
-  if(sc.n==sc.top+1){const v=$('scbox').querySelectorAll('.demo svg');if(v.length>1)v[1].scrollIntoView({block:'nearest',behavior:'smooth'})}
+  const row=$('scbox').querySelector(`.tn[data-k="${sc.n}"]`)?.closest('svg');if((sc.n||sc.laps)&&row&&(row!=sc.row||sc.n==1))row.scrollIntoView({block:'nearest',behavior:'smooth'});sc.row=row;
   tell('scmsg',[note,sc.way=='both'&&sc.n==sc.top+1?'Nu ned igen.':'',first,...(sc.n?to.map(x=>thumbs(x,sc.n)):[])].filter(Boolean).join(' '));
 }
 const midGap=a=>[...a].sort((x,y)=>x-y)[a.length>>1];
@@ -1936,12 +1973,12 @@ function scaleLap(){
   sc.laps++;sc.gaps.push(...gaps);sc.misses+=wrong;
   Object.assign(sc,{n:turns?1:0,got:new Set(),bad:new Set(),wrong:0,at:turns?[last]:[],apart:[]});
   box.querySelectorAll('.tn').forEach(e=>{e.classList.remove('slip');if(!(turns&&e.dataset.k==0))e.classList.remove('hit')});
-  document.querySelector('main').scrollTop=0;
+  sc.row=null;
   scaleNext(`Runde ${sc.laps}: ${wrong?`${plural(wrong,'wrong '+'key')}.`:'alt rigtigt.'} Cirka ${Math.round(60/midGap(gaps))} noder i minuttet.`);
 }
 // Endless switched off: the whole run in one line
 function scaleStop(){
-  const {laps,gaps,misses}=sc, wrong=misses+sc.wrong;if(!laps)return scaleAgain();
+  const {laps,gaps,misses:wrong}=sc;if(!laps)return scaleAgain();
   scaleAgain();Object.assign(sc,{laps:0,gaps:[],misses:0});
   tell('scmsg',`Runder: ${laps}. Forkerte tangenter: ${wrong}. Cirka ${Math.round(60/midGap(gaps))} noder i minuttet.`,wrong?'':'yes');
 }
@@ -2375,7 +2412,7 @@ try{const s=JSON.parse(localStorage.getItem('nodetraener'));if(s){
 }}catch{}
 // On its own web address the page looks for a newer version each minute and switches when it does not disturb.
 const own=(document.currentScript&&document.currentScript.src||'').split('/').pop().replace('-da','');
-const free=()=>!run&&!F&&!guide&&(document.hidden||mode=='menu'||mode=='stats'||mode=='goals'||mode!='theory'&&now()-seen>60);
+const free=()=>!run&&!F&&!guide&&!$('tour').open&&(document.hidden||mode=='menu'||mode=='stats'||mode=='goals'||mode!='theory'&&now()-seen>60);
 async function refresh(){
   try{
     const v=await (await fetch('version.json?'+Date.now(),{cache:'no-store'})).json();

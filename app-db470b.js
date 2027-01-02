@@ -1547,8 +1547,45 @@ const CARDS=[
   {m:'theory',name:'Theory',text:'Short lessons on notes, rhythm, scales, keys and chords. Every scale with its fingers.',notes:[['R',28,2,100],['R',30,2,100],['R',32,2,100],['R',31,2,185],['R',33,2,185],['R',35,2,185]]},
   {m:'goals',name:'Challenges',text:'Keep your streak going, and work towards goals, each with a bronze, a silver and a gold medal.',pic:['#b0713a','#9aa1a8','#d9a514'].map((c,i)=>`<g transform="translate(${65+i*70} ${i==1?66:74})"><path d="M-15 -52h13l10 34h-13zM15 -52h-13l-10 34h13z" fill="var(--data)"/><circle r="23" fill="${c}"/><circle r="16" fill="none" stroke="#fff" stroke-width="1.5" opacity=".7"/></g>`).join('')}
 ];
-$('cards').innerHTML=CARDS.map(c=>`<button type="button" data-go="${c.m}"><svg viewBox="0 0 270 ${rowH(7,true)}" aria-hidden="true">${c.pic||staves(['R','L'],7,14,268,0)}${(c.notes||[]).map(([h,d,u,x])=>noteSvg({h,d,u,st:''},x,btm(h,7,true),7)).join('')}${c.bar?rule(c.bar,btm('R',7,true)-28,c.bar,btm('L',7,true),1.2):''}${c.line?`<path class="cur" d="M${c.line} 14V${rowH(7,true)-14}"/>`:''}</svg><strong>${c.name}</strong><span>${c.text}</span></button>`).join('');
-$('cards').addEventListener('click',e=>{const b=e.target.closest('button');if(b){show(b.dataset.go);save()}});
+const TOURED='nodetraener-tour';
+function cards(){
+  let seen=false;try{seen=!!localStorage.getItem(TOURED)}catch{}
+  // The guide stands first until it has been opened, and then last.
+  const help={m:'tour',name:seen?'How it works':'New here?',text:seen?'The short guide to this page: the idea behind it, and how to use each part.':'Start with the short guide: the idea behind this page, and how to use each part. It takes about two minutes.',pic:`<g transform="translate(135 ${rowH(7,true)/2})"><circle r="40" fill="none" stroke="currentColor" stroke-width="3"/><text y="18" text-anchor="middle" style="font:700 54px 'Old Standard TT',Georgia,serif;fill:currentColor">?</text></g>`,fresh:!seen};
+  $('cards').innerHTML=(seen?[...CARDS,help]:[help,...CARDS]).map(c=>`<button type="button" data-go="${c.m}"${c.fresh?' data-new':''}><svg viewBox="0 0 270 ${rowH(7,true)}" aria-hidden="true">${c.pic||staves(['R','L'],7,14,268,0)}${(c.notes||[]).map(([h,d,u,x])=>noteSvg({h,d,u,st:''},x,btm(h,7,true),7)).join('')}${c.bar?rule(c.bar,btm('R',7,true)-28,c.bar,btm('L',7,true),1.2):''}${c.line?`<path class="cur" d="M${c.line} 14V${rowH(7,true)-14}"/>`:''}</svg><strong>${c.name}</strong><span>${c.text}</span></button>`).join('');
+}
+cards();
+$('cards').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go=='tour')return tourTo(0);show(b.dataset.go);save()});
+/* The guide for new players: what the page is for, and how to use each part. */
+const tourGo=list=>`<ol>${list.map(([m,name,text])=>`<li><button type="button" data-go="${m}"><strong>${name}</strong><span>${text}</span></button></li>`).join('')}</ol>`;
+const TOUR=[
+  ()=>['What this page is for',sheet([28,30,32,31].map((d,k)=>({h:'R',d,u:2,k})),{gap:44}),
+    `<p>Reading music means seeing a note and finding its key without having to think. That is a habit, and habits come from a little practice often, not from long evenings.</p><p>So you start calmly with one note at a time. Then the notes come in time, and at last you play whole pieces you have never seen before.</p>`],
+  ()=>['Your piano',board(60,76,{},true),
+    `<p>Connect a digital piano with a USB cable, and the page hears what you play. Use Chrome or Edge, and press the piano button at the top right. Green means it is connected.</p><p>No piano nearby? Press the keys on the screen, or the letters C, D, E, F, G, A and B on your keyboard. The red dot is middle C.</p>`],
+  ()=>['The way from one note to a whole piece','',
+    `<p>Take them in this order. Press one to go there.</p>`+tourGo([['single','Single notes','Learn where each note is, with no hurry. Start here if you are new.'],['stream','Note stream','The same notes, but they move. This makes you quick.'],['scales','Scales','Teaches your fingers where to go.'],['sight','Sight reading','New pieces to the beat. Start at stage 1 with one hand.']])],
+  ()=>['A good day of practice','',
+    `<p>Press <b>Today's practice</b> on the front page. It takes about 10 minutes: first the notes you need most, then Note stream, and last one piece.</p><p>Play a little Note stream or Sight reading with the beat every day to keep your streak going. Ten minutes a day is better than an hour on Sunday.</p><p>Aim for about 9 right out of 10. If you get fewer, turn down the speed or the stage. If all of them are right, turn it up a little.</p>`],
+  ()=>['Make it fit you',`<svg viewBox="0 0 200 112" aria-hidden="true"><rect x="2" y="2" width="196" height="108" rx="8" fill="none" stroke="var(--line)" stroke-width="2"/><rect x="3" y="18" width="62" height="76" rx="5" fill="color-mix(in srgb,var(--data) 16%,var(--bg))" stroke="var(--data)" stroke-width="2"/><path d="M14 36h40M14 50h40M14 64h40M14 78h26" stroke="var(--data)" stroke-width="3"/>${[0,1,2,3,4].map(i=>rule(84,42+i*8,184,42+i*8,1.2)).join('')}${railed.matches?'<path d="M70 92l-12 -14v19l5 -4l3 7l4 -2l-3 -6z" fill="var(--ink)"/>':''}</svg>`,
+    railed.matches?`<p>Each part has its own settings. Move the mouse to <b>Settings</b> at the left edge, and the menu slides out. It closes by itself when you move away.</p><p>There you choose notes, hands, speed, metronome and much more. Point at a choice, and a small drawing often shows what it means.</p>`:`<p>Each part has its own settings. On a small screen, press the button with the three lines. Here on the front page they are at the bottom.</p><p>There you choose notes, hands, speed, metronome and much more.</p>`],
+  ()=>['See that you are getting better','',
+    `<p>You do not need to keep track of anything. The page does it for you.</p>`+tourGo([['stats','Progress','Which notes you know, which ones are weak, and how it changes over time.'],['goals','Challenges','Goals to work towards, with medals.'],['theory','Theory','Look here when you meet a sign or a word you do not know.']])+`<p>What you play is saved in this browser only.</p>`]
+];
+let tourAt=0;
+function tourTo(i){
+  const last=i==TOUR.length-1, [title,pic,text]=TOUR[i]();tourAt=i;
+  $('gd-tbody').innerHTML=`<h3 id="gd-tt" tabindex="-1">${title}</h3>${pic?`<div class="pic music">${pic}</div>`:''}${text}`;$('gd-tbody').scrollTop=0;
+  $('gd-tdots').textContent=`${i+1} of ${TOUR.length}`;$('gd-tback').disabled=!i;$('gd-tnext').textContent=last?'Get started':'Next';
+  if(!$('tour').open){railShow(false);$('tour').showModal();try{localStorage.setItem(TOURED,1)}catch{}}
+  $('gd-tt').focus({preventScroll:true});
+}
+const tourEnd=m=>{$('tour').close();if(m){show(m);save()}};
+$('gd-tback').addEventListener('click',()=>tourTo(tourAt-1));$('gd-tnext').addEventListener('click',()=>tourAt<TOUR.length-1?tourTo(tourAt+1):tourEnd('single'));
+$('gd-tclose').addEventListener('click',()=>tourEnd());$('tour').addEventListener('close',()=>cards());
+$('tour').addEventListener('pointerdown',e=>{if(e.target==$('tour'))tourEnd()});
+$('gd-tbody').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)tourEnd(b.dataset.go)});
+$('tour').addEventListener('keydown',e=>{e.stopPropagation();const to=tourAt+({ArrowRight:1,ArrowLeft:-1}[e.key]||0);if(to!=tourAt&&TOUR[to])tourTo(to)});
 /* Today's practice: three timed steps. It never cuts anyone off, it only says when it is time to move on. */
 const STEPS=[['Your weak notes',180,'single'],['Note stream',180,'stream'],['One piece in Sight reading',240,'sight']];
 let guide=null;
@@ -1597,14 +1634,14 @@ const names=()=>$('keys').classList.toggle('hide',!$('names').checked);
 const paper=()=>{document.documentElement.dataset.look=$('look').value;document.body.classList.toggle('nopiano',!$('piano').checked)};
 // The piece settings are folded away where they would push the music off the screen.
 const roomy=()=>railed.matches||innerWidth>900&&innerHeight>=860;
-const railed=matchMedia('(min-width:1000px) and (min-height:560px)'), RAILS=[['sset','single'],['piece','sight'],['fset','stream']].map(([i,s])=>({el:$(i),sec:$(s),spot:$(i).parentNode.insertBefore(document.createComment(i),$(i))}));
+const railed=matchMedia('(min-width:1000px) and (min-height:560px)'), RAILS=[['mset','menu'],['sset','single'],['piece','sight'],['fset','stream']].map(([i,s])=>({el:$(i),sec:$(s),spot:$(i).parentNode.insertBefore(document.createComment(i),$(i))}));
 function dock(){
   document.body.classList.toggle('railed',railed.matches);
   for(const {el,sec,spot} of RAILS){el.classList.toggle('rail',railed.matches);if(el.id=='piece')el.classList.toggle('tools',!railed.matches);if(railed.matches)sec.prepend(el);else spot.after(el)}
   fold(roomy());
 }
 /* Each setting in the side menu is a row with its name and what is chosen. The real fields stay behind it and hold the value. */
-const NAMED={from:'First bar',to:'Last bar'}, OPTS=[];
+const NAMED={from:'First bar',to:'Last bar'}, OPTS=[];$('setslot').append($('setup'));
 for(const {el} of RAILS)for(const f of el.querySelectorAll('select,input')){
   const b=document.createElement('button'), lab=f.closest('label');b.type='button';b.className='opt';b.dataset.for=f.id;b.title=lab.title;
   b.innerHTML=`<span>${NAMED[f.id]||lab.firstChild.textContent.trim()||lab.textContent.trim()}</span><em></em>`;
@@ -1926,7 +1963,7 @@ function pressScale(m){
 function scaleNext(note=''){
   const to=sc.places[sc.n];nextKeys(to);
   const first=to.length>1?`Next: ${nm(to[0])}, right finger ${to[0].f}, left finger ${to[1].f}.`:`Next: ${nm(to[0])}, finger ${to[0].f}.`;
-  if(sc.n==sc.top+1){const v=$('scbox').querySelectorAll('.demo svg');if(v.length>1)v[1].scrollIntoView({block:'nearest',behavior:'smooth'})}
+  const row=$('scbox').querySelector(`.tn[data-k="${sc.n}"]`)?.closest('svg');if((sc.n||sc.laps)&&row&&(row!=sc.row||sc.n==1))row.scrollIntoView({block:'nearest',behavior:'smooth'});sc.row=row;
   tell('scmsg',[note,sc.way=='both'&&sc.n==sc.top+1?'Now down again.':'',first,...(sc.n?to.map(x=>thumbs(x,sc.n)):[])].filter(Boolean).join(' '));
 }
 const midGap=a=>[...a].sort((x,y)=>x-y)[a.length>>1];
@@ -1936,12 +1973,12 @@ function scaleLap(){
   sc.laps++;sc.gaps.push(...gaps);sc.misses+=wrong;
   Object.assign(sc,{n:turns?1:0,got:new Set(),bad:new Set(),wrong:0,at:turns?[last]:[],apart:[]});
   box.querySelectorAll('.tn').forEach(e=>{e.classList.remove('slip');if(!(turns&&e.dataset.k==0))e.classList.remove('hit')});
-  document.querySelector('main').scrollTop=0;
+  sc.row=null;
   scaleNext(`Round ${sc.laps}: ${wrong?`${plural(wrong,'wrong key')}.`:'all right.'} About ${Math.round(60/midGap(gaps))} notes a minute.`);
 }
 // Endless switched off: the whole run in one line
 function scaleStop(){
-  const {laps,gaps,misses}=sc, wrong=misses+sc.wrong;if(!laps)return scaleAgain();
+  const {laps,gaps,misses:wrong}=sc;if(!laps)return scaleAgain();
   scaleAgain();Object.assign(sc,{laps:0,gaps:[],misses:0});
   tell('scmsg',`Rounds: ${laps}. Wrong keys: ${wrong}. About ${Math.round(60/midGap(gaps))} notes a minute.`,wrong?'':'yes');
 }
@@ -2375,7 +2412,7 @@ try{const s=JSON.parse(localStorage.getItem('nodetraener'));if(s){
 }}catch{}
 // On its own web address the page looks for a newer version each minute and switches when it does not disturb.
 const own=(document.currentScript&&document.currentScript.src||'').split('/').pop().replace('-da','');
-const free=()=>!run&&!F&&!guide&&(document.hidden||mode=='menu'||mode=='stats'||mode=='goals'||mode!='theory'&&now()-seen>60);
+const free=()=>!run&&!F&&!guide&&!$('tour').open&&(document.hidden||mode=='menu'||mode=='stats'||mode=='goals'||mode!='theory'&&now()-seen>60);
 async function refresh(){
   try{
     const v=await (await fetch('version.json?'+Date.now(),{cache:'no-store'})).json();
