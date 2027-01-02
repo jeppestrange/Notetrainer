@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A practice page for learning to read piano notes, with a practice calendar, statistics for each note and three modes: naming single notes, sight reading a randomly generated piece at one of six stages with an adjustable metronome, and a note stream where notes slide in on the grand staff. You answer on an on-screen piano or a digital piano over MIDI. White or dark page with sheet music above an 88-key piano. Sight-reading trainer, note flashcards.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:wght@700&family=Source+Sans+3:wght@400;600&display=swap">
-<link rel="stylesheet" href="style-a6955a.css">
+<link rel="stylesheet" href="style-3dc765.css">
 </head>
 <body>
 <header>
@@ -61,7 +61,14 @@
 <svg id="staff" viewBox="0 0 620 300" role="img" aria-label="Staff"></svg>
 </div>
 </section>
-<section id="scales" hidden><input type="hidden" id="sctype" value="major"><input type="hidden" id="scroot" value="C"><input type="hidden" id="schand" value="R"><input type="hidden" id="scway" value="both"><input type="checkbox" id="scloop" hidden><input type="hidden" id="scspd" value="60"><input type="checkbox" id="scnext" checked hidden><div id="scbox"></div></section>
+<section id="scales" hidden><input type="hidden" id="scspd" value="60">
+<span id="scset" class="set"><label>Scale <select id="sctype"><option value="major" selected>Major</option><option value="minor">Natural minor</option><option value="harmonic">Harmonic minor</option><option value="chromatic">Chromatic</option></select></label>
+<label>First note <select id="scroot"><option value="C" selected>C</option><option value="D♭">D♭</option><option value="C♯">C♯</option><option value="D">D</option><option value="E♭">E♭</option><option value="D♯">D♯</option><option value="E">E</option><option value="F">F</option><option value="F♯">F♯</option><option value="G">G</option><option value="A♭">A♭</option><option value="G♯">G♯</option><option value="A">A</option><option value="B♭">B♭</option><option value="B">B</option></select></label>
+<label>Hands <select id="schand"><option value="R" selected>Right hand</option><option value="L">Left hand</option><option value="B">Both hands</option></select></label>
+<label>Direction <select id="scway"><option value="both" selected>Back and forth</option><option value="up">Up</option><option value="down">Down</option></select></label>
+<label class="check"><input type="checkbox" id="scloop"> Endless</label>
+<label class="check"><input type="checkbox" id="scnext" checked> Show the next key</label></span>
+<div id="scbox"></div></section>
 <section id="sight" hidden>
 <div class="play">
 <div class="bar">
@@ -216,7 +223,7 @@
 <script>
 /* Kept apart from the app, so it works even when the app does not. If the app did not start: load once more, then open the last version that worked, then say so. */
 (()=>{
-  const app='app-a6955a.js', file='app-a6955a.js', spare=/last-good/.test(location.pathname), S=sessionStorage, get=k=>{try{return S.getItem('nodetraener-'+k)}catch{return null}}, put=(k,v)=>{try{S.setItem('nodetraener-'+k,v)}catch{}};
+  const app='app-3dc765.js', file='app-3dc765.js', spare=/last-good/.test(location.pathname), S=sessionStorage, get=k=>{try{return S.getItem('nodetraener-'+k)}catch{return null}}, put=(k,v)=>{try{S.setItem('nodetraener-'+k,v)}catch{}};
   const bar=(html,css)=>{const d=document.createElement('div');d.id='rescue';d.setAttribute('role','status');d.style.cssText='position:relative;z-index:99;padding:12px 20px;background:#fff4d6;color:#151213;font:17px/1.45 "Source Sans 3",system-ui,sans-serif;'+(css||'');d.innerHTML=html;document.body.prepend(d);return d};
   if(spare&&!get('failed')){location.replace('./');return}
   addEventListener('load',()=>setTimeout(async()=>{
@@ -237,6 +244,6 @@
   },400));
 })();
 </script>
-<script src="app-a6955a.js"></script>
+<script src="app-3dc765.js"></script>
 </body>
 </html>
