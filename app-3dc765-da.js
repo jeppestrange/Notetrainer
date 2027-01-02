@@ -625,10 +625,11 @@ function engrave(){
   });
   const upOf=n=>{const bt=staffOf(n.h).bottom, m=n.u==1&&P.notes.find(o=>o!=n&&!o.rest&&o.u==1&&o.h==n.h&&o.bar==n.bar&&Math.floor(o.at/2)==Math.floor(n.at/2));return (m?(n.d+m.d)/2:n.d)-bt<4}, Y=n=>B(n)-(n.d-staffOf(n.h).bottom)*S/2, off=n=>n.bar<+$('from').value-1||n.bar>=+$('to').value?' class="out"':'';
   for(const n of P.notes)if(n.dot)s+=`<g data-b="${n.bar}"${off(n)}><circle class="stacc" cx="${X(n)+.59*S}" cy="${Y(n)+(upOf(n)?1:-1)*S*((n.d-staffOf(n.h).bottom)%2?1:1.35)}" r="${.2*S}" fill="currentColor"/></g>`;
-  const lifted=new Set();
+  const lifted=new Set(), arcs=[];
   for(const [a,z] of P.slurs||[]){
     const ns=P.notes.filter(n=>!n.rest&&n.h==a.h&&n.bar==a.bar&&n.at>=a.at&&n.at<=z.at), under=ns.every(upOf), k=under?1:-1, edge=n=>Y(n)+k*(under||!upOf(n)?.95:3.9)*S, x1=X(a)+.6*S, x2=X(z)+.6*S, y1=edge(a), y2=edge(z);
     const far=(under?Math.max:Math.min)(...ns.map(edge)), cy=Math.abs(far-(y1+y2)/2)*k*2+(y1+y2)/2+k*1.3*S;if(!under)lifted.add(a);
+    arcs.push({h:a.h,bar:a.bar,k,x1,x2,at:x=>{const p=(x-x1)/(x2-x1);return (1-p)**2*y1+2*p*(1-p)*cy+p*p*y2}});
     s+=`<g data-b="${a.bar}"${off(a)}><path class="slur" d="M${x1} ${y1}Q${(x1+x2)/2} ${cy} ${x2} ${y2}Q${(x1+x2)/2} ${cy+k*.45*S} ${x1} ${y1}Z" fill="currentColor"/></g>`;
   }
   for(const d of P.dyn||[]){const at=P.place[d.bar];s+=`<g data-b="${d.bar}" class="dyn">${glyph(G[d.v],at.x,at.row*R+btm('R',S,both)+4.2*S,S)}</g>`}
@@ -637,10 +638,11 @@ function engrave(){
   for(const {h,first,fingers} of set){
     const a=first[0], bt=staffOf(h).bottom, x=X(a)+.6*S, b=B(a), ys=first.map(Y), one=first.length<2, up=one?upOf(a):first.reduce((s,n)=>s+n.d-bt,0)/first.length<4;
     const mate=one&&a.u==1&&P.notes.find(o=>o!=a&&!o.rest&&o.u==1&&o.h==h&&o.bar==a.bar&&Math.floor(o.at/2)==Math.floor(a.at/2)), long=a.u==8?.5:0, tip=up?(mate?Math.min(Y(a),Y(mate))-3.2*S:Math.min(...ys)-(long||3.5)*S):mate?Math.max(Y(a),Y(mate))+3.2*S:Math.max(...ys)+(long||3.5)*S;
-    const over=h=='R', arc=(P.slurs||[]).find(([p,q])=>p.h==h&&p.bar==a.bar&&a.at>=p.at&&a.at<=q.at), arcUp=arc&&!P.notes.filter(n=>!n.rest&&n.h==h&&n.bar==arc[0].bar&&n.at>=arc[0].at&&n.at<=arc[1].at).every(upOf), word=P.was&&!run&&one&&first.some(n=>n.tag||n.st=='miss');
+    const over=h=='R', word=P.was&&!run&&one&&first.some(n=>n.tag||n.st=='miss');
     const free=over!=up; // the side without the stem, where a dot or a correction can stand
-    const more=(arc&&over==!!arcUp?1.3:0)+(free&&a.dot?1.1:0)+(free&&word?1.7:0);
-    const y=over?Math.min(b-4*S,up?tip:Math.min(...ys)-.5*S)-(.6+more)*S:Math.max(b,up?Math.max(...ys)+.5*S:tip)+(1.7+more)*S;
+    const more=(free&&a.dot?1.1:0)+(free&&word?1.7:0);
+    let y=over?Math.min(b-4*S,up?tip:Math.min(...ys)-.5*S)-(.6+more)*S:Math.max(b,up?Math.max(...ys)+.5*S:tip)+(1.7+more)*S;
+    const half=(one?.45:1.1)*S;for(const c of arcs)if(c.h==h&&c.bar==a.bar&&c.k==(over?-1:1))for(const q of [x-half,x,x+half])if(q>=c.x1&&q<=c.x2)y=over?Math.min(y,c.at(q)-.45*S):Math.max(y,c.at(q)+1.6*S);
     s+=`<text class="finger" data-b="${a.bar}" x="${x}" y="${y}" style="font-size:${(every?one?1.5:1.25:1.6)*S}px">${fingers.join(one?'':' ')}</text>`;
   }
   box.innerHTML=`<svg height="${rows*R}" role="img" aria-label="${P.title?P.title+', ':''}${P.bars} takters musik i ${P.key.name}, ${P.per}/4">${s}${(!run||$('tell').checked)?(P.wrongs||[]).map(stray).join(''):''}<path class="cur" id="cursor" d=""/></svg>`;$('score').tabIndex=P.was&&!run?0:-1;$('score').classList.toggle('done',!!P.was&&!run);
@@ -663,7 +665,7 @@ function fingersFor(ns,h,begin){
       if(!D)c=F?1.5:0;
       else if(!F)c=3+.3*A;
       else if(D>0==F>0){const x=A-Math.abs(F), thumb=f[0]==1||e[0]==1;c=x>0?(thumb?.55*x:x+.6*x*x):-.9*x}
-      else{const under=D>0?e[0]==1&&f[0]<5:f[0]==1&&e[0]<5, high=D>0?f[0]:e[0];c=under?1.2+(A-1)*1.2+(high==2?.6:high==4?.1:0)+((D>0?b:a)[0].alt?1.5:0):7}
+      else{const under=D>0?e[0]==1&&f[0]<5:f[0]==1&&e[0]<5, high=D>0?f[0]:e[0];c=under?1.2+(A-1)*3+(high==2?.6:high==4?.1:0)+((D>0?b:a)[0].alt?1.5:0):7}
       c=Math.min(c,leap);
     }
     return rest?c*.35:c;
@@ -772,7 +774,7 @@ function soFar(first=''){
     P.notes.forEach((n,i)=>Object.assign(n,o.notes[i]));P.wrongs=o.wrongs;P.was=o.was;P.old=null;engrave();tell('smsg',first+o.say);return true;
   }
   if(k.kind=='wait'&&!P.seg.some(n=>n.st||n.slip))return false;
-  if(k.kind=='play'){for(const m in k.held){const n=k.held[m];n.len=Math.max(0,heardBeat()-n.on)}for(const n of k.gone)if(!P.wrongs.some(w=>w.aim==n))n.st=''}
+  if(k.kind=='play'){for(const m in k.held){const n=k.held[m], l=heardBeat()-n.on;n.len=l<n.u/2?null:l}for(const n of k.gone)if(!P.wrongs.some(w=>w.aim==n))n.st=''}
   P.was={bpm:k.bpm,wait:k.kind=='wait'};halt();
   const at=P.seg.filter(n=>n.st), hit=at.filter(n=>n.st=='hit'&&!(k.kind=='wait'&&n.slip)).length, q=k.kind=='wait'?null:review();engrave();
   tell('smsg',`${first}${hit} af ${plural(at.length,'note')} rigtige indtil nu${k.wrong?`, ${plural(k.wrong,'wrong '+'key')}`:''}.`);
@@ -1021,6 +1023,7 @@ function ownRange(){if(F)return;railShow(false);if(!$('own').open)$('own').showM
 $('ownopen').addEventListener('click',()=>$('range').value=='pick'?pickNotes():ownRange());$('owndone').addEventListener('click',()=>$('own').close());$('own').addEventListener('pointerdown',e=>{if(e.target==$('own'))$('own').close()});$('own').addEventListener('keydown',e=>e.stopPropagation());$('own').addEventListener('close',()=>save());
 /* The notes one by one: every note of both staves stands in a row, and the chosen ones are blue. */
 let pickFrom='near';
+$('fkind').addEventListener('change',()=>{if(!guide&&!F&&mode=='stream'&&$('range').value=='pick'&&picks().filter(n=>!tooHigh(n.h,n.d)).length<2)pickNotes()});
 // A chord stands on the chosen note, so it needs room above it on the staff
 const tooHigh=(h,d)=>$('fkind').value!='one'&&d+4>(h=='R'?TOP:30);
 function pickDraw(focus){
@@ -1779,7 +1782,7 @@ const names=()=>$('keys').classList.toggle('hide',!$('names').checked);
 const paper=()=>{document.documentElement.dataset.look=$('look').value;document.body.classList.toggle('nopiano',!$('piano').checked)};
 // The piece settings are folded away where they would push the music off the screen.
 const roomy=()=>railed.matches||innerWidth>900&&innerHeight>=860;
-const railed=matchMedia('(min-width:1000px) and (min-height:560px)'), RAILS=[['mset','menu'],['sset','single'],['piece','sight'],['fset','stream']].map(([i,s])=>({el:$(i),sec:$(s),spot:$(i).parentNode.insertBefore(document.createComment(i),$(i))}));
+const railed=matchMedia('(min-width:1000px) and (min-height:560px)'), RAILS=[['mset','menu'],['sset','single'],['piece','sight'],['fset','stream'],['scset','scales']].map(([i,s])=>({el:$(i),sec:$(s),spot:$(i).parentNode.insertBefore(document.createComment(i),$(i))}));
 function dock(){
   document.body.classList.toggle('railed',railed.matches);
   for(const {el,sec,spot} of RAILS){el.classList.toggle('rail',railed.matches);if(el.id=='piece')el.classList.toggle('tools',!railed.matches);if(railed.matches)sec.prepend(el);else spot.after(el)}
@@ -1808,6 +1811,10 @@ const HEADS=(list,ends)=>{ // the notes in a row from low to high, without stems
 const LINEAT=(items,x,more='')=>sheet(items,{gap:30}).replace('</svg>',`<path d="M${x} 28V92" stroke="var(--red)" stroke-width="2.5"/>${more}</svg>`);
 const SHOWS={
   fnames:v=>[sheet([28,30,32].map(d=>({h:'R',d,k:0,u:2})).concat([31,33,35].map(d=>({h:'R',d,k:1,u:2}))),{gap:60,over:v=='on'?(X,b,S)=>['C','F'].map((c,k)=>`<text x="${X(k)+.6*S}" y="${S*1.3}" style="font-size:18px">${c}</text>`).join(''):undefined}),''],
+  sctype:v=>{const q=SCALES[v], a=$('scroot').value, root=!q.tab?'C':q.tab[a]?a:q.tab[TWIN[a]]?TWIN[a]:'C';return [sheet(scaleOf(v,root,'R').map(n=>({...n,f:null})),{gap:v=='chromatic'?24:28}),scaleOf(v,root,'R').map(nm).join(' '),250]},
+  scroot:v=>SCALES[$('sctype').value].tab?[sheet(scaleOf($('sctype').value,v,'R').map(n=>({...n,f:null})),{gap:28}),scaleOf($('sctype').value,v,'R').map(nm).join(' '),250]:null,
+  schand:v=>[sheet([0,1,2,3].flatMap(k=>[v!='L'&&{h:'R',d:28+k,u:2,k},v!='R'&&{h:'L',d:21+k,u:2,k}].filter(Boolean)),{hands:['R','L'],gap:30,places:4}),''],
+  scway:v=>[sheet((v=='up'?[28,29,30,31,32]:v=='down'?[32,31,30,29,28]:[28,29,30,31,32,31,30,29,28]).map((d,k)=>({h:'R',d,u:2,k})),{gap:v=='both'?24:30}),'',v=='both'?230:176],
   fkind:v=>[sheet(v=='one'?[30,33,31,34].map((d,k)=>({h:'R',d,k,u:2})):(v=='chord'?[[28,30,32],[31,33,35]]:[[28,30,32],[30,32,35],[32,35,37]]).flatMap((c,k)=>c.map(d=>({h:'R',d,k,u:2}))),{gap:v=='one'?30:54}),v=='one'?'':v=='chord'?'C – F':'C – C – C'],
   leap:v=>{const n=+v, at=(d,k)=>({h:d<28?'L':'R',d,k,u:2}), wide=!n||n>7, ds=n?(wide?[35-n,35]:[30,30+n]):[35,19,31,23];
     return [sheet(ds.map(at),{hands:wide?['R','L']:['R'],gap:n?44:30}),n?ds.map(d=>noteName((d<28?'L':'R')+d)).join(' – '):'']},
@@ -1853,6 +1860,7 @@ function flyOpen(b,f){
   fly.className=f.id=='from'||f.id=='to'?'num':f.id=='lv'?'pics':'';fly.dataset.f=f.id;fly.setAttribute('aria-label',b.firstChild.textContent);fly.innerHTML='';
   let group=null;
   for(const o of f.options){
+    if(o.hidden)continue;
     const g=o.parentNode.tagName=='OPTGROUP'?o.parentNode:null;if(g&&g!=group){const h=document.createElement('b');h.textContent=g.label;fly.append(h)}group=g;
     const c=document.createElement('button');c.type='button';c.setAttribute('role','option');c.setAttribute('aria-selected',o.selected);c.textContent=o.textContent;
     if(f.id=='lv'){const [why,items]=STAGES[o.value];c.innerHTML=`<span><strong>${o.textContent}</strong><small>${why}</small></span><i class="music">${sheet(items,{gap:44})}</i>`}
@@ -2061,14 +2069,13 @@ function scalePage(){
   const way=['up','down'].includes($('scway').value)?$('scway').value:'both';
   const ways=hands.map(h=>{const up=scaleOf(type,root,h);return (way=='up'?up:way=='down'?up.reverse():[...up,...up.slice(0,-1).reverse()]).map((n,k)=>({...n,k}))}), len=ways[0].length, top=way=='both'?(len-1)/2:way=='up'?len-1:0;
   sc={type,root,hands,way,top,laps:0,gaps:[],misses:0,places:ways[0].map((_,k)=>ways.map(w=>w[k]))};
-  const two=$('scales').clientWidth<700;
-  const act=(id,text,on)=>`<button type="button" class="hear" data-do="${id}"${on==null?'':` aria-pressed="${on}"`}>${text}</button>`;
-  const types=Object.entries(SCALES).map(([v,x])=>[v,x.name]), handed=[['R','Højre hånd'],['L','Venstre hånd'],['B','Begge hænder']], going=[['up','Op'],['down','Ned'],['both','Frem og tilbage']], roots=s.tab?Object.keys(s.tab).map(x=>[x,x]):[];
-  const choose=(name,list,at)=>`<select data-sel="${name}">${list.map(([v,x])=>`<option value="${v}"${v==at?' selected':''}>${x}</option>`).join('')}</select>`;
-  const small=two||innerHeight<560, top3=small?`<div class="picks">${choose('type',types,type)}${s.tab?choose('root',roots,root):''}${choose('hand',handed,hand)}${choose('way',going,way)}</div>`:`<div class="picks">${pills('type',types,type)}${pills('hand',handed,hand)}</div><div class="picks">${s.tab?pills('root',roots,root):''}${pills('way',going,way)}</div>`;
-  $('scbox').innerHTML=`${top3}<div class="row">${small?'':`<h2>${scaleName(type,root)}</h2>`}${act('hear','▶ Hør det')}${act('click','Metronom',false)}${act('loop','Uendelig',$('scloop').checked)}<label>Fart <input type="range" id="scbpm" min="0" max="${SPEEDS.length-1}" value="${speedAt(+$('scspd').value)}" aria-valuetext="${$('scspd').value}"><output id="scout">${speedText(+$('scspd').value)}</output></label><label class="check"><input type="checkbox" id="scdots"${$('scnext').checked?' checked':''}> Vis næste tangent</label></div>
+  for(const o of $('scroot').options)o.hidden=o.disabled=!!s.tab&&!s.tab[o.value];
+  $('scroot').disabled=!s.tab;
+  const act=(id,text,on)=>`<button type="button" class="hear" data-do="${id}"${on==null?'':` aria-pressed="${on}"`}>${text}</button>`, plug=$('plug');
+  $('scbox').innerHTML=`<div class="row"><h2>${scaleName(type,root)}</h2>${act('hear','▶ Hør det')}${act('click','Metronom',false)}${$('scloop').checked?act('stop','Stop'):''}<label>Fart <input type="range" id="scbpm" min="0" max="${SPEEDS.length-1}" value="${speedAt(+$('scspd').value)}" aria-valuetext="${$('scspd').value}"><output id="scout">${speedText(+$('scspd').value)}</output></label></div>
   <p id="scmsg" class="msg" aria-live="polite"></p><div id="scadv" class="next" hidden><p></p><button type="button" data-do="next"></button></div>
   <figure class="demo music"></figure>`;
+  $('scbox').querySelector('.row').prepend(plug);rows();
   scaleMusic(0);scaleAgain();fit();scaleMusic();
 }
 // The music of the scale in n rows. On a narrow screen the way down gets a line of its own, so the notes stay big enough to read.
@@ -2174,19 +2181,19 @@ function scaleDone(){
 }
 const clickLit=()=>{const b=$('scbox').querySelector('[data-do=click]');if(b)b.setAttribute('aria-pressed',String(!!click))};
 $('scbox').addEventListener('click',e=>{
-  const p=e.target.closest('[data-pick]'), b=e.target.closest('[data-do]');
-  if(p){$({type:'sctype',root:'scroot',hand:'schand',way:'scway'}[p.dataset.pick]).value=p.dataset.v;save();scalePage();$('scbox').querySelector(`[data-pick="${p.dataset.pick}"][aria-pressed=true]`)?.focus({preventScroll:true});return}
+  const b=e.target.closest('[data-do]');
   if(!b)return;
   if(b.dataset.do=='next')return sc.next();
   if(b.dataset.do=='click'){if(click)clickStop();else clickStart();return clickLit()}
-  if(b.dataset.do=='loop'){const f=$('scloop');f.checked=!f.checked;b.setAttribute('aria-pressed',String(f.checked));save();demoStop();return f.checked?scaleAgain():scaleStop()}
+  if(b.dataset.do=='stop'){demoStop();return scaleStop()}
   const on=!!click;clickStop();nextKeys([]);
   demoPlay($('scbox'),b,sc.places.map((ns,k)=>({t:k,m:ns.map(midiN),len:1,k,...(on&&k%perClick(+$('scspd').value)==0?{click:0}:{})})),+$('scspd').value);if(!demo)nextKeys(sc.places[sc.n]||[]);
 });
-$('scbox').addEventListener('change',e=>{const n=e.target.dataset.sel;if(!n)return;$({type:'sctype',root:'scroot',hand:'schand',way:'scway'}[n]).value=e.target.value;save();scalePage();$('scbox').querySelector(`[data-sel=${n}]`)?.focus({preventScroll:true})});
+for(const i of ['sctype','scroot','schand','scway'])$(i).addEventListener('change',()=>{save();scalePage()});
+$('scloop').addEventListener('change',()=>{save();if($('scloop').checked||!sc.laps)return scalePage();const note=(scaleStop(),$('scmsg').textContent), c=$('scmsg').className;scalePage();$('scmsg').textContent=note;$('scmsg').className=c});
+$('scnext').addEventListener('change',()=>{save();nextKeys(sc.places[sc.n]||[])});
 $('scbox').addEventListener('input',e=>{
   if(e.target.id=='scbpm'){const v=SPEEDS[e.target.value];$('scspd').value=v;e.target.setAttribute('aria-valuetext',v);$('scout').textContent=speedText(v);save()}
-  if(e.target.id=='scdots'){$('scnext').checked=e.target.checked;nextKeys(sc.places[sc.n]||[]);save()}
 });
 
 /* Keys around the circle of fifths: name, minor, number of signs (above 0 sharps, below 0 flats) */
@@ -2522,7 +2529,7 @@ const labels=()=>{$('bpmo').value=$('bpm').value+' BPM';$('spdo').value=$('spd')
   $('open').textContent=tune?`${tune.name}, ${hand}`:k=='rhythm'?`Rytme, niveau ${$('lv').value}, ${$('bars').value} takter`:`Niveau ${$('lv').value}, ${hand}, ${$('bars').value} takter${KEYS[$('scale').value]?', '+KEYS[$('scale').value].name:''}`;rows()};
 function show(m){
   halt();if(F)cancelAnimationFrame(F.raf);F=null;document.body.classList.remove('flowing');clearTimeout(timer);clear();mode=m;fade();for(const k of document.querySelectorAll('#keys .from'))k.classList.remove('from');railShow(false);
-  demoStop();document.body.classList.toggle('intheory',m=='theory'||m=='scales');document.body.classList.toggle('inscales',m=='scales');clickStop();nextKeys([]);
+  demoStop();document.body.classList.toggle('intheory',m=='theory');document.body.classList.toggle('inscales',m=='scales');clickStop();nextKeys([]);
   for(const s of ['menu','single','stream','scales','sight','stats','theory','goals'])$(s).hidden=s!=m;
   document.body.classList.toggle('reading',m=='stats'||m=='goals');document.body.classList.toggle('atmenu',m=='menu');seenMode='';streaks();
   for(const i of document.querySelectorAll('[name=mode]'))i.checked=i.value==m;
