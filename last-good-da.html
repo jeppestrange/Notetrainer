@@ -7,7 +7,7 @@
 <meta name="claude:search" content="En øveside, hvor du lærer at læse klavernoder, med øvekalender, statistik for hver node og tre måder at øve på: enkeltnoder, tilfældige stykker på seks niveauer med metronom og en strøm af noder i klaversystemet. Du svarer på klaveret på skærmen eller på et digitalpiano med MIDI.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:wght@700&family=Source+Sans+3:wght@400;600&display=swap">
-<link rel="stylesheet" href="style-84e292.css"><style>@media(max-width:460px){#modes span{font-size:13px!important;letter-spacing:-.01em;padding:4px 2px!important}}@media(max-width:375px){#modes{flex-wrap:wrap;gap:3px}#modes label{flex:1 1 30%!important;margin:0!important}#modes span{min-height:34px}}</style>
+<link rel="stylesheet" href="style-e05426.css"><style>@media(max-width:460px){#modes span{font-size:13px!important;letter-spacing:-.01em;padding:4px 2px!important}}@media(max-width:375px){#modes{flex-wrap:wrap;gap:3px}#modes label{flex:1 1 30%!important;margin:0!important}#modes span{min-height:34px}}</style>
 </head>
 <body>
 <header>
@@ -98,6 +98,7 @@
 </div>
 </div>
 <p id="smsg" class="msg" aria-live="polite"></p>
+<p id="meant" hidden></p>
 </div>
 <details id="tip"><summary><span>Læs mere</span></summary><p id="report" aria-live="polite"></p></details>
 <div id="next" class="next" hidden><p aria-live="polite"></p><button type="button"></button></div>
@@ -113,13 +114,13 @@
 <span id="fset" class="set"><label>Spil <select id="fkind"><option value="one">Enkeltnoder</option><option value="chord">Akkorder</option><option value="inv">Akkorder med omvendinger</option></select></label>
 <label>Akkordnavne <select id="fnames"><option value="off">Skjult</option><option value="on">Over akkorderne</option></select></label>
 <label>Nøgler <select id="fclef"><option value="B">Begge</option><option value="R">G‑nøgle</option><option value="L">F‑nøgle</option></select></label>
-<label>Noder <select id="range"><option value="near">Omkring midter-C</option><option value="all">Hele nodesystemet</option><option value="own">Mit eget område</option><option value="pick">Noder, jeg vælger</option></select><input type="hidden" id="picks" value=""></label><label>Runde <select id="flen"><option value="20">20 noder</option><option value="0">Uendelig</option></select></label><label>Største spring <select id="leap"><option value="1">1 trin</option><option value="2">2 trin</option><option value="3">3 trin</option><option value="4">4 trin</option><option value="5">5 trin</option><option value="6">6 trin</option><option value="7">7 trin, en oktav</option><option value="10">10 trin</option><option value="14">14 trin, to oktaver</option><option value="0" selected>Helt tilfældigt</option></select></label><button type="button" id="ownopen">Vælg område</button></span>
+<label>Noder <select id="range"><option value="near">Omkring midter-C</option><option value="all">Hele nodesystemet</option><option value="own">Mit eget område</option><option value="pick">Noder, jeg vælger</option></select><input type="hidden" id="picks" value=""></label><label>Runde <select id="flen"><option value="20">20 noder</option><option value="0">Uendelig</option></select></label><label>Største spring <select id="leap"><option value="1">1 trin</option><option value="2">2 trin</option><option value="3">3 trin</option><option value="4">4 trin</option><option value="5">5 trin</option><option value="6">6 trin</option><option value="7">7 trin, en oktav</option><option value="10">10 trin</option><option value="14">14 trin, to oktaver</option><option value="0" selected>Helt tilfældigt</option></select></label><button type="button" id="ownopen">Vælg</button></span>
 </div>
 <input type="hidden" id="reach" value="21,35">
 <p id="fmsg" class="msg" aria-live="polite"></p>
-<div id="fnext" class="next" hidden><p aria-live="polite"></p><button type="button"></button></div>
 </div>
 <div class="music" id="flow"></div>
+<div id="fnext" class="next" hidden><p aria-live="polite"></p><button type="button"></button></div>
 </div>
 </section>
 <button id="won" type="button" hidden aria-live="polite"></button>
@@ -209,7 +210,7 @@
 <script>
 /* Kept apart from the app, so it works even when the app does not. If the app did not start: load once more, then open the last version that worked, then say so. */
 (()=>{
-  const app='app-84e292.js', file='app-84e292-da.js', spare=/last-good/.test(location.pathname), S=sessionStorage, get=k=>{try{return S.getItem('nodetraener-'+k)}catch{return null}}, put=(k,v)=>{try{S.setItem('nodetraener-'+k,v)}catch{}};
+  const app='app-e05426.js', file='app-e05426-da.js', spare=/last-good/.test(location.pathname), S=sessionStorage, get=k=>{try{return S.getItem('nodetraener-'+k)}catch{return null}}, put=(k,v)=>{try{S.setItem('nodetraener-'+k,v)}catch{}};
   const bar=(html,css)=>{const d=document.createElement('div');d.id='rescue';d.setAttribute('role','status');d.style.cssText='position:relative;z-index:99;padding:12px 20px;background:#fff4d6;color:#151213;font:17px/1.45 "Source Sans 3",system-ui,sans-serif;'+(css||'');d.innerHTML=html;document.body.prepend(d);return d};
   if(spare&&!get('failed')){location.replace('./');return}
   addEventListener('load',()=>setTimeout(async()=>{
@@ -230,6 +231,6 @@
   },400));
 })();
 </script>
-<script src="app-84e292-da.js"></script>
+<script src="app-e05426-da.js"></script>
 </body>
 </html>

@@ -7,7 +7,7 @@
 <meta name="claude:search" content="En øveside, hvor du lærer at læse klavernoder, med øvekalender, statistik for hver node og tre måder at øve på: enkeltnoder, tilfældige stykker på seks niveauer med metronom og en strøm af noder i klaversystemet. Du svarer på klaveret på skærmen eller på et digitalpiano med MIDI.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:wght@700&family=Source+Sans+3:wght@400;600&display=swap">
-<link rel="stylesheet" href="style-e05426.css"><style>@media(max-width:460px){#modes span{font-size:13px!important;letter-spacing:-.01em;padding:4px 2px!important}}@media(max-width:375px){#modes{flex-wrap:wrap;gap:3px}#modes label{flex:1 1 30%!important;margin:0!important}#modes span{min-height:34px}}</style>
+<link rel="stylesheet" href="style-b53201.css"><style>@media(max-width:460px){#modes span{font-size:13px!important;letter-spacing:-.01em;padding:4px 2px!important}}@media(max-width:375px){#modes{flex-wrap:wrap;gap:3px}#modes label{flex:1 1 30%!important;margin:0!important}#modes span{min-height:34px}}</style>
 </head>
 <body>
 <header>
@@ -90,6 +90,7 @@
 <label>Takter <select id="from" aria-label="Første takt"></select> til <select id="to" aria-label="Sidste takt"></select></label>
 <label><input type="checkbox" id="again">Gentag</label>
 <label title="Viser, hvilken finger du begynder med. 1 er tommelfingeren, 5 er lillefingeren"><input type="checkbox" id="fing" checked>Startfinger</label>
+<label title="Viser en finger til hver node, og hvor tommelfingeren går under. 1 er tommelfingeren, 5 er lillefingeren"><input type="checkbox" id="fingall">Finger til hver node</label>
 <label title="Takten, du spiller, toner ud, så øjnene går videre til den næste"><input type="checkbox" id="ahead">Læs forud</label>
 <label title="Viser med det samme, hvad der gik galt: for tidligt, for sent, for kort, for langt eller en anden tangent. Når det er slået fra, ser du det hele efter stykket"><input type="checkbox" id="tell">Feedback, mens du spiller</label>
 <label>Side <select id="roll"><option value="roll">Ruller med</option><option value="jump">Hopper til næste linje</option></select></label>
@@ -154,6 +155,7 @@
 <label><input type="radio" name="view" id="v-now" value="now" checked><span>Overblik</span></label>
 <label><input type="radio" name="view" id="v-sides" value="sides"><span>Stærke og svage</span></label>
 <label><input type="radio" name="view" id="v-notes" value="notes"><span>Node for node</span></label>
+<label><input type="radio" name="view" id="v-stages" value="stages"><span>Niveau for niveau</span></label>
 <label><input type="radio" name="view" id="v-beat" value="beat"><span>Rytme</span></label>
 <label><input type="radio" name="view" id="v-facts" value="facts"><span>Nøgletal</span></label>
 <label><input type="radio" name="view" id="v-when" value="when"><span>Kalender</span></label>
@@ -163,7 +165,10 @@
 <p id="empty">Her er ikke noget endnu. Spil en runde Nodestrøm eller et stykke i Spil fra bladet, hvor du følger takten, så kommer dagen i dag på af sig selv. Enkeltnoder og Vent på mig er til rolig øvelse, så de tæller aldrig med her.</p>
 <p id="mixed" hidden>Noget af din tidligere øvelse er gemt uden at skelne mellem Nodestrøm og Spil fra bladet. Den vises kun under Det hele.</p>
 <div id="about"><h2 id="atitle"></h2><p id="atext"></p><details id="amore"><summary><span>Læs mere</span></summary><div><p id="amade"></p><p id="adeep"></p></div></details></div>
-<div class="mhead" id="when2"><label for="period">Periode</label><select id="period" aria-label="Periode"><option value="1">I dag</option><option value="7">De sidste 7 dage</option><option value="30" selected>De sidste 30 dage</option><option value="all">Fra begyndelsen</option></select></div>
+<div class="mhead" id="when2"><span id="perbox"><label for="period">Periode</label><select id="period" aria-label="Periode"><option value="1">I dag</option><option value="7">De sidste 7 dage</option><option value="30" selected>De sidste 30 dage</option><option value="all">Fra begyndelsen</option></select></span>
+<span id="plvbox"><label for="plv">Niveau</label><select id="plv"><option value="">Alle niveauer</option></select></span>
+<span id="phbox"><label for="phand">Hånd</label><select id="phand"><option value="">Begge hænder</option><option value="R">Højre hånd</option><option value="L">Venstre hånd</option></select></span></div>
+<p id="older" hidden>Det, du spillede før 2. januar 2027, blev gemt uden niveau. Det vises kun under Alle niveauer.</p>
 <div id="now">
 <p id="verdict"></p>
 <div id="map"></div>
@@ -171,6 +176,7 @@
 <div id="one" aria-live="polite"></div>
 </div>
 <div id="sides" hidden><div><h3>God til</h3><div id="good"></div></div><div><h3>Øv mere</h3><div id="weak"></div><button id="drill" type="button">Øv dem</button><button id="inscale" type="button" hidden></button></div></div>
+<div id="stages" hidden></div>
 <div id="beat" hidden></div>
 <div id="facts" hidden></div>
 <div id="notes" hidden><div id="nlist"></div></div>
@@ -187,7 +193,7 @@
 </section>
 </main>
 <dialog id="tour" aria-labelledby="gd-tt"><div id="gd-tbody"></div><div id="gd-tfoot"><button type="button" id="gd-tback">Tilbage</button><span id="gd-tdots" aria-live="polite"></span><button type="button" id="gd-tnext">Næste</button></div><button type="button" id="gd-tclose" aria-label="Luk">×</button></dialog>
-<dialog id="picker" aria-labelledby="pickt"><h3 id="pickt">Noder, jeg vælger</h3><p>Tryk på de noder, du vil øve, her eller på dit klaver.</p><div id="pickstaff" class="music"></div><p id="pickn" aria-live="polite"></p><div class="row"><button type="button" id="pickweak">Mine svage noder</button><button type="button" id="picknone">Ryd</button><button type="button" id="pickdone">Færdig</button></div></dialog>
+<dialog id="picker" aria-labelledby="pickt"><h3 id="pickt">Noder, jeg vælger</h3><p>Tryk på de noder, du vil øve, her eller på dit klaver.</p><div id="pickstaff" class="music"></div><p id="pickhigh" hidden>Hver akkord står på en node, du vælger. De højeste noder har ikke plads til en.</p><p id="pickn" aria-live="polite"></p><div class="row"><button type="button" id="pickweak">Mine svage noder</button><button type="button" id="picknone">Ryd</button><button type="button" id="pickdone">Færdig</button></div></dialog>
 <dialog id="own" aria-labelledby="ownt"><h3 id="ownt">Mit eget område</h3><p>Træk de to noder op eller ned.</p><div id="ownstaff" class="music"></div><button type="button" id="owndone">Færdig</button></dialog>
 <div id="where" role="status" hidden></div>
 <div id="hop" aria-hidden="true" hidden></div>
@@ -210,7 +216,7 @@
 <script>
 /* Kept apart from the app, so it works even when the app does not. If the app did not start: load once more, then open the last version that worked, then say so. */
 (()=>{
-  const app='app-e05426.js', file='app-e05426-da.js', spare=/last-good/.test(location.pathname), S=sessionStorage, get=k=>{try{return S.getItem('nodetraener-'+k)}catch{return null}}, put=(k,v)=>{try{S.setItem('nodetraener-'+k,v)}catch{}};
+  const app='app-b53201.js', file='app-b53201-da.js', spare=/last-good/.test(location.pathname), S=sessionStorage, get=k=>{try{return S.getItem('nodetraener-'+k)}catch{return null}}, put=(k,v)=>{try{S.setItem('nodetraener-'+k,v)}catch{}};
   const bar=(html,css)=>{const d=document.createElement('div');d.id='rescue';d.setAttribute('role','status');d.style.cssText='position:relative;z-index:99;padding:12px 20px;background:#fff4d6;color:#151213;font:17px/1.45 "Source Sans 3",system-ui,sans-serif;'+(css||'');d.innerHTML=html;document.body.prepend(d);return d};
   if(spare&&!get('failed')){location.replace('./');return}
   addEventListener('load',()=>setTimeout(async()=>{
@@ -231,6 +237,6 @@
   },400));
 })();
 </script>
-<script src="app-e05426-da.js"></script>
+<script src="app-b53201-da.js"></script>
 </body>
 </html>
